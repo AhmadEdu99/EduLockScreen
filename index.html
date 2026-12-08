@@ -7,94 +7,307 @@
 
   <!-- iOS Home Screen & PWA Meta Tags -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Edu LockScreen" />
-  <meta name="theme-color" content="#0B0D14" id="themeColorMeta" />
-  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=3" />
-  <link rel="icon" type="image/png" href="/apple-touch-icon.png?v=3" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#0A0D16" id="themeColorMeta" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=4" />
+  <link rel="icon" type="image/png" href="/apple-touch-icon.png?v=4" />
   <link rel="manifest" href="/manifest.json" />
 
-  <!-- Fonts & Tailwind CSS -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet" />
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Display"', '"SF Pro Text"', 'Inter', 'sans-serif'],
-            serif: ['"Playfair Display"', 'Georgia', 'serif']
-          }
-        }
-      }
-    };
-  </script>
-
   <style>
+    /* =========================================================================
+       1. DESIGN TOKENS & APPLE SYSTEM MOTION PHYSICS
+    ========================================================================= */
     :root {
-      --sf-font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", system-ui, sans-serif;
+      --sf-font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", sans-serif;
+      --serif-font: "New York", "Iowan Old Style", Georgia, "Times New Roman", serif;
       --spring-ios: cubic-bezier(0.32, 0.72, 0, 1);
       --spring-bounce: cubic-bezier(0.22, 1.28, 0.36, 1);
       --ease-apple: cubic-bezier(0.25, 0.1, 0.25, 1);
+
+      /* Light Mode Apple Pearlescent Palette */
+      --bg-base: #F2F5FB;
+      --bg-mesh:
+        radial-gradient(circle at 12% 10%, rgba(147, 197, 253, 0.48), transparent 46%),
+        radial-gradient(circle at 88% 14%, rgba(216, 180, 254, 0.42), transparent 44%),
+        radial-gradient(circle at 76% 86%, rgba(251, 207, 232, 0.40), transparent 46%),
+        linear-gradient(155deg, #F6F8FC 0%, #EEF3FA 52%, #F3EFFA 100%);
+      --glass-bg: rgba(255, 255, 255, 0.72);
+      --glass-border: rgba(255, 255, 255, 0.85);
+      --glass-shadow: 0 12px 36px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      --subcard-bg: rgba(255, 255, 255, 0.62);
+      --subcard-border: rgba(15, 23, 42, 0.08);
+      --track-bg: rgba(15, 23, 42, 0.07);
+      --pill-bg: #FFFFFF;
+      --pill-shadow: 0 3px 10px rgba(15, 23, 42, 0.10), 0 1px 2px rgba(15, 23, 42, 0.06);
+      --input-bg: rgba(255, 255, 255, 0.88);
+      --input-border: rgba(15, 23, 42, 0.12);
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #64748B;
+      --accent: #007AFF;
+      --accent-hover: #0066D6;
+      --accent-soft: rgba(0, 122, 255, 0.12);
+      --danger: #FF3B30;
+      --danger-soft: rgba(255, 59, 48, 0.12);
+      --success: #34C759;
+      --divider: rgba(15, 23, 42, 0.08);
     }
 
-    * {
+    html.dark {
+      /* Dark Mode Apple Intelligence / Midnight Titanium Palette */
+      --bg-base: #070910;
+      --bg-mesh:
+        radial-gradient(circle at 14% 12%, rgba(37, 99, 235, 0.30), transparent 46%),
+        radial-gradient(circle at 86% 18%, rgba(168, 85, 247, 0.24), transparent 44%),
+        radial-gradient(circle at 72% 88%, rgba(236, 72, 153, 0.18), transparent 46%),
+        linear-gradient(160deg, #070910 0%, #0D111E 54%, #100E1B 100%);
+      --glass-bg: rgba(22, 26, 38, 0.68);
+      --glass-border: rgba(255, 255, 255, 0.11);
+      --glass-shadow: 0 18px 46px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      --subcard-bg: rgba(255, 255, 255, 0.055);
+      --subcard-border: rgba(255, 255, 255, 0.09);
+      --track-bg: rgba(255, 255, 255, 0.08);
+      --pill-bg: rgba(255, 255, 255, 0.15);
+      --pill-shadow: 0 4px 14px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      --input-bg: rgba(10, 13, 22, 0.62);
+      --input-border: rgba(255, 255, 255, 0.13);
+      --text-primary: #F8FAFC;
+      --text-secondary: #CBD5E1;
+      --text-muted: #94A3B8;
+      --accent: #0A84FF;
+      --accent-hover: #3399FF;
+      --accent-soft: rgba(10, 132, 255, 0.18);
+      --danger: #FF453A;
+      --danger-soft: rgba(255, 69, 58, 0.16);
+      --success: #30D158;
+      --divider: rgba(255, 255, 255, 0.09);
+    }
+
+    *, *::before, *::after {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
     }
 
-    /* Tactile iOS Press Physics across interactive controls */
-    button, .segmented-btn, .step-tab-btn, .ios-press {
-      transition-timing-function: var(--spring-ios);
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--sf-font);
+      background-color: var(--bg-base);
+      background-image: var(--bg-mesh);
+      background-attachment: fixed;
+      color: var(--text-primary);
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
     }
-    button:active:not(:disabled),
-    .segmented-btn:active,
-    .step-tab-btn:active,
-    .ios-press:active {
+
+    body {
+      padding-top: max(12px, env(safe-area-inset-top));
+      padding-bottom: max(28px, env(safe-area-inset-bottom));
+      padding-left: env(safe-area-inset-left);
+      padding-right: env(safe-area-inset-right);
+    }
+
+    /* Tactile iOS Press Physics */
+    button, .ios-press {
+      font-family: inherit;
+      cursor: pointer;
+      transition: transform 0.22s var(--spring-ios), background-color 0.22s var(--ease-apple), border-color 0.22s var(--ease-apple), color 0.22s var(--ease-apple), opacity 0.22s var(--ease-apple);
+    }
+    button:active:not(:disabled), .ios-press:active {
       transform: scale(0.96);
     }
 
-    /* Directional iOS NavigationStack Slide Transitions */
+    /* Directional iOS Animations */
     @keyframes iosSlideInRight {
-      0% { opacity: 0; transform: translateX(26px) scale(0.985); filter: blur(3px); }
-      100% { opacity: 1; transform: translateX(0) scale(1); filter: blur(0); }
+      0% { opacity: 0; transform: translateX(22px) scale(0.985); }
+      100% { opacity: 1; transform: translateX(0) scale(1); }
     }
     @keyframes iosSlideInLeft {
-      0% { opacity: 0; transform: translateX(-26px) scale(0.985); filter: blur(3px); }
-      100% { opacity: 1; transform: translateX(0) scale(1); filter: blur(0); }
+      0% { opacity: 0; transform: translateX(-22px) scale(0.985); }
+      100% { opacity: 1; transform: translateX(0) scale(1); }
     }
     @keyframes iosCardPop {
-      0% { opacity: 0; transform: translateY(10px) scale(0.96); }
+      0% { opacity: 0; transform: translateY(8px) scale(0.96); }
       100% { opacity: 1; transform: translateY(0) scale(1); }
     }
     @keyframes iosModalIn {
-      0% { opacity: 0; transform: scale(0.92) translateY(12px); }
+      0% { opacity: 0; transform: scale(0.92) translateY(10px); }
       100% { opacity: 1; transform: scale(1) translateY(0); }
     }
     @keyframes iosCanvasPulse {
-      0% { opacity: 0.78; transform: scale(0.988); }
+      0% { opacity: 0.82; transform: scale(0.985); }
       100% { opacity: 1; transform: scale(1); }
     }
 
-    .step-enter-right {
-      animation: iosSlideInRight 0.44s var(--spring-ios) both;
+    .step-enter-right { animation: iosSlideInRight 0.42s var(--spring-ios) both; }
+    .step-enter-left  { animation: iosSlideInLeft 0.42s var(--spring-ios) both; }
+    .ios-card-pop     { animation: iosCardPop 0.34s var(--spring-bounce) both; }
+    .ios-modal-enter  { animation: iosModalIn 0.36s var(--spring-ios) both; }
+    .canvas-pulse     { animation: iosCanvasPulse 0.34s var(--spring-ios); }
+
+    .hidden { display: none !important; }
+
+    /* =========================================================================
+       2. LAYOUT SHELL & FROSTED GLASS SURFACES
+    ========================================================================= */
+    .app-shell {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0 16px;
     }
-    .step-enter-left {
-      animation: iosSlideInLeft 0.44s var(--spring-ios) both;
+
+    .apple-glass {
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border-radius: 26px;
     }
-    .ios-card-pop {
-      animation: iosCardPop 0.36s var(--spring-bounce) both;
+
+    .apple-subcard {
+      background: var(--subcard-bg);
+      border: 1px solid var(--subcard-border);
+      border-radius: 18px;
     }
-    .ios-modal-enter {
-      animation: iosModalIn 0.38s var(--spring-ios) both;
+
+    /* Sticky Top Nav */
+    .top-nav {
+      position: sticky;
+      top: max(10px, env(safe-area-inset-top));
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 16px;
+      margin-bottom: 20px;
+      border-radius: 22px;
     }
-    .canvas-pulse {
-      animation: iosCanvasPulse 0.34s var(--spring-ios);
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
     }
-/* ... existing code ... -->
+
+    .brand-squircle {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      overflow: hidden;
+      flex-shrink: 0;
+      background: #0F172A;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .brand-squircle img, .brand-squircle svg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 12px;
+      border: 1px solid var(--subcard-border);
+      background: var(--subcard-bg);
+      color: var(--text-primary);
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .icon-btn:hover {
+      background: var(--track-bg);
+    }
+    .icon-btn.square {
+      width: 36px;
+      padding: 0;
+    }
+    .icon-btn.accent-soft {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: transparent;
+    }
+
+    /* Main Responsive Two-Column Grid */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+    @media (min-width: 1024px) {
+      .main-grid {
+        grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+      }
+      .mobile-only { display: none !important; }
+      .preview-sticky {
+        position: sticky;
+        top: 84px;
+      }
+    }
+
+    .stack { display: flex; flex-direction: column; gap: 16px; }
+    .card-pad { padding: 18px; }
+    @media (min-width: 640px) { .card-pad { padding: 20px; } }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .section-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+    }
+
+    /* =========================================================================
+       3. 3-SEGMENT APPLE SPRING BAR (SF SYMBOLS ICONS, NO NUMBERS)
+    ========================================================================= */
+    .step-bar-card { padding: 8px; border-radius: 22px; }
+    .step-track {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 4px;
+      border-radius: 16px;
+      background: var(--track-bg);
+    }
     .step-pill {
       position: absolute;
       top: 4px;
@@ -102,317 +315,848 @@
       left: 4px;
       width: calc((100% - 8px) / 3);
       border-radius: 12px;
+      background: var(--pill-bg);
+      box-shadow: var(--pill-shadow);
       transition: transform 0.44s var(--spring-ios);
       pointer-events: none;
     }
-/* ... existing code ... -->
     .step-tab-btn {
       position: relative;
       z-index: 1;
-      padding: 0.6rem 0.4rem;
-      font-weight: 700;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 10px 6px;
       border-radius: 12px;
-      transition: color 0.28s var(--ease-apple), transform 0.24s var(--spring-ios);
-      cursor: pointer;
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-width: 0;
+    }
+    @media (min-width: 640px) {
+      .step-tab-btn { font-size: 13px; padding: 10px 10px; }
     }
     .step-tab-btn .step-icon {
-      transition: transform 0.36s var(--spring-bounce), color 0.25s var(--ease-apple);
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      transition: transform 0.36s var(--spring-bounce), color 0.24s var(--ease-apple);
     }
-    .step-tab-btn.step-active .step-icon {
-      transform: scale(1.14);
-      color: #0A84FF;
+    .step-tab-btn span {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
-/* ... existing code ... -->
-  <!-- Splash Screen -->
-  <div id="splashScreen" aria-hidden="true">
-    <div class="flex flex-col items-center gap-4">
-      <div class="w-20 h-20 rounded-[22px] overflow-hidden shadow-2xl ring-1 ring-white/20 bg-slate-900 flex items-center justify-center">
-        <img
-          id="splashLogoImg"
-          src="/apple-touch-icon.png?v=3"
-          alt="Edu LockScreen"
-          class="w-full h-full object-cover"
-          onerror="this.style.display='none'; document.getElementById('splashLogoFallback').classList.remove('hidden');"
-        />
-        <svg id="splashLogoFallback" class="hidden w-full h-full" viewBox="0 0 120 120" fill="none">
-          <defs>
-            <linearGradient id="splashGrad" x1="0" y1="0" x2="120" y2="120" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#3B82F6"/>
-              <stop offset="52%" stop-color="#7C3AED"/>
-              <stop offset="100%" stop-color="#EC4899"/>
-            </linearGradient>
-          </defs>
-          <rect width="120" height="120" rx="28" fill="url(#splashGrad)"/>
-          <rect x="24" y="22" width="72" height="76" rx="16" fill="white" fill-opacity="0.18" stroke="white" stroke-opacity="0.45" stroke-width="2.5"/>
-          <rect x="44" y="29" width="32" height="6" rx="3" fill="#0F172A" fill-opacity="0.75"/>
-          <rect x="34" y="45" width="52" height="11" rx="4" fill="white" fill-opacity="0.92"/>
-          <rect x="34" y="61" width="34" height="9" rx="4" fill="white" fill-opacity="0.75"/>
-          <rect x="34" y="75" width="44" height="9" rx="4" fill="white" fill-opacity="0.6"/>
-        </svg>
-      </div>
-      <p class="text-white text-xl font-bold tracking-tight">Edu LockScreen</p>
-    </div>
+    .step-tab-btn.active {
+      color: var(--text-primary);
+    }
+    .step-tab-btn.active .step-icon {
+      color: var(--accent);
+      transform: scale(1.16);
+    }
+
+    /* =========================================================================
+       4. SEGMENTED CONTROLS, INPUTS, SWITCHES & BUTTONS
+    ========================================================================= */
+    .seg-track {
+      position: relative;
+      display: inline-grid;
+      padding: 3px;
+      border-radius: 13px;
+      background: var(--track-bg);
+      gap: 2px;
+    }
+    .seg-track.full { display: grid; width: 100%; }
+    .seg-track.cols-2 { grid-template-columns: repeat(2, 1fr); }
+    .seg-track.cols-3 { grid-template-columns: repeat(3, 1fr); }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 7px 14px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .seg-btn.active {
+      background: var(--pill-bg);
+      color: var(--text-primary);
+      box-shadow: var(--pill-shadow);
+    }
+
+    .row-between {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    @media (min-width: 540px) {
+      .grid-2 { grid-template-columns: repeat(2, 1fr); }
+      .grid-3 { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    .field-label {
+      display: block;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    .apple-input {
+      width: 100%;
+      height: 38px;
+      padding: 0 12px;
+      border-radius: 12px;
+      border: 1px solid var(--input-border);
+      background: var(--input-bg);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      outline: none;
+      transition: border-color 0.2s var(--ease-apple), box-shadow 0.2s var(--ease-apple);
+    }
+    .apple-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    /* 5-Day Selector Pills */
+    .day-pills {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .day-pill {
+      border: 1px solid var(--subcard-border);
+      background: var(--subcard-bg);
+      color: var(--text-secondary);
+      border-radius: 14px;
+      padding: 9px 4px;
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+    .day-pill.active {
+      border-color: transparent;
+      background: linear-gradient(135deg, #007AFF, #5856D6);
+      color: #FFFFFF;
+      box-shadow: 0 6px 16px rgba(0, 122, 255, 0.30);
+    }
+    .day-pill .cnt {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 6px;
+      background: rgba(148, 163, 184, 0.2);
+    }
+    .day-pill.active .cnt {
+      background: rgba(255, 255, 255, 0.24);
+      color: #FFFFFF;
+    }
+
+    /* Class Form & List */
+    .class-form {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .swatch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      height: 38px;
+    }
+    .color-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      border: 2px solid transparent;
+      padding: 0;
+      opacity: 0.78;
+    }
+    .color-dot.active {
+      opacity: 1;
+      transform: scale(1.16);
+      box-shadow: 0 0 0 2px var(--bg-base), 0 0 0 4px var(--accent);
+    }
+
+    .class-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 270px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+    .class-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+    }
+    .class-row-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .class-bar {
+      width: 6px;
+      height: 32px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+    .class-name {
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .class-meta {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
+    }
+    .row-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .mini-icon-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .mini-icon-btn:hover { background: var(--accent-soft); color: var(--accent); }
+    .mini-icon-btn.del:hover { background: var(--danger-soft); color: var(--danger); }
+
+    /* iOS Toggle Switch */
+    .ios-switch {
+      position: relative;
+      display: inline-block;
+      width: 44px;
+      height: 26px;
+      flex-shrink: 0;
+    }
+    .ios-switch input { opacity: 0; width: 0; height: 0; }
+    .ios-slider {
+      position: absolute;
+      inset: 0;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.35);
+      transition: background-color 0.26s var(--spring-ios);
+      cursor: pointer;
+    }
+    .ios-slider::before {
+      content: "";
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      left: 2px;
+      top: 2px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
+      transition: transform 0.28s var(--spring-bounce);
+    }
+    .ios-switch input:checked + .ios-slider {
+      background: var(--success);
+    }
+    .ios-switch input:checked + .ios-slider::before {
+      transform: translateX(18px);
+    }
+
+    /* Buttons */
+    .btn-primary {
+      border: none;
+      border-radius: 14px;
+      padding: 11px 18px;
+      background: linear-gradient(135deg, #007AFF, #4F46E5);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 8px 22px rgba(0, 122, 255, 0.28);
+    }
+    .btn-primary:hover { filter: brightness(1.06); }
+    .btn-primary.lg { width: 100%; padding: 14px 20px; font-size: 15px; border-radius: 16px; }
+
+    .btn-secondary {
+      border: 1px solid var(--subcard-border);
+      border-radius: 14px;
+      padding: 10px 16px;
+      background: var(--subcard-bg);
+      color: var(--text-primary);
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn-secondary:hover { background: var(--track-bg); }
+    .btn-secondary.lg { width: 100%; padding: 13px 20px; font-size: 14px; border-radius: 16px; }
+
+    .btn-danger-text {
+      border: none;
+      background: transparent;
+      color: var(--danger);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 9px;
+    }
+    .btn-danger-text:hover { background: var(--danger-soft); }
+
+    /* Sub-Style & Gradient Grids */
+    .substyle-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .substyle-btn {
+      border: 2px solid transparent;
+      background: var(--subcard-bg);
+      color: var(--text-primary);
+      border-radius: 14px;
+      padding: 11px 6px;
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center;
+    }
+    .substyle-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .gradient-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+    @media (min-width: 540px) {
+      .gradient-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+    .grad-btn {
+      border: 2px solid transparent;
+      background: var(--subcard-bg);
+      border-radius: 16px;
+      padding: 7px;
+      text-align: left;
+      color: var(--text-primary);
+    }
+    .grad-btn.active {
+      border-color: var(--accent);
+      transform: scale(1.02);
+    }
+    .grad-swatch {
+      width: 100%;
+      height: 40px;
+      border-radius: 10px;
+      margin-bottom: 6px;
+      border: 1px solid rgba(128, 128, 128, 0.18);
+    }
+    .grad-name {
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      padding: 0 2px;
+    }
+
+    /* Prominent "Select your own photo" Card */
+    .photo-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px;
+      border-radius: 18px;
+      border: 2px dashed rgba(0, 122, 255, 0.42);
+      background: var(--subcard-bg);
+      cursor: pointer;
+    }
+    .photo-card.active {
+      border-style: solid;
+      border-color: var(--accent);
+    }
+    .photo-card-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .photo-thumb {
+      position: relative;
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .photo-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .photo-check {
+      position: absolute;
+      right: 3px;
+      bottom: 3px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    }
+    .photo-title {
+      font-size: 13px;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .photo-sub {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-top: 2px;
+    }
+    .photo-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .pill-tag {
+      padding: 6px 12px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .pill-remove {
+      border: none;
+      padding: 6px 10px;
+      border-radius: 10px;
+      background: var(--danger-soft);
+      color: var(--danger);
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    /* Range Slider */
+    .apple-range {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    /* Summary Grid in Step 3 */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    @media (min-width: 540px) {
+      .summary-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+    .summary-cell {
+      padding: 12px;
+    }
+    .summary-val {
+      font-size: 13px;
+      font-weight: 800;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* =========================================================================
+       5. LIVE PREVIEW HARDWARE MOCKUPS (iPhone, iPad, Printed A4)
+    ========================================================================= */
+    .preview-card {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .device-stage {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 0;
+    }
+
+    .frame-iphone {
+      position: relative;
+      width: 100%;
+      max-width: 318px;
+      aspect-ratio: 1290 / 2796;
+      padding: 10px;
+      border-radius: 48px;
+      background: linear-gradient(145deg, #3A3D47, #1A1C22 50%, #31343D);
+      box-shadow: 0 28px 60px rgba(0, 0, 0, 0.45), inset 0 0 0 1.5px rgba(255, 255, 255, 0.22);
+    }
+    .frame-iphone .device-screen {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 38px;
+      overflow: hidden;
+      background: #000;
+    }
+
+    .frame-ipad {
+      position: relative;
+      width: 100%;
+      max-width: 520px;
+      aspect-ratio: 2752 / 2064;
+      padding: 12px;
+      border-radius: 28px;
+      background: linear-gradient(145deg, #3A3D47, #17191F 50%, #2F323B);
+      box-shadow: 0 26px 56px rgba(0, 0, 0, 0.42), inset 0 0 0 1.5px rgba(255, 255, 255, 0.2);
+    }
+    .frame-ipad .device-screen {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 18px;
+      overflow: hidden;
+      background: #000;
+    }
+
+    .frame-a4-landscape {
+      position: relative;
+      width: 100%;
+      max-width: 540px;
+      aspect-ratio: 3508 / 2480;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #FFFFFF;
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.28), 0 0 0 1px rgba(15, 23, 42, 0.12);
+    }
+    .frame-a4-portrait {
+      position: relative;
+      width: 100%;
+      max-width: 390px;
+      aspect-ratio: 2480 / 3508;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #FFFFFF;
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.28), 0 0 0 1px rgba(15, 23, 42, 0.12);
+    }
+    .frame-a4-landscape .device-screen,
+    .frame-a4-portrait .device-screen {
+      position: relative;
+      width: 100%;
+      height: 100%;
+    }
+
+    .preview-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Live Real-Time Lockscreen Clock Overlay (Preview Only, Never Exported) */
+    .clock-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 12px 14px;
+    }
+    .status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 8px;
+      font-size: 10px;
+      font-weight: 700;
+      color: #FFFFFF;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.65);
+    }
+    .dynamic-island {
+      width: 68px;
+      height: 18px;
+      border-radius: 999px;
+      background: #000000;
+    }
+    .lock-clock {
+      text-align: center;
+      margin-top: 12px;
+      color: #FFFFFF;
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.48);
+    }
+    .lock-date {
+      font-size: 11px;
+      font-weight: 600;
+      opacity: 0.95;
+    }
+    .lock-time {
+      font-size: 46px;
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: -0.03em;
+      margin-top: 2px;
+    }
+    .lock-time.ipad-size { font-size: 34px; }
+    .home-indicator {
+      width: 96px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.85);
+      margin: 0 auto 2px;
+    }
+
+    /* =========================================================================
+       6. DYNAMIC ISLAND TOAST & MODALS
+    ========================================================================= */
+    .toast-island {
+      position: fixed;
+      top: max(14px, env(safe-area-inset-top));
+      left: 50%;
+      transform: translate(-50%, -140%);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 16px;
+      border-radius: 999px;
+      background: #0B0D14;
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
+      font-size: 12px;
+      font-weight: 700;
+      pointer-events: none;
+      transition: transform 0.38s var(--spring-bounce);
+    }
+    .toast-island.visible {
+      transform: translate(-50%, 0);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: rgba(5, 8, 16, 0.78);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+    .zoom-modal-inner {
+      width: 100%;
+      max-width: 900px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+    .zoom-modal-bar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* Print / Save as PDF Support */
+    #printSheet { display: none; }
+    @media print {
+      @page { margin: 0; }
+      body > *:not(#printSheet) { display: none !important; }
+      #printSheet {
+        display: flex !important;
+        align-items: center;
+        justify-content: center;
+        width: 100vw;
+        height: 100vh;
+        margin: 0;
+        padding: 0;
+        background: #FFFFFF;
+      }
+      #printImage {
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+        display: block;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Offscreen Print Container -->
+  <div id="printSheet">
+    <img id="printImage" alt="Edu LockScreen Timetable" />
   </div>
 
   <!-- Dynamic Island Toast -->
-  <div id="dynamicIslandToast" class="dynamic-island-toast" role="status" aria-live="polite">
-    <span id="toastIcon" class="w-5 h-5 rounded-full flex items-center justify-center bg-emerald-500/20 text-emerald-400 shrink-0">
-      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
-    </span>
-    <span id="toastMessage" class="text-xs sm:text-sm font-semibold tracking-tight whitespace-nowrap">Ready</span>
+  <div id="toastIsland" class="toast-island" role="status" aria-live="polite">
+    <span id="toastDot" style="width:8px;height:8px;border-radius:50%;background:#30D158;display:inline-block;"></span>
+    <span id="toastText">Ready</span>
   </div>
 
-  <!-- Custom In-App Confirmation Modal -->
-  <div id="confirmModal" class="fixed inset-0 z-[95] hidden items-center justify-center p-4 bg-black/60 backdrop-blur-md">
-    <div class="apple-glass rounded-3xl max-w-xs w-full p-6 text-center shadow-2xl">
-      <h3 id="confirmModalTitle" class="text-base font-bold tracking-tight">Clear All?</h3>
-      <div class="grid grid-cols-2 gap-3 mt-5">
-        <button id="confirmCancelBtn" type="button" class="py-2.5 px-4 rounded-xl font-semibold text-xs bg-slate-200/80 dark:bg-white/10 hover:bg-slate-300/80 dark:hover:bg-white/15 transition">
-          Cancel
-        </button>
-        <button id="confirmOkBtn" type="button" class="py-2.5 px-4 rounded-xl font-semibold text-xs bg-rose-500 hover:bg-rose-600 text-white shadow-lg shadow-rose-500/25 transition">
-          Clear
-        </button>
+  <!-- Custom In-App Confirmation Modal (No native confirm/alert) -->
+  <div id="confirmModal" class="modal-backdrop hidden">
+    <div id="confirmCard" class="apple-glass card-pad" style="width:100%;max-width:300px;text-align:center;">
+      <h3 id="confirmTitle" style="margin:0 0 18px;font-size:16px;font-weight:800;">Clear All Classes?</h3>
+      <div class="grid-2" style="grid-template-columns:1fr 1fr;">
+        <button id="confirmCancelBtn" type="button" class="btn-secondary">Cancel</button>
+        <button id="confirmOkBtn" type="button" class="btn-primary" style="background:#FF3B30;box-shadow:0 6px 16px rgba(255,59,48,0.3);">Clear</button>
       </div>
     </div>
   </div>
 
-  <!-- Keynote Full-Screen Presentation Modal -->
-  <div id="keynoteModal" class="fixed inset-0 z-[85] hidden flex-col items-center justify-center p-4 sm:p-8 bg-slate-950/94 backdrop-blur-2xl">
-    <div class="w-full max-w-5xl flex items-center justify-between mb-4">
-      <span id="keynoteFormatTag" class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-white/10 text-blue-300 border border-white/10">iPhone</span>
-      <div class="flex items-center gap-2.5">
-        <button id="keynotePrintBtn" type="button" class="hidden px-4 py-2 rounded-full bg-white/12 hover:bg-white/20 text-white text-xs sm:text-sm font-semibold transition flex items-center gap-2">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
-          Print / PDF
-        </button>
-        <button id="keynoteDownloadBtn" type="button" class="px-4 py-2 rounded-full bg-blue-600 hover:bg-blue-500 text-white text-xs sm:text-sm font-semibold shadow-lg shadow-blue-600/30 transition flex items-center gap-2">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          Export PNG
-        </button>
-        <button id="closeKeynoteBtn" type="button" class="p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition" aria-label="Close">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-        </button>
+  <!-- Fullscreen Preview Zoom Modal -->
+  <div id="zoomModal" class="modal-backdrop hidden">
+    <div id="zoomModalInner" class="zoom-modal-inner">
+      <div class="zoom-modal-bar">
+        <span id="zoomFormatBadge" class="pill-tag">iPhone</span>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <button id="zoomPrintBtn" type="button" class="icon-btn" style="background:rgba(255,255,255,0.14);color:#FFF;border-color:rgba(255,255,255,0.18);">Print / PDF</button>
+          <button id="zoomDownloadBtn" type="button" class="btn-primary" style="padding:8px 14px;font-size:12px;">Download HD PNG</button>
+          <button id="zoomCloseBtn" type="button" class="icon-btn square" style="background:rgba(255,255,255,0.14);color:#FFF;border-color:rgba(255,255,255,0.18);" aria-label="Close">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
       </div>
-    </div>
-    <div class="flex-1 flex items-center justify-center w-full min-h-0">
-      <div id="keynoteDeviceFrame" class="frame-iphone" style="max-width: min(360px, 41vh);">
+      <div id="zoomDeviceFrame" class="frame-iphone" style="max-width:min(340px, 40vh);">
         <div class="device-screen">
-          <canvas id="keynoteCanvas" class="w-full h-full block"></canvas>
-          <div id="keynoteClockOverlay" class="pointer-events-none absolute inset-0 flex flex-col justify-between p-4">
-            <div class="text-center mt-5 text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.45)]">
-              <div class="text-[11px] font-semibold opacity-95" id="keynoteDateText">Wednesday, December 9</div>
-              <div id="keynoteTimeText" class="text-[48px] font-bold leading-none tracking-tight mt-0.5">12:05</div>
+          <canvas id="zoomCanvas" class="preview-canvas"></canvas>
+          <div id="zoomClockOverlay" class="clock-overlay">
+            <div>
+              <div id="zoomLockClock" class="lock-clock" style="margin-top:20px;">
+                <div id="zoomDateText" class="lock-date">Wednesday, December 9</div>
+                <div id="zoomTimeText" class="lock-time">12:09</div>
+              </div>
             </div>
-            <div class="flex justify-center pb-2">
-              <div class="w-24 h-1 rounded-full bg-white/80"></div>
-            </div>
+            <div class="home-indicator"></div>
           </div>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Main Shell -->
-  <div class="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 pb-8">
-
+  <!-- Main Application Shell -->
+  <div class="app-shell">
     <!-- Top Apple Navigation Bar -->
-    <header class="apple-glass sticky top-3 z-40 rounded-2xl sm:rounded-3xl px-3.5 sm:px-5 py-3 mt-2 mb-5 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3 min-w-0">
-        <div class="w-10 h-10 rounded-[12px] overflow-hidden shadow-md ring-1 ring-black/10 dark:ring-white/15 shrink-0 bg-slate-900 flex items-center justify-center">
+    <header class="apple-glass top-nav">
+      <div class="brand-group">
+        <div class="brand-squircle">
           <img
             id="navLogoImg"
-            src="/apple-touch-icon.png?v=3"
+            src="/apple-touch-icon.png?v=4"
             alt="Edu LockScreen"
-            class="w-full h-full object-cover"
-            onerror="this.style.display='none'; document.getElementById('navLogoFallback').classList.remove('hidden');"
+            onerror="this.style.display='none'; document.getElementById('navLogoSvg').classList.remove('hidden');"
           />
-          <svg id="navLogoFallback" class="hidden w-full h-full" viewBox="0 0 120 120" fill="none">
+          <svg id="navLogoSvg" class="hidden" viewBox="0 0 120 120" fill="none">
             <defs>
-              <linearGradient id="navBrandGrad" x1="0" y1="0" x2="120" y2="120" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#3B82F6"/>
-                <stop offset="52%" stop-color="#7C3AED"/>
-                <stop offset="100%" stop-color="#EC4899"/>
+              <linearGradient id="navAppGrad" x1="0" y1="0" x2="120" y2="120" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#0A84FF"/>
+                <stop offset="52%" stop-color="#5E5CE6"/>
+                <stop offset="100%" stop-color="#BF5AF2"/>
               </linearGradient>
             </defs>
-            <rect width="120" height="120" rx="28" fill="url(#navBrandGrad)"/>
-            <rect x="24" y="22" width="72" height="76" rx="16" fill="white" fill-opacity="0.18" stroke="white" stroke-opacity="0.45" stroke-width="2.5"/>
-            <rect x="44" y="29" width="32" height="6" rx="3" fill="#0F172A" fill-opacity="0.75"/>
-            <rect x="34" y="45" width="52" height="11" rx="4" fill="white" fill-opacity="0.92"/>
-            <rect x="34" y="61" width="34" height="9" rx="4" fill="white" fill-opacity="0.75"/>
-            <rect x="34" y="75" width="44" height="9" rx="4" fill="white" fill-opacity="0.6"/>
+            <rect width="120" height="120" rx="28" fill="url(#navAppGrad)"/>
+            <rect x="24" y="22" width="72" height="76" rx="16" fill="white" fill-opacity="0.18" stroke="white" stroke-opacity="0.5" stroke-width="2.5"/>
+            <rect x="44" y="30" width="32" height="6" rx="3" fill="#0B0D14" fill-opacity="0.7"/>
+            <rect x="34" y="46" width="52" height="11" rx="4" fill="white" fill-opacity="0.94"/>
+            <rect x="34" y="62" width="36" height="9" rx="4" fill="white" fill-opacity="0.75"/>
+            <rect x="34" y="76" width="44" height="9" rx="4" fill="white" fill-opacity="0.6"/>
           </svg>
         </div>
-        <h1 class="text-base sm:text-lg font-extrabold tracking-tight truncate">Edu LockScreen</h1>
+        <h1 class="brand-title">Edu LockScreen</h1>
       </div>
 
-      <div class="flex items-center gap-2 ml-auto flex-wrap justify-end">
-        <!-- Mobile Preview Toggle -->
-        <button id="mobilePreviewToggleBtn" type="button" class="lg:hidden px-3 py-2 rounded-xl bg-blue-600/15 text-blue-600 dark:text-blue-300 text-xs font-bold transition flex items-center gap-1.5">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-          <span id="mobilePreviewToggleLabel">Preview</span>
+      <div class="nav-actions">
+        <button id="mobilePreviewBtn" type="button" class="icon-btn accent-soft mobile-only">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          <span id="mobilePreviewLabel">Preview</span>
         </button>
 
-        <!-- Keynote -->
-        <button id="openKeynoteBtn" type="button" class="p-2 sm:px-3 sm:py-2 rounded-xl bg-slate-900/5 dark:bg-white/10 hover:bg-slate-900/10 dark:hover:bg-white/15 text-slate-700 dark:text-slate-200 transition flex items-center gap-1.5 text-xs font-semibold">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
-          <span class="hidden md:inline">Keynote</span>
-        </button>
-
-        <!-- Theme Toggle -->
-        <button id="themeToggleBtn" type="button" class="p-2 rounded-xl bg-slate-900/5 dark:bg-white/10 hover:bg-slate-900/10 dark:hover:bg-white/15 text-slate-700 dark:text-slate-200 transition" aria-label="Theme">
-          <svg class="w-4 h-4 hidden dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
-          <svg class="w-4 h-4 block dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <button id="themeToggleBtn" type="button" class="icon-btn square" aria-label="Toggle Theme">
+          <svg id="iconSun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          <svg id="iconMoon" class="hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
         </button>
       </div>
     </header>
 
     <!-- Main Two-Column Grid -->
-    <main class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+    <main class="main-grid">
 
       <!-- LEFT COLUMN: 3-Segment Workflow -->
-      <section id="editorColumn" class="lg:col-span-6 xl:col-span-6 space-y-4">
+      <section class="stack" id="editorColumn">
 
-        <!-- 3-Segment Apple Spring Control -->
-        <div class="apple-glass rounded-3xl p-2.5 sm:p-3">
-          <div class="step-track" role="tablist" aria-label="Workflow Steps">
+        <!-- 3-Segment Spring Navigation Bar (SF Symbols Icons, NO Numbers) -->
+        <div class="apple-glass step-bar-card">
+          <div class="step-track" role="tablist" aria-label="Workflow">
             <div id="stepSlidingPill" class="step-pill"></div>
-            <button type="button" data-step="0" class="step-tab-btn text-xs sm:text-sm text-slate-900 dark:text-white">1. Add your Class</button>
-            <button type="button" data-step="1" class="step-tab-btn text-xs sm:text-sm text-slate-500 dark:text-slate-400">2. Choose your Design</button>
-            <button type="button" data-step="2" class="step-tab-btn text-xs sm:text-sm text-slate-500 dark:text-slate-400">3. Download</button>
-          </div>
-        </div>
 
-        <!-- ===================== SEGMENT 1: ADD YOUR CLASS ===================== -->
-        <div id="stepPanel0" class="space-y-4">
-
-          <!-- Role, Week & Title Card -->
-          <div class="apple-glass rounded-3xl p-4 sm:p-5 space-y-3.5">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="segmented-track" role="group" aria-label="Role">
-                <button type="button" id="roleTeacherBtn" class="segmented-btn active px-3.5 py-1.5 text-xs">Teacher</button>
-                <button type="button" id="roleStudentBtn" class="segmented-btn px-3.5 py-1.5 text-xs text-slate-600 dark:text-slate-300">Student</button>
-              </div>
-              <div class="segmented-track" role="group" aria-label="Week">
-                <button type="button" id="weekMonFriBtn" class="segmented-btn active px-3.5 py-1.5 text-xs">Mon – Fri</button>
-                <button type="button" id="weekSunThuBtn" class="segmented-btn px-3.5 py-1.5 text-xs text-slate-600 dark:text-slate-300">Sun – Thu</button>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Title</label>
-                <input id="scheduleTitleInput" type="text" class="apple-input" placeholder="Timetable Title" maxlength="42" />
-              </div>
-              <div>
-                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Subtitle</label>
-                <input id="scheduleSubtitleInput" type="text" class="apple-input" placeholder="School / Term" maxlength="48" />
-              </div>
-            </div>
-          </div>
-
-          <!-- Add / Edit Class & 5-Day List Card -->
-          <div class="apple-glass rounded-3xl p-4 sm:p-5 space-y-4">
-            <div class="flex items-center justify-between">
-              <h2 class="text-sm font-bold tracking-tight">Classes</h2>
-              <button id="clearAllBtn" type="button" class="text-xs font-semibold text-rose-500 hover:text-rose-400 px-2.5 py-1 rounded-lg hover:bg-rose-500/10 transition">
-                Clear All
-              </button>
-            </div>
-
-            <!-- Strict 5-Day Pills -->
-            <div id="dayPillsContainer" class="grid grid-cols-5 gap-2"></div>
-
-            <!-- Add / Edit Class Form -->
-            <form id="classForm" class="apple-subcard rounded-2xl p-3.5 space-y-3">
-              <div class="flex items-center justify-between">
-                <span id="formHeading" class="text-xs font-extrabold uppercase tracking-wider text-blue-600 dark:text-blue-400">Monday</span>
-                <label class="inline-flex items-center gap-1.5 text-xs font-semibold cursor-pointer text-slate-600 dark:text-slate-300">
-                  <input type="checkbox" id="isBreakSlotInput" class="rounded border-slate-400 text-amber-500 focus:ring-amber-500" />
-                  <span>Break</span>
-                </label>
-              </div>
-
-              <input type="hidden" id="editClassId" value="" />
-
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                <div>
-                  <label id="lblSubject" class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Subject</label>
-                  <input id="inputSubject" type="text" class="apple-input" placeholder="Mathematics" required maxlength="36" />
-                </div>
-                <div>
-                  <label id="lblDetail" class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Class</label>
-                  <input id="inputDetail" type="text" class="apple-input" placeholder="4 Amanah" maxlength="24" />
-                </div>
-                <div>
-                  <label id="lblRoom" class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Room</label>
-                  <input id="inputRoom" type="text" class="apple-input" placeholder="B201" maxlength="20" />
-                </div>
-              </div>
-
-              <div class="grid grid-cols-2 sm:grid-cols-12 gap-2.5 items-end">
-                <div class="col-span-1 sm:col-span-4">
-                  <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Start</label>
-                  <input id="inputStartTime" type="time" class="apple-input" value="08:00" required />
-                </div>
-                <div class="col-span-1 sm:col-span-4">
-                  <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">End</label>
-                  <input id="inputEndTime" type="time" class="apple-input" value="09:00" required />
-                </div>
-                <!-- Color Tag Picker: Automatically hidden in Traditional mode -->
-                <div id="colorPickerWrap" class="col-span-2 sm:col-span-4">
-                  <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Color</label>
-                  <div id="colorSwatches" class="flex items-center justify-between gap-1 py-1"></div>
-                </div>
-              </div>
-
-              <div class="flex items-center justify-end gap-2 pt-0.5">
-                <button type="button" id="cancelEditBtn" class="hidden px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-200 dark:bg-white/10 hover:bg-slate-300 dark:hover:bg-white/15 transition">
-                  Cancel
-                </button>
-                <button type="submit" id="submitClassBtn" class="w-full sm:w-auto px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shadow-md shadow-blue-600/25 transition flex items-center justify-center gap-1.5">
-                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-                  <span id="submitClassBtnText">Add</span>
-                </button>
-              </div>
-            </form>
-
-            <!-- Active Day Class List -->
-            <div id="dayClassesList" class="space-y-2 max-h-[260px] overflow-y-auto pr-1"></div>
-          </div>
-
-          <!-- Recess / Break Card -->
-          <div id="recessCard" class="apple-glass rounded-3xl p-4 sm:p-5 space-y-3.5">
-            <div class="flex items-center justify-between gap-3">
-              <h2 class="text-sm font-bold tracking-tight">Recess / Break</h2>
-              <label class="ios-switch" aria-label="Break 1">
-                <input type="checkbox" id="recessEnabledToggle" checked />
-                <span class="ios-slider"></span>
-              </label>
-            </div>
-
-            <div id="recessControlsWrap" class="space-y-3">
-              <div class="apple-subcard rounded-2xl p-3 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                <div>
-                  <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Break 1</label>
-                  <input id="recessLabelInput" type="text" class="apple-input" value="RECESS" maxlength="24" />
-                </div>
-                <div>
-                  <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Start</label>
-                  <input id="recessStartInput" type="time" class="apple-input" value="10:00" />
-                </div>
-                <div>
-                  <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">End</label>
-                  <input id="recessEndInput" type="time" class="apple-input" value="10:30" />
-                </div>
-              </div>
-        <!-- 3-Segment Apple Spring Control (SF Symbols-style Icons) -->
-        <div class="apple-glass rounded-3xl p-2.5 sm:p-3">
-          <div class="step-track" role="tablist" aria-label="Workflow Steps">
-            <div id="stepSlidingPill" class="step-pill"></div>
-            <button type="button" data-step="0" class="step-tab-btn step-active text-xs sm:text-sm text-slate-900 dark:text-white flex items-center justify-center gap-1.5">
-              <!-- SF-style calendar.badge.plus -->
-              <svg class="step-icon w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <button type="button" data-step="0" class="step-tab-btn active" role="tab" aria-selected="true">
+              <svg class="step-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
                 <rect x="3" y="4" width="18" height="17" rx="3.5"/>
                 <line x1="16" y1="2.5" x2="16" y2="6"/>
                 <line x1="8" y1="2.5" x2="8" y2="6"/>
@@ -420,103 +1164,249 @@
                 <line x1="12" y1="12.5" x2="12" y2="17.5"/>
                 <line x1="9.5" y1="15" x2="14.5" y2="15"/>
               </svg>
-              <span class="truncate">Add your Class</span>
+              <span>Add your Class</span>
             </button>
-            <button type="button" data-step="1" class="step-tab-btn text-xs sm:text-sm text-slate-500 dark:text-slate-400 flex items-center justify-center gap-1.5">
-              <!-- SF-style paintbrush.pointed.fill -->
-              <svg class="step-icon w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+
+            <button type="button" data-step="1" class="step-tab-btn" role="tab" aria-selected="false">
+              <svg class="step-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M18.37 2.63 14 7l-1.59-1.59a2 2 0 0 0-2.82 0L8 7l9 9 1.59-1.59a2 2 0 0 0 0-2.82L17 10l4.37-4.37a2.12 2.12 0 1 0-3-3Z"/>
                 <path d="M9 8c-2 3-4 3.5-7 4l8 10c2-1 6-5 6-7"/>
               </svg>
-              <span class="truncate">Choose your Design</span>
+              <span>Choose your Design</span>
             </button>
-            <button type="button" data-step="2" class="step-tab-btn text-xs sm:text-sm text-slate-500 dark:text-slate-400 flex items-center justify-center gap-1.5">
-              <!-- SF-style arrow.down.circle.fill -->
-              <svg class="step-icon w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+
+            <button type="button" data-step="2" class="step-tab-btn" role="tab" aria-selected="false">
+              <svg class="step-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="12" cy="12" r="9.5"/>
                 <polyline points="8.5 12.5 12 16 15.5 12.5"/>
                 <line x1="12" y1="8" x2="12" y2="15.5"/>
               </svg>
-              <span class="truncate">Download</span>
+              <span>Download</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- ===================== SEGMENT 1: ADD YOUR CLASS ===================== -->
+        <div id="stepPanel0" class="stack">
+
+          <!-- Role, Strict 5-Day Week & Title -->
+          <div class="apple-glass card-pad stack" style="gap:14px;">
+            <div class="row-between">
+              <div class="seg-track cols-2" role="group" aria-label="Role">
+                <button type="button" id="roleTeacherBtn" class="seg-btn active">Teacher</button>
+                <button type="button" id="roleStudentBtn" class="seg-btn">Student</button>
+              </div>
+              <div class="seg-track cols-2" role="group" aria-label="Week">
+                <button type="button" id="weekMonFriBtn" class="seg-btn active">Mon – Fri</button>
+                <button type="button" id="weekSunThuBtn" class="seg-btn">Sun – Thu</button>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div>
+                <label class="field-label" for="titleInput">Title</label>
+                <input id="titleInput" type="text" class="apple-input" maxlength="42" placeholder="Weekly Timetable" />
+              </div>
+              <div>
+                <label class="field-label" for="subtitleInput">Subtitle</label>
+                <input id="subtitleInput" type="text" class="apple-input" maxlength="48" placeholder="Term 1 · 2026" />
+              </div>
+            </div>
+          </div>
+
+          <!-- 5-Day Selector, Add/Edit Form & Class List -->
+          <div class="apple-glass card-pad">
+            <div class="section-head">
+              <h2 class="section-title">Classes</h2>
+              <button id="clearAllBtn" type="button" class="btn-danger-text">Clear All</button>
+            </div>
+
+            <div id="dayPills" class="day-pills"></div>
+
+            <form id="classForm" class="apple-subcard class-form">
+              <div class="row-between">
+                <span id="formDayHeading" style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:0.05em;color:var(--accent);">Monday</span>
+                <button type="button" id="cancelEditBtn" class="btn-secondary hidden" style="padding:4px 10px;font-size:11px;">Cancel</button>
+              </div>
+
+              <input type="hidden" id="editClassId" value="" />
+
+              <div class="grid-3">
+                <div>
+                  <label id="lblSubject" class="field-label" for="inputSubject">Subject</label>
+                  <input id="inputSubject" type="text" class="apple-input" required maxlength="36" placeholder="Mathematics" />
+                </div>
+                <div>
+                  <label id="lblDetail" class="field-label" for="inputDetail">Class</label>
+                  <input id="inputDetail" type="text" class="apple-input" maxlength="24" placeholder="4 Amanah" />
+                </div>
+                <div>
+                  <label id="lblRoom" class="field-label" for="inputRoom">Room</label>
+                  <input id="inputRoom" type="text" class="apple-input" maxlength="20" placeholder="B201" />
+                </div>
+              </div>
+
+              <div class="grid-3" style="align-items:end;">
+                <div>
+                  <label class="field-label" for="inputStart">Start</label>
+                  <input id="inputStart" type="time" class="apple-input" value="08:00" required />
+                </div>
+                <div>
+                  <label class="field-label" for="inputEnd">End</label>
+                  <input id="inputEnd" type="time" class="apple-input" value="09:00" required />
+                </div>
+                <!-- Color Selector: Auto-hidden in Traditional Mode -->
+                <div id="colorPickerWrap">
+                  <label class="field-label">Color</label>
+                  <div id="colorSwatches" class="swatch-row"></div>
+                </div>
+              </div>
+
+              <div style="display:flex;justify-content:flex-end;">
+                <button type="submit" id="submitClassBtn" class="btn-primary" style="width:100%;">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                  <span id="submitClassLabel">Add Class</span>
+                </button>
+              </div>
+            </form>
+
+            <div id="dayClassesList" class="class-list"></div>
+          </div>
+
+          <!-- Recess / Break Card -->
+          <div class="apple-glass card-pad stack" style="gap:12px;">
+            <div class="row-between">
+              <h2 class="section-title">Recess / Break</h2>
+              <label class="ios-switch" aria-label="Enable Recess">
+                <input type="checkbox" id="recessEnabled" checked />
+                <span class="ios-slider"></span>
+              </label>
+            </div>
+
+            <div id="recessFieldsWrap" class="stack" style="gap:10px;">
+              <div class="apple-subcard grid-3" style="padding:12px;">
+                <div>
+                  <label class="field-label" for="recessLabel">Break 1</label>
+                  <input id="recessLabel" type="text" class="apple-input" value="RECESS" maxlength="22" />
+                </div>
+                <div>
+                  <label class="field-label" for="recessStart">Start</label>
+                  <input id="recessStart" type="time" class="apple-input" value="10:00" />
+                </div>
+                <div>
+                  <label class="field-label" for="recessEnd">End</label>
+                  <input id="recessEnd" type="time" class="apple-input" value="10:30" />
+                </div>
+              </div>
+
+              <div class="row-between" style="padding:0 4px;">
+                <span style="font-size:12px;font-weight:700;color:var(--text-secondary);">2nd Break</span>
+                <label class="ios-switch" aria-label="Enable 2nd Break">
+                  <input type="checkbox" id="recess2Enabled" />
+                  <span class="ios-slider"></span>
+                </label>
+              </div>
+
+              <div id="recess2Fields" class="apple-subcard grid-3 hidden" style="padding:12px;">
+                <div>
+                  <label class="field-label" for="recess2Label">Break 2</label>
+                  <input id="recess2Label" type="text" class="apple-input" value="LUNCH BREAK" maxlength="22" />
+                </div>
+                <div>
+                  <label class="field-label" for="recess2Start">Start</label>
+                  <input id="recess2Start" type="time" class="apple-input" value="13:00" />
+                </div>
+                <div>
+                  <label class="field-label" for="recess2End">End</label>
+                  <input id="recess2End" type="time" class="apple-input" value="13:30" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 1 Next Button -->
+          <div style="display:flex;justify-content:flex-end;">
+            <button type="button" id="nextToDesignBtn" class="btn-primary">
+              <span>Next: Choose your Design</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
             </button>
           </div>
         </div>
 
         <!-- ===================== SEGMENT 2: CHOOSE YOUR DESIGN ===================== -->
-        <div id="stepPanel1" class="hidden space-y-4">
+        <div id="stepPanel1" class="stack hidden">
 
-          <!-- Output Device / Format -->
-          <div class="apple-glass rounded-3xl p-4 sm:p-5 space-y-3.5">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <h2 class="text-sm font-bold tracking-tight">Device & Format</h2>
-              <div id="a4OrientationWrap" class="hidden segmented-track">
-                <button type="button" id="a4LandscapeBtn" class="segmented-btn active px-3 py-1 text-xs">Landscape</button>
-                <button type="button" id="a4PortraitBtn" class="segmented-btn px-3 py-1 text-xs text-slate-600 dark:text-slate-300">Portrait</button>
+          <!-- Output Format -->
+          <div class="apple-glass card-pad stack" style="gap:12px;">
+            <div class="row-between">
+              <h2 class="section-title">Device & Format</h2>
+              <div id="a4OrientWrap" class="seg-track cols-2 hidden">
+                <button type="button" id="a4LandscapeBtn" class="seg-btn active">Landscape</button>
+                <button type="button" id="a4PortraitBtn" class="seg-btn">Portrait</button>
               </div>
             </div>
-            <div class="segmented-track w-full grid grid-cols-3" role="group" aria-label="Device Format">
-              <button type="button" data-format="iphone" class="format-btn segmented-btn active py-2 text-xs sm:text-sm">iPhone</button>
-              <button type="button" data-format="ipad" class="format-btn segmented-btn py-2 text-xs sm:text-sm text-slate-600 dark:text-slate-300">iPad</button>
-              <button type="button" data-format="a4" class="format-btn segmented-btn py-2 text-xs sm:text-sm text-slate-600 dark:text-slate-300">Printed A4</button>
+            <div class="seg-track full cols-3" role="group" aria-label="Output Format">
+              <button type="button" data-format="iphone" class="format-btn seg-btn active">iPhone</button>
+              <button type="button" data-format="ipad" class="format-btn seg-btn">iPad</button>
+              <button type="button" data-format="a4" class="format-btn seg-btn">Printed A4</button>
             </div>
           </div>
 
           <!-- Timetable Style -->
-          <div class="apple-glass rounded-3xl p-4 sm:p-5 space-y-3.5">
-            <h2 class="text-sm font-bold tracking-tight">Timetable Style</h2>
-            <div class="segmented-track w-full grid grid-cols-2">
-              <button type="button" id="cardModeMinimal" class="segmented-btn py-2 text-xs sm:text-sm">Minimal</button>
-              <button type="button" id="cardModeTraditional" class="segmented-btn active py-2 text-xs sm:text-sm">Traditional</button>
+          <div class="apple-glass card-pad">
+            <div class="section-head">
+              <h2 class="section-title">Timetable Style</h2>
             </div>
-            <div id="subStyleGrid" class="grid grid-cols-3 gap-2.5"></div>
+            <div class="seg-track full cols-2">
+              <button type="button" id="styleMinimalBtn" class="seg-btn">Minimal</button>
+              <button type="button" id="styleTraditionalBtn" class="seg-btn active">Traditional</button>
+            </div>
+            <div id="subStyleGrid" class="substyle-grid"></div>
           </div>
 
-          <!-- Background / Paper -->
-          <div class="apple-glass rounded-3xl p-4 sm:p-5 space-y-3.5">
-            <div class="flex items-center justify-between gap-2">
-              <h2 id="bgSectionTitle" class="text-sm font-bold tracking-tight">Background</h2>
+          <!-- Background / Select Your Own Photo -->
+          <div class="apple-glass card-pad">
+            <div class="section-head">
+              <h2 id="bgSectionTitle" class="section-title">Background</h2>
             </div>
 
-            <!-- Prominent Apple-Style "Select your own photo" Interactive Card -->
-            <div id="bgUploadControls" class="space-y-2.5">
-              <input id="bgUploadInput" type="file" accept="image/*" class="hidden" />
-              <label for="bgUploadInput" id="customPhotoCard" class="ios-press cursor-pointer apple-subcard rounded-2xl p-3 flex items-center justify-between gap-3 border-2 border-dashed border-blue-500/35 hover:border-blue-500/70 transition">
-                <div class="flex items-center gap-3 min-w-0">
-                  <div id="customPhotoThumbWrap" class="relative w-12 h-12 rounded-xl overflow-hidden bg-blue-600/15 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0 ring-1 ring-black/10 dark:ring-white/15">
-                    <img id="customPhotoThumbImg" src="" alt="Selected Photo" class="hidden w-full h-full object-cover" />
-                    <svg id="customPhotoIcon" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <div id="photoUploadSection" class="stack" style="gap:10px;">
+              <input id="bgPhotoInput" type="file" accept="image/*" class="hidden" />
+              <label for="bgPhotoInput" id="customPhotoCard" class="photo-card ios-press">
+                <div class="photo-card-left">
+                  <div class="photo-thumb">
+                    <img id="customPhotoThumb" class="hidden" alt="Selected photo" />
+                    <svg id="customPhotoIcon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                       <rect x="3" y="3" width="18" height="18" rx="3.5"/>
                       <circle cx="8.5" cy="8.5" r="1.5"/>
                       <polyline points="21 15 16 10 5 21"/>
                     </svg>
-                    <span id="customPhotoActiveBadge" class="hidden absolute bottom-1 right-1 w-4 h-4 rounded-full bg-blue-500 text-white flex items-center justify-center shadow">
-                      <svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5"><polyline points="20 6 9 17 4 12"/></svg>
+                    <span id="customPhotoCheck" class="photo-check hidden">
+                      <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5"><polyline points="20 6 9 17 4 12"/></svg>
                     </span>
                   </div>
-                  <div class="min-w-0">
-                    <div id="customPhotoTitle" class="text-xs sm:text-sm font-extrabold tracking-tight text-slate-900 dark:text-white truncate">Select your own photo</div>
-                    <div id="customPhotoActionHint" class="text-[11px] font-semibold text-blue-600 dark:text-blue-400">From Photos / Gallery</div>
+                  <div style="min-width:0;">
+                    <div class="photo-title">Select your own photo</div>
+                    <div id="customPhotoSub" class="photo-sub">From Photos / Gallery</div>
                   </div>
                 </div>
-                <div class="flex items-center gap-1.5 shrink-0">
-                  <span id="changePhotoPill" class="px-3 py-1.5 rounded-xl bg-blue-600 text-white text-xs font-bold shadow-sm">Select</span>
-                  <button id="clearBgPhotoBtn" type="button" class="hidden px-2.5 py-1.5 rounded-xl bg-rose-500/15 text-rose-500 text-xs font-bold hover:bg-rose-500/25 transition">
-                    Remove
-                  </button>
+                <div class="photo-actions">
+                  <span id="changePhotoPill" class="pill-tag">Select</span>
+                  <button id="removePhotoBtn" type="button" class="pill-remove hidden">Remove</button>
                 </div>
               </label>
 
-              <div id="photoDimWrap" class="hidden apple-subcard rounded-2xl p-3 space-y-3">
-                <div class="space-y-1.5">
-                  <div class="flex items-center justify-between text-xs font-bold">
-                    <span>Photo Dimmer</span>
-                    <span id="photoDimLabel" class="text-blue-500">35%</span>
+              <div id="photoControlsWrap" class="apple-subcard stack hidden" style="padding:12px;gap:10px;">
+                <div>
+                  <div class="row-between" style="margin-bottom:4px;">
+                    <span style="font-size:12px;font-weight:700;">Photo Dimmer</span>
+                    <span id="photoDimVal" style="font-size:12px;font-weight:800;color:var(--accent);">35%</span>
                   </div>
-                  <input id="photoDimRange" type="range" min="0" max="75" value="35" class="apple-range w-full" />
+                  <input id="photoDimRange" type="range" min="0" max="80" value="35" class="apple-range" />
                 </div>
-                <div class="flex items-center justify-between pt-1 border-t border-slate-900/5 dark:border-white/10">
-                  <span class="text-xs font-bold">Soft Background Blur</span>
-                  <label class="ios-switch" aria-label="Soft Background Blur">
+                <div class="row-between" style="padding-top:8px;border-top:1px solid var(--divider);">
+                  <span style="font-size:12px;font-weight:700;">Soft Blur</span>
+                  <label class="ios-switch" aria-label="Soft Blur">
                     <input type="checkbox" id="photoBlurToggle" />
                     <span class="ios-slider"></span>
                   </label>
@@ -524,77 +1414,38 @@
               </div>
             </div>
 
-            <div id="gradientGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
-          </div>
-            </div>
-
-            <div id="gradientGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
-
-            <div id="photoDimWrap" class="hidden apple-subcard rounded-2xl p-3 space-y-2">
-              <div class="flex items-center justify-between text-xs font-bold">
-                <span>Dimmer</span>
-                <span id="photoDimLabel" class="text-blue-500">35%</span>
-              </div>
-              <input id="photoDimRange" type="range" min="0" max="75" value="35" class="apple-range w-full" />
-            </div>
+            <div id="gradientGrid" class="gradient-grid"></div>
           </div>
 
-          <!-- Typography, Safe Zone & Logo -->
-          <div class="apple-glass rounded-3xl p-4 sm:p-5 space-y-3.5">
-            <div class="flex items-center justify-between gap-3">
-              <h2 class="text-sm font-bold tracking-tight">Font Size</h2>
-              <div class="segmented-track" role="group" aria-label="Font Size">
-                <button type="button" data-fontsize="standard" class="fontsize-btn segmented-btn px-3 py-1.5 text-xs text-slate-600 dark:text-slate-300">Standard</button>
-                <button type="button" data-fontsize="large" class="fontsize-btn segmented-btn active px-3 py-1.5 text-xs">Large</button>
-                <button type="button" data-fontsize="xl" class="fontsize-btn segmented-btn px-3 py-1.5 text-xs text-slate-600 dark:text-slate-300">Extra Large</button>
+          <!-- Font Size & Header Crest -->
+          <div class="apple-glass card-pad stack" style="gap:14px;">
+            <div class="row-between">
+              <h2 class="section-title">Font Size</h2>
+              <div class="seg-track cols-3">
+                <button type="button" data-fontsize="standard" class="fontsize-btn seg-btn">Standard</button>
+                <button type="button" data-fontsize="large" class="fontsize-btn seg-btn active">Large</button>
+                <button type="button" data-fontsize="xl" class="fontsize-btn seg-btn">Extra Large</button>
               </div>
             </div>
 
-            <div id="lockscreenOptionsRow" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div class="apple-subcard rounded-2xl p-3 space-y-2">
-                <div class="flex items-center justify-between text-xs font-bold">
-                  <span>Clock Offset</span>
-                  <span id="clockOffsetLabel" class="text-blue-500">27%</span>
-                </div>
-                <input id="clockOffsetRange" type="range" min="20" max="34" value="27" class="apple-range w-full" />
-              </div>
-
-              <div class="apple-subcard rounded-2xl p-3 flex items-center justify-between gap-3">
-                <span class="text-xs font-bold">Clock Overlay</span>
-                <label class="ios-switch" aria-label="Clock Overlay">
-                  <input type="checkbox" id="showClockOverlayToggle" checked />
-                  <span class="ios-slider"></span>
-                </label>
-              </div>
-            </div>
-
-            <div class="apple-subcard rounded-2xl p-3 flex flex-wrap items-center justify-between gap-3">
-              <div class="flex items-center gap-2.5">
-                <div class="w-9 h-9 rounded-xl overflow-hidden shadow-sm ring-1 ring-black/10 dark:ring-white/15 bg-slate-900 flex items-center justify-center shrink-0">
-                  <img
-                    id="brandPreviewImg"
-                    src="/apple-touch-icon.png?v=3"
-                    alt="Logo"
-                    class="w-full h-full object-cover"
-                    onerror="this.style.display='none'; document.getElementById('brandPreviewFallback').classList.remove('hidden');"
-                  />
-                  <svg id="brandPreviewFallback" class="hidden w-full h-full" viewBox="0 0 120 120" fill="none">
-                    <rect width="120" height="120" rx="28" fill="#4F46E5"/>
-                    <rect x="30" y="34" width="60" height="52" rx="12" fill="white" fill-opacity="0.25"/>
+            <div class="apple-subcard row-between" style="padding:12px;">
+              <div style="display:flex;align-items:center;gap:10px;">
+                <div class="brand-squircle" style="width:36px;height:36px;border-radius:10px;">
+                  <img id="crestPreviewImg" src="/apple-touch-icon.png?v=4" alt="Crest" onerror="this.style.display='none'; document.getElementById('crestPreviewSvg').classList.remove('hidden');" />
+                  <svg id="crestPreviewSvg" class="hidden" viewBox="0 0 120 120" fill="none">
+                    <rect width="120" height="120" rx="28" fill="#5856D6"/>
+                    <rect x="30" y="34" width="60" height="52" rx="12" fill="white" fill-opacity="0.28"/>
                   </svg>
                 </div>
-                <span class="text-xs font-bold">Header Crest</span>
+                <span style="font-size:13px;font-weight:700;">Header Crest</span>
               </div>
 
-              <div class="flex items-center gap-2">
-                <label class="cursor-pointer px-2.5 py-1.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold hover:opacity-90 transition">
-                  Upload
+              <div style="display:flex;align-items:center;gap:8px;">
+                <label class="btn-secondary ios-press" style="padding:6px 12px;font-size:12px;cursor:pointer;">
+                  Upload Logo
                   <input id="logoUploadInput" type="file" accept="image/*" class="hidden" />
                 </label>
-                <button id="resetLogoBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-slate-200/80 dark:bg-white/10 hover:bg-slate-300/80 dark:hover:bg-white/15 text-xs font-semibold transition">
-                  Reset
-                </button>
-                <label class="ios-switch" aria-label="Show Crest">
+                <label class="ios-switch" aria-label="Show Header Crest">
                   <input type="checkbox" id="showLogoCrestToggle" checked />
                   <span class="ios-slider"></span>
                 </label>
@@ -603,161 +1454,148 @@
           </div>
 
           <!-- Step 2 Footer Navigation -->
-          <div class="flex items-center justify-between gap-3">
-            <button type="button" id="backToClassesBtn" class="px-5 py-3 rounded-2xl apple-glass hover:opacity-90 text-xs sm:text-sm font-bold transition flex items-center gap-1.5">
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+          <div class="row-between">
+            <button type="button" id="backToClassesBtn" class="btn-secondary">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
               <span>Back</span>
             </button>
-            <button type="button" id="nextToDownloadBtn" class="flex-1 sm:flex-initial px-6 py-3 rounded-2xl bg-blue-600 hover:bg-blue-500 text-white text-xs sm:text-sm font-bold shadow-lg shadow-blue-600/25 active:scale-[0.99] transition flex items-center justify-center gap-2">
+            <button type="button" id="nextToDownloadBtn" class="btn-primary">
               <span>Next: Download</span>
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
             </button>
           </div>
         </div>
 
         <!-- ===================== SEGMENT 3: DOWNLOAD ===================== -->
-        <div id="stepPanel2" class="hidden space-y-4">
-
-          <!-- Summary Card -->
-          <div class="apple-glass rounded-3xl p-5 sm:p-6 space-y-4">
-            <div class="flex items-center justify-between">
-              <h2 class="text-base font-extrabold tracking-tight">Ready to Export</h2>
-              <span id="summaryFormatBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-blue-600/15 text-blue-600 dark:text-blue-300">iPhone</span>
+        <div id="stepPanel2" class="stack hidden">
+          <div class="apple-glass card-pad stack" style="gap:16px;">
+            <div class="row-between">
+              <h2 class="section-title" style="font-size:16px;">Ready to Export</h2>
+              <span id="summaryBadge" class="pill-tag">iPhone</span>
             </div>
 
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-              <div class="apple-subcard rounded-2xl p-3">
-                <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Format</div>
-                <div id="summaryFormatText" class="text-xs sm:text-sm font-extrabold mt-0.5 truncate">iPhone</div>
+            <div class="summary-grid">
+              <div class="apple-subcard summary-cell">
+                <div class="field-label" style="margin:0;">Format</div>
+                <div id="sumFormat" class="summary-val">iPhone</div>
               </div>
-              <div class="apple-subcard rounded-2xl p-3">
-                <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Resolution</div>
-                <div id="summaryResText" class="text-xs sm:text-sm font-extrabold mt-0.5 truncate">1290 × 2796</div>
+              <div class="apple-subcard summary-cell">
+                <div class="field-label" style="margin:0;">Resolution</div>
+                <div id="sumRes" class="summary-val">1290 × 2796</div>
               </div>
-              <div class="apple-subcard rounded-2xl p-3">
-                <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Style</div>
-                <div id="summaryStyleText" class="text-xs sm:text-sm font-extrabold mt-0.5 truncate">Traditional</div>
+              <div class="apple-subcard summary-cell">
+                <div class="field-label" style="margin:0;">Style</div>
+                <div id="sumStyle" class="summary-val">Traditional</div>
               </div>
-              <div class="apple-subcard rounded-2xl p-3">
-                <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Schedule</div>
-                <div id="summaryDaysText" class="text-xs sm:text-sm font-extrabold mt-0.5 truncate">Mon – Fri</div>
+              <div class="apple-subcard summary-cell">
+                <div class="field-label" style="margin:0;">Week</div>
+                <div id="sumWeek" class="summary-val">Mon – Fri</div>
               </div>
             </div>
 
-            <!-- Primary Download HD PNG & Print / Save as PDF Actions -->
-            <div class="space-y-2.5 pt-1">
-              <button id="stepDownloadPngBtn" type="button" class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white text-sm sm:text-base font-extrabold shadow-xl shadow-blue-600/30 active:scale-[0.99] transition flex items-center justify-center gap-2">
-                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <div class="stack" style="gap:10px;">
+              <button id="downloadPngBtn" type="button" class="btn-primary lg">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                 <span>Download HD PNG</span>
               </button>
 
-              <button id="stepPrintPdfBtn" type="button" class="w-full py-3 px-5 rounded-2xl apple-subcard hover:border-blue-500/50 text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2">
-                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+              <button id="printPdfBtn" type="button" class="btn-secondary lg">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
                 <span>Print / Save as PDF</span>
               </button>
             </div>
           </div>
 
-          <!-- Step 3 Footer Navigation -->
-          <div class="flex justify-start">
-            <button type="button" id="backToDesignBtn" class="px-5 py-3 rounded-2xl apple-glass hover:opacity-90 text-xs sm:text-sm font-bold transition flex items-center gap-1.5">
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+          <div>
+            <button type="button" id="backToDesignBtn" class="btn-secondary">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
               <span>Back: Choose your Design</span>
             </button>
           </div>
         </div>
-
       </section>
 
-      <!-- RIGHT COLUMN: Sticky Multi-Device Preview Stage -->
-      <aside id="previewColumn" class="lg:col-span-6 xl:col-span-6 lg:sticky lg:top-24">
-        <div class="apple-glass rounded-[34px] p-4 sm:p-6 flex flex-col items-center space-y-4">
-
-          <!-- Output Format Switcher: iPhone | iPad | Printed A4 -->
-          <div class="w-full flex flex-wrap items-center justify-between gap-2">
-            <div class="segmented-track grid grid-cols-3 w-full sm:w-auto" role="group" aria-label="Output Format">
-              <button type="button" data-format="iphone" class="format-btn segmented-btn active px-3.5 py-1.5 text-xs">iPhone</button>
-              <button type="button" data-format="ipad" class="format-btn segmented-btn px-3.5 py-1.5 text-xs text-slate-600 dark:text-slate-300">iPad</button>
-              <button type="button" data-format="a4" class="format-btn segmented-btn px-3.5 py-1.5 text-xs text-slate-600 dark:text-slate-300">Printed A4</button>
+      <!-- RIGHT COLUMN: Live Hardware Preview Stage -->
+      <aside id="previewColumn" class="preview-sticky">
+        <div class="apple-glass preview-card">
+          <div class="row-between" style="width:100%;">
+            <div class="seg-track cols-3" role="group" aria-label="Preview Format">
+              <button type="button" data-format="iphone" class="format-btn seg-btn active">iPhone</button>
+              <button type="button" data-format="ipad" class="format-btn seg-btn">iPad</button>
+              <button type="button" data-format="a4" class="format-btn seg-btn">Printed A4</button>
             </div>
 
-            <button id="previewKeynoteBtn" type="button" class="px-3 py-1.5 rounded-xl apple-subcard hover:border-blue-500/50 text-xs font-bold transition flex items-center gap-1.5">
-              <svg class="w-3.5 h-3.5 text-blue-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
-              Keynote
+            <button id="openZoomBtn" type="button" class="icon-btn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+              <span>Zoom</span>
             </button>
           </div>
 
-          <!-- Dynamic Device / Paper Preview Stage -->
-          <div class="device-stage py-2">
-            <div id="deviceFrame" class="frame-iphone tilt-enabled">
+          <div class="device-stage">
+            <div id="deviceFrame" class="frame-iphone">
               <div class="device-screen">
-                <canvas id="previewCanvas" class="w-full h-full block"></canvas>
+                <canvas id="previewCanvas" class="preview-canvas"></canvas>
 
-                <!-- iOS / iPadOS LockScreen Overlay (Hidden in Printed A4) -->
-                <div id="previewClockOverlay" class="pointer-events-none absolute inset-0 flex flex-col justify-between p-3.5">
+                <!-- Live Real-Time Clock Overlay (Hidden on Printed A4) -->
+                <div id="previewClockOverlay" class="clock-overlay">
                   <div>
-                    <div id="iphoneStatusBar" class="flex items-center justify-between px-2.5 pt-0.5 text-[10px] font-semibold text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.65)]">
-                      <span id="statusBarTime">12:05</span>
-                      <div class="w-[70px] h-[18px] rounded-full bg-black"></div>
+                    <div id="iphoneStatusBar" class="status-bar">
+                      <span id="statusBarTime">12:09</span>
+                      <div class="dynamic-island"></div>
                       <span>5G</span>
                     </div>
-                    <div id="lockClockVisual" class="text-center mt-3.5 text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.45)] transition-opacity duration-200">
-                      <div id="previewDateText" class="text-[11px] font-semibold opacity-95">Wednesday, December 9</div>
-                      <div id="previewTimeText" class="text-[46px] font-bold leading-none tracking-tight mt-0.5">12:05</div>
+                    <div id="previewLockClock" class="lock-clock">
+                      <div id="previewDateText" class="lock-date">Wednesday, December 9</div>
+                      <div id="previewTimeText" class="lock-time">12:09</div>
                     </div>
                   </div>
-                  <div id="iphoneBottomBar" class="flex justify-center pb-2">
-                    <div class="w-24 h-1 rounded-full bg-white/85"></div>
-                  </div>
+                  <div id="iphoneHomeBar" class="home-indicator"></div>
                 </div>
               </div>
             </div>
           </div>
-
         </div>
       </aside>
     </main>
   </div>
 
-  <!-- Application Logic & Multi-Format HD Canvas Engine -->
   <script>
     (function () {
       'use strict';
 
-      /* =====================================================================
-         1. CONSTANTS, PALETTES, GRADIENTS & PAPER THEMES
-      ===================================================================== */
-      const STORAGE_KEY = 'eduLockScreen_v4_state';
-      const LOGO_STORAGE_KEY = 'eduLockScreen_v4_logo';
-      const BG_STORAGE_KEY = 'eduLockScreen_v4_bgphoto';
-      const DEFAULT_ICON_URL = '/apple-touch-icon.png?v=3';
+      /* =======================================================================
+         1. CONSTANTS, PALETTES, GRADIENTS & SAMPLE DATA
+      ======================================================================= */
+      const STORAGE_KEY = 'eduLockScreen_v5_state';
+      const LOGO_KEY = 'eduLockScreen_v5_logo';
+      const PHOTO_KEY = 'eduLockScreen_v5_photo';
+      const DEFAULT_ICON_URL = '/apple-touch-icon.png?v=4';
 
       const DAYS_MON_FRI = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
       const DAYS_SUN_THU = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu'];
-      const DAY_FULL_NAMES = {
+      const DAY_FULL = {
         Sun: 'Sunday', Mon: 'Monday', Tue: 'Tuesday',
         Wed: 'Wednesday', Thu: 'Thursday', Fri: 'Friday'
       };
 
-      const ACCENT_COLORS = [
-        { id: 'blue',    hex: '#3B82F6', pastelBg: '#DBEAFE', pastelInk: '#1E3A8A' },
-        { id: 'indigo',  hex: '#6366F1', pastelBg: '#E0E7FF', pastelInk: '#312E81' },
-        { id: 'purple',  hex: '#A855F7', pastelBg: '#F3E8FF', pastelInk: '#581C87' },
-        { id: 'pink',    hex: '#EC4899', pastelBg: '#FCE7F3', pastelInk: '#831843' },
-        { id: 'amber',   hex: '#F59E0B', pastelBg: '#FEF3C7', pastelInk: '#78350F' },
-        { id: 'emerald', hex: '#10B981', pastelBg: '#D1FAE5', pastelInk: '#064E3B' },
-        { id: 'teal',    hex: '#14B8A6', pastelBg: '#CCFBF1', pastelInk: '#134E4A' },
-        { id: 'coral',   hex: '#F43F5E', pastelBg: '#FFE4E6', pastelInk: '#881337' }
+      const ACCENTS = [
+        { id: 'blue',    hex: '#0A84FF', soft: '#DBEAFE', ink: '#1E3A8A' },
+        { id: 'indigo',  hex: '#5E5CE6', soft: '#E0E7FF', ink: '#312E81' },
+        { id: 'purple',  hex: '#BF5AF2', soft: '#F3E8FF', ink: '#581C87' },
+        { id: 'pink',    hex: '#FF375F', soft: '#FCE7F3', ink: '#831843' },
+        { id: 'orange',  hex: '#FF9F0A', soft: '#FEF3C7', ink: '#78350F' },
+        { id: 'green',   hex: '#30D158', soft: '#D1FAE5', ink: '#064E3B' },
+        { id: 'teal',    hex: '#64D2FF', soft: '#CCFBF1', ink: '#134E4A' }
       ];
 
       const APPLE_GRADIENTS = [
         {
           id: 'apple-intelligence', name: 'Apple Intelligence', dark: true,
-          stops: ['#0C1026', '#231955', '#5C2478', '#151A36'],
+          stops: ['#0B1026', '#261A5E', '#62237E', '#151B38'],
           glows: [
-            { x: 0.15, y: 0.18, r: 0.65, color: 'rgba(59, 130, 246, 0.55)' },
-            { x: 0.85, y: 0.30, r: 0.60, color: 'rgba(217, 70, 239, 0.45)' },
-            { x: 0.72, y: 0.82, r: 0.58, color: 'rgba(249, 115, 22, 0.38)' }
+            { x: 0.16, y: 0.18, r: 0.62, color: 'rgba(59, 130, 246, 0.52)' },
+            { x: 0.84, y: 0.28, r: 0.58, color: 'rgba(217, 70, 239, 0.44)' },
+            { x: 0.72, y: 0.84, r: 0.56, color: 'rgba(249, 115, 22, 0.36)' }
           ],
           css: 'linear-gradient(135deg, #1E3A8A, #7E22CE, #EC4899)'
         },
@@ -765,8 +1603,8 @@
           id: 'ios18-dusk', name: 'iOS 18 Dusk', dark: true,
           stops: ['#0F172A', '#312E81', '#701A75', '#9D174D'],
           glows: [
-            { x: 0.82, y: 0.22, r: 0.58, color: 'rgba(244, 114, 182, 0.35)' },
-            { x: 0.20, y: 0.78, r: 0.62, color: 'rgba(56, 189, 248, 0.25)' }
+            { x: 0.82, y: 0.22, r: 0.58, color: 'rgba(244, 114, 182, 0.36)' },
+            { x: 0.20, y: 0.78, r: 0.60, color: 'rgba(56, 189, 248, 0.26)' }
           ],
           css: 'linear-gradient(135deg, #0F172A, #4338CA, #BE185D)'
         },
@@ -775,7 +1613,7 @@
           stops: ['#062019', '#0B3B2E', '#134E4A', '#081C18'],
           glows: [
             { x: 0.22, y: 0.18, r: 0.55, color: 'rgba(52, 211, 153, 0.34)' },
-            { x: 0.82, y: 0.75, r: 0.60, color: 'rgba(245, 158, 11, 0.26)' }
+            { x: 0.82, y: 0.76, r: 0.60, color: 'rgba(245, 158, 11, 0.26)' }
           ],
           css: 'linear-gradient(135deg, #064E3B, #0F766E, #D97706)'
         },
@@ -826,7 +1664,7 @@
         }
       ];
 
-      const A4_PAPER_THEMES = [
+      const A4_PAPERS = [
         { id: 'pure-white', name: 'Pure White', bg: '#FFFFFF', css: '#FFFFFF' },
         { id: 'warm-ivory', name: 'Warm Ivory', bg: '#FAF6EE', css: '#FAF6EE' },
         { id: 'soft-mist',  name: 'Soft Mist',  bg: '#F2F5F9', css: '#F2F5F9' },
@@ -847,61 +1685,63 @@
       };
 
       function uid() {
-        return 'cls_' + Math.random().toString(36).slice(2, 9);
+        return 'c_' + Math.random().toString(36).slice(2, 9);
       }
 
-      /* Clean initial sample Mon-Fri schedule (no preset UI buttons) */
-      function getInitialClasses() {
+      function createSampleClasses() {
         return [
-          { id: uid(), day: 'Mon', subject: 'Mathematics', detail: '4 Amanah', room: 'B201', start: '08:00', end: '09:00', color: 'blue', isBreak: false },
-          { id: uid(), day: 'Mon', subject: 'Add Math', detail: '5 Bestari', room: 'B304', start: '09:00', end: '10:00', color: 'indigo', isBreak: false },
-          { id: uid(), day: 'Mon', subject: 'Physics', detail: '4 Cekal', room: 'Lab 2', start: '10:30', end: '11:30', color: 'emerald', isBreak: false },
-          { id: uid(), day: 'Mon', subject: 'Mathematics', detail: '3 Harmoni', room: 'A104', start: '11:30', end: '12:30', color: 'blue', isBreak: false },
+          { id: uid(), day: 'Sun', subject: 'Assembly', detail: 'All Forms', room: 'Hall', start: '08:00', end: '09:00', color: 'orange' },
+          { id: uid(), day: 'Sun', subject: 'Mathematics', detail: '4 Amanah', room: 'B201', start: '09:00', end: '10:00', color: 'blue' },
+          { id: uid(), day: 'Sun', subject: 'Physics', detail: '5 Bestari', room: 'Lab 2', start: '10:30', end: '11:30', color: 'green' },
+          { id: uid(), day: 'Sun', subject: 'Add Math', detail: '5 Bestari', room: 'B304', start: '11:30', end: '12:30', color: 'indigo' },
 
-          { id: uid(), day: 'Tue', subject: 'Add Math', detail: '4 Amanah', room: 'B201', start: '08:00', end: '09:00', color: 'indigo', isBreak: false },
-          { id: uid(), day: 'Tue', subject: 'Science', detail: '2 Cemerlang', room: 'Lab 1', start: '09:00', end: '10:00', color: 'teal', isBreak: false },
-          { id: uid(), day: 'Tue', subject: 'Mathematics', detail: '5 Bestari', room: 'B304', start: '10:30', end: '11:30', color: 'blue', isBreak: false },
-          { id: uid(), day: 'Tue', subject: 'STEM Club', detail: 'Form 4', room: 'Maker', start: '11:30', end: '12:30', color: 'purple', isBreak: false },
+          { id: uid(), day: 'Mon', subject: 'Mathematics', detail: '4 Amanah', room: 'B201', start: '08:00', end: '09:00', color: 'blue' },
+          { id: uid(), day: 'Mon', subject: 'Add Math', detail: '5 Bestari', room: 'B304', start: '09:00', end: '10:00', color: 'indigo' },
+          { id: uid(), day: 'Mon', subject: 'Physics', detail: '4 Cekal', room: 'Lab 2', start: '10:30', end: '11:30', color: 'green' },
+          { id: uid(), day: 'Mon', subject: 'Mathematics', detail: '3 Harmoni', room: 'A104', start: '11:30', end: '12:30', color: 'blue' },
 
-          { id: uid(), day: 'Wed', subject: 'Physics', detail: '5 Bestari', room: 'Lab 2', start: '08:00', end: '09:00', color: 'emerald', isBreak: false },
-          { id: uid(), day: 'Wed', subject: 'Mathematics', detail: '3 Harmoni', room: 'A104', start: '09:00', end: '10:00', color: 'blue', isBreak: false },
-          { id: uid(), day: 'Wed', subject: 'Add Math', detail: '4 Amanah', room: 'B201', start: '10:30', end: '11:30', color: 'indigo', isBreak: false },
-          { id: uid(), day: 'Wed', subject: 'Mentoring', detail: '4 Amanah', room: 'Hall B', start: '11:30', end: '12:30', color: 'pink', isBreak: false },
+          { id: uid(), day: 'Tue', subject: 'Add Math', detail: '4 Amanah', room: 'B201', start: '08:00', end: '09:00', color: 'indigo' },
+          { id: uid(), day: 'Tue', subject: 'Science', detail: '2 Cemerlang', room: 'Lab 1', start: '09:00', end: '10:00', color: 'teal' },
+          { id: uid(), day: 'Tue', subject: 'Mathematics', detail: '5 Bestari', room: 'B304', start: '10:30', end: '11:30', color: 'blue' },
+          { id: uid(), day: 'Tue', subject: 'STEM Club', detail: 'Form 4', room: 'Maker', start: '11:30', end: '12:30', color: 'purple' },
 
-          { id: uid(), day: 'Thu', subject: 'Mathematics', detail: '4 Amanah', room: 'B201', start: '08:00', end: '09:00', color: 'blue', isBreak: false },
-          { id: uid(), day: 'Thu', subject: 'Physics', detail: '4 Cekal', room: 'Lab 2', start: '09:00', end: '10:00', color: 'emerald', isBreak: false },
-          { id: uid(), day: 'Thu', subject: 'Science', detail: '2 Cemerlang', room: 'Lab 1', start: '10:30', end: '11:30', color: 'teal', isBreak: false },
-          { id: uid(), day: 'Thu', subject: 'Add Math', detail: '5 Bestari', room: 'B304', start: '11:30', end: '12:30', color: 'indigo', isBreak: false },
+          { id: uid(), day: 'Wed', subject: 'Physics', detail: '5 Bestari', room: 'Lab 2', start: '08:00', end: '09:00', color: 'green' },
+          { id: uid(), day: 'Wed', subject: 'Mathematics', detail: '3 Harmoni', room: 'A104', start: '09:00', end: '10:00', color: 'blue' },
+          { id: uid(), day: 'Wed', subject: 'Add Math', detail: '4 Amanah', room: 'B201', start: '10:30', end: '11:30', color: 'indigo' },
+          { id: uid(), day: 'Wed', subject: 'Mentoring', detail: '4 Amanah', room: 'Hall B', start: '11:30', end: '12:30', color: 'pink' },
 
-          { id: uid(), day: 'Fri', subject: 'Assembly', detail: 'All Forms', room: 'Hall', start: '08:00', end: '09:00', color: 'amber', isBreak: false },
-          { id: uid(), day: 'Fri', subject: 'Mathematics', detail: '5 Bestari', room: 'B304', start: '09:00', end: '10:00', color: 'blue', isBreak: false },
-          { id: uid(), day: 'Fri', subject: 'Physics', detail: '5 Bestari', room: 'Lab 2', start: '10:30', end: '11:30', color: 'emerald', isBreak: false },
-          { id: uid(), day: 'Fri', subject: 'Prep', detail: 'Dept', room: 'Staff', start: '11:30', end: '12:30', color: 'coral', isBreak: false }
+          { id: uid(), day: 'Thu', subject: 'Mathematics', detail: '4 Amanah', room: 'B201', start: '08:00', end: '09:00', color: 'blue' },
+          { id: uid(), day: 'Thu', subject: 'Physics', detail: '4 Cekal', room: 'Lab 2', start: '09:00', end: '10:00', color: 'green' },
+          { id: uid(), day: 'Thu', subject: 'Science', detail: '2 Cemerlang', room: 'Lab 1', start: '10:30', end: '11:30', color: 'teal' },
+          { id: uid(), day: 'Thu', subject: 'Add Math', detail: '5 Bestari', room: 'B304', start: '11:30', end: '12:30', color: 'indigo' },
+
+          { id: uid(), day: 'Fri', subject: 'Assembly', detail: 'All Forms', room: 'Hall', start: '08:00', end: '09:00', color: 'orange' },
+          { id: uid(), day: 'Fri', subject: 'Mathematics', detail: '5 Bestari', room: 'B304', start: '09:00', end: '10:00', color: 'blue' },
+          { id: uid(), day: 'Fri', subject: 'Physics', detail: '5 Bestari', room: 'Lab 2', start: '10:30', end: '11:30', color: 'green' },
+          { id: uid(), day: 'Fri', subject: 'Prep', detail: 'Dept', room: 'Staff', start: '11:30', end: '12:30', color: 'pink' }
         ];
       }
 
-      /* =====================================================================
-         2. STATE & PERSISTENCE
-      ===================================================================== */
+      /* =======================================================================
+         2. STATE & SAFE LOCALSTORAGE
+      ======================================================================= */
       let state = {
         theme: 'dark',
         role: 'teacher',
         weekType: 'mon-fri',
         activeDay: 'Mon',
-        title: 'TIMETABLE 2026',
-        subtitle: 'SMK Seri Mutiara',
-        styleMode: 'traditional', // 'minimal' | 'traditional'
-        minimalSubStyle: 'ios-glass',
-        traditionalSubStyle: 'classic-grid',
-        outputFormat: 'iphone', // 'iphone' | 'ipad' | 'a4'
-        a4Orientation: 'landscape', // 'landscape' | 'portrait'
-        fontSize: 'large', // 'standard' | 'large' | 'xl'
+        title: 'Weekly Timetable',
+        subtitle: 'Term 1 · 2026',
+        styleMode: 'traditional',
+        minimalSub: 'ios-glass',
+        traditionalSub: 'classic-grid',
+        outputFormat: 'iphone',
+        a4Orientation: 'landscape',
+        fontSize: 'large',
         gradientId: 'apple-intelligence',
         a4PaperId: 'pure-white',
         photoDim: 35,
         photoBlur: false,
-        clockOffsetPct: 27,
-        showClockOverlay: true,
         showLogoCrest: true,
         selectedColor: 'blue',
         recess: {
@@ -914,17 +1754,17 @@
           secondStart: '13:00',
           secondEnd: '13:30'
         },
-        classes: getInitialClasses()
+        classes: createSampleClasses()
       };
 
-      let customLogoDataUrl = null;
-      let customBgDataUrl = null;
-      let loadedBgImage = null;
-      let loadedLogoImage = null;
-      let pendingConfirmCallback = null;
-      let toastTimeout = null;
+      let customLogoUrl = null;
+      let customPhotoUrl = null;
+      let loadedLogoImg = null;
+      let loadedPhotoImg = null;
       let activeStep = 0;
       let mobilePreviewOpen = false;
+      let confirmCallback = null;
+      let toastTimer = null;
 
       function loadState() {
         try {
@@ -932,1040 +1772,39 @@
           if (raw) {
             const parsed = JSON.parse(raw);
             state = Object.assign({}, state, parsed);
-            if (state.styleMode === 'aesthetic') state.styleMode = 'minimal';
-            if (!state.recess) state.recess = { enabled: true, label: 'RECESS', start: '10:00', end: '10:30', secondEnabled: false, secondLabel: 'LUNCH BREAK', secondStart: '13:00', secondEnd: '13:30' };
-            if (!Array.isArray(state.classes)) state.classes = getInitialClasses();
+            if (!state.recess) {
+              state.recess = { enabled: true, label: 'RECESS', start: '10:00', end: '10:30', secondEnabled: false, secondLabel: 'LUNCH BREAK', secondStart: '13:00', secondEnd: '13:30' };
+            }
+            if (!Array.isArray(state.classes)) state.classes = createSampleClasses();
           }
-          customLogoDataUrl = localStorage.getItem(LOGO_STORAGE_KEY) || null;
-          customBgDataUrl = localStorage.getItem(BG_STORAGE_KEY) || null;
-        } catch (err) {
-          console.warn('State load error:', err);
+          customLogoUrl = localStorage.getItem(LOGO_KEY) || null;
+          customPhotoUrl = localStorage.getItem(PHOTO_KEY) || null;
+        } catch (e) {
+          /* Safe fallback if storage is unavailable */
         }
       }
 
       function saveState() {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        } catch (err) {
-          console.warn('State save error:', err);
+        } catch (e) {
+          /* Ignore quota/sandbox errors */
         }
       }
 
-      /* Strict 5-Day Array Helper */
       function getStrictDays() {
         return state.weekType === 'sun-thu' ? DAYS_SUN_THU : DAYS_MON_FRI;
       }
 
-      /* Output Dimensions Helper */
-      function getCanvasDimensions() {
-        if (state.outputFormat === 'ipad') return { w: 2752, h: 2064, label: '2752×2064 PNG' };
+      function getCanvasDims() {
+        if (state.outputFormat === 'ipad') return { w: 2752, h: 2064 };
         if (state.outputFormat === 'a4') {
           return state.a4Orientation === 'portrait'
-            ? { w: 2480, h: 3508, label: 'A4 Portrait PNG' }
-            : { w: 3508, h: 2480, label: 'A4 Landscape PNG' };
+            ? { w: 2480, h: 3508 }
+            : { w: 3508, h: 2480 };
         }
-        return { w: 1290, h: 2796, label: '1290×2796 PNG' };
+        return { w: 1290, h: 2796 };
       }
 
-      /* =====================================================================
-         3. IMAGE LOADING & UPLOAD PROCESSING
-      ===================================================================== */
-      function loadBrandLogoImage() {
-        const src = customLogoDataUrl || DEFAULT_ICON_URL;
-        [
-          { img: 'navLogoImg', fb: 'navLogoFallback' },
-          { img: 'splashLogoImg', fb: 'splashLogoFallback' },
-          { img: 'brandPreviewImg', fb: 'brandPreviewFallback' }
-        ].forEach(({ img, fb }) => {
-          const el = document.getElementById(img);
-          const fbEl = document.getElementById(fb);
-          if (!el) return;
-          el.style.display = 'block';
-          if (fbEl) fbEl.classList.add('hidden');
-          el.src = src;
-        });
-
-        const imgObj = new Image();
-        imgObj.crossOrigin = 'anonymous';
-        imgObj.onload = () => { loadedLogoImage = imgObj; renderAllCanvases(); };
-        imgObj.onerror = () => { loadedLogoImage = null; renderAllCanvases(); };
-        imgObj.src = src;
-      }
-
-      function loadCustomBgImage() {
-        const clearBtn = document.getElementById('clearBgPhotoBtn');
-        const dimWrap = document.getElementById('photoDimWrap');
-        const thumbImg = document.getElementById('customPhotoThumbImg');
-        const photoIcon = document.getElementById('customPhotoIcon');
-        const activeBadge = document.getElementById('customPhotoActiveBadge');
-        const changePill = document.getElementById('changePhotoPill');
-        const photoCard = document.getElementById('customPhotoCard');
-        const photoHint = document.getElementById('customPhotoActionHint');
-        const isA4 = state.outputFormat === 'a4';
-        const hasPhoto = !!customBgDataUrl && !isA4;
-
-        clearBtn.classList.toggle('hidden', !hasPhoto);
-        dimWrap.classList.toggle('hidden', !hasPhoto);
-        activeBadge.classList.toggle('hidden', !hasPhoto);
-        changePill.textContent = hasPhoto ? 'Change Photo' : 'Select';
-        if (photoHint) photoHint.textContent = hasPhoto ? 'Active Background' : 'From Photos / Gallery';
-        if (photoCard) {
-          photoCard.classList.toggle('border-blue-500', hasPhoto);
-          photoCard.classList.toggle('border-solid', hasPhoto);
-          photoCard.classList.toggle('border-dashed', !hasPhoto);
-        }
-
-        if (!hasPhoto) {
-          loadedBgImage = null;
-          if (thumbImg) { thumbImg.classList.add('hidden'); thumbImg.src = ''; }
-          if (photoIcon) photoIcon.classList.remove('hidden');
-          renderAllCanvases();
-          return;
-        }
-
-        if (thumbImg) { thumbImg.src = customBgDataUrl; thumbImg.classList.remove('hidden'); }
-        if (photoIcon) photoIcon.classList.add('hidden');
-
-        const img = new Image();
-        img.onload = () => { loadedBgImage = img; renderAllCanvases(true); };
-        img.onerror = () => { loadedBgImage = null; renderAllCanvases(); };
-        img.src = customBgDataUrl;
-      }
-
-      function processUploadedImage(file, maxW, maxH, mime, quality, callback) {
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          const img = new Image();
-          img.onload = () => {
-            const ratio = Math.min(maxW / img.width, maxH / img.height, 1);
-            const off = document.createElement('canvas');
-            off.width = Math.round(img.width * ratio);
-            off.height = Math.round(img.height * ratio);
-            off.getContext('2d').drawImage(img, 0, 0, off.width, off.height);
-            try { callback(off.toDataURL(mime, quality)); }
-            catch (err) { callback(e.target.result); }
-          };
-          img.src = e.target.result;
-        };
-        reader.readAsDataURL(file);
-      }
-
-      /* =====================================================================
-         4. TOAST & MODAL HELPERS
-      ===================================================================== */
-      function showToast(message, type = 'success') {
-        const toast = document.getElementById('dynamicIslandToast');
-        document.getElementById('toastMessage').textContent = message;
-        const iconEl = document.getElementById('toastIcon');
-        if (type === 'warn') {
-          iconEl.className = 'w-5 h-5 rounded-full flex items-center justify-center bg-amber-500/20 text-amber-400 shrink-0';
-          iconEl.innerHTML = '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>';
-        } else if (type === 'info') {
-          iconEl.className = 'w-5 h-5 rounded-full flex items-center justify-center bg-blue-500/20 text-blue-400 shrink-0';
-          iconEl.innerHTML = '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>';
-        } else {
-          iconEl.className = 'w-5 h-5 rounded-full flex items-center justify-center bg-emerald-500/20 text-emerald-400 shrink-0';
-          iconEl.innerHTML = '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>';
-        }
-        toast.classList.add('visible');
-        clearTimeout(toastTimeout);
-        toastTimeout = setTimeout(() => toast.classList.remove('visible'), 2500);
-      }
-
-      function openConfirmModal(title, onConfirm) {
-        document.getElementById('confirmModalTitle').textContent = title;
-        pendingConfirmCallback = onConfirm;
-        const m = document.getElementById('confirmModal');
-        m.classList.remove('hidden');
-        m.classList.add('flex');
-        const card = m.firstElementChild;
-        if (card) {
-          card.classList.remove('ios-modal-enter');
-          void card.offsetWidth;
-          card.classList.add('ios-modal-enter');
-        }
-      }
-        if (loadedBgImage && loadedBgImage.complete && loadedBgImage.naturalWidth > 0) {
-          const imgRatio = loadedBgImage.width / loadedBgImage.height;
-          const cRatio = W / H;
-          let dw, dh, ox, oy;
-          if (imgRatio > cRatio) {
-            dh = H; dw = dh * imgRatio; ox = (W - dw) / 2; oy = 0;
-          } else {
-            dw = W; dh = dw / imgRatio; ox = 0; oy = (H - dh) / 2;
-          }
-          ctx.save();
-          if (state.photoBlur) {
-            ctx.filter = `blur(${Math.round(Math.min(W, H) * 0.012)}px)`;
-            ctx.drawImage(loadedBgImage, ox - 24, oy - 24, dw + 48, dh + 48);
-          } else {
-            ctx.drawImage(loadedBgImage, ox, oy, dw, dh);
-          }
-          ctx.restore();
-          const dim = (state.photoDim || 0) / 100;
-          if (dim > 0) {
-            ctx.fillStyle = `rgba(6, 9, 18, ${dim})`;
-            ctx.fillRect(0, 0, W, H);
-          }
-          return { isDarkBg: true };
-        }
-      function renderAllCanvases(withPulse = false) {
-        const previewCanvas = document.getElementById('previewCanvas');
-        renderTimetableToCanvas(previewCanvas);
-        if (withPulse && previewCanvas) {
-          previewCanvas.classList.remove('canvas-pulse');
-          void previewCanvas.offsetWidth;
-          previewCanvas.classList.add('canvas-pulse');
-        }
-        const km = document.getElementById('keynoteModal');
-        if (km && !km.classList.contains('hidden')) {
-          renderTimetableToCanvas(document.getElementById('keynoteCanvas'));
-        }
-      }
-
-      /* Live Real-Time Local Device Clock Updater */
-      function updateLiveClock() {
-        const now = new Date();
-        const hh = String(now.getHours()).padStart(2, '0');
-        const mm = String(now.getMinutes()).padStart(2, '0');
-        const timeStr = `${hh}:${mm}`;
-        const dateStr = now.toLocaleDateString('en-US', {
-          weekday: 'long',
-          month: 'long',
-          day: 'numeric'
-        });
-
-        const statusEl = document.getElementById('statusBarTime');
-        const previewTimeEl = document.getElementById('previewTimeText');
-        const keynoteTimeEl = document.getElementById('keynoteTimeText');
-        const previewDateEl = document.getElementById('previewDateText');
-        const keynoteDateEl = document.getElementById('keynoteDateText');
-
-        if (statusEl) statusEl.textContent = timeStr;
-        if (previewTimeEl) previewTimeEl.textContent = timeStr;
-        if (keynoteTimeEl) keynoteTimeEl.textContent = timeStr;
-        if (previewDateEl) previewDateEl.textContent = dateStr;
-        if (keynoteDateEl) keynoteDateEl.textContent = dateStr;
-      }
-
-      /* Export HD PNG */
-      function exportHighResPng() {
-        try {
-          const off = document.createElement('canvas');
-          renderTimetableToCanvas(off);
-          const suffix = state.outputFormat === 'a4'
-            ? `A4-${state.a4Orientation}`
-            : (state.outputFormat === 'ipad' ? 'iPad' : 'iPhone');
-          const link = document.createElement('a');
-          link.download = `Edu-LockScreen-${suffix}.png`;
-
-          if (off.toBlob) {
-            off.toBlob((blob) => {
-              if (!blob) {
-                link.href = off.toDataURL('image/png');
-                link.click();
-                showToast('Downloaded HD PNG');
-                return;
-              }
-              const url = URL.createObjectURL(blob);
-              link.href = url;
-              document.body.appendChild(link);
-              link.click();
-              document.body.removeChild(link);
-              setTimeout(() => URL.revokeObjectURL(url), 4000);
-              showToast(`Downloaded ${suffix} PNG`);
-            }, 'image/png', 1.0);
-          } else {
-            link.href = off.toDataURL('image/png');
-            link.click();
-            showToast(`Downloaded ${suffix} PNG`);
-          }
-        } catch (err) {
-          showToast('Export error', 'warn');
-        }
-      }
-
-      /* Direct Print / Save as PDF for A4 */
-      function printA4Timetable() {
-        const off = document.createElement('canvas');
-        renderTimetableToCanvas(off);
-        const printImg = document.getElementById('printImage');
-        printImg.src = off.toDataURL('image/png', 1.0);
-        printImg.onload = () => {
-          window.print();
-        };
-      }
-
-      /* =====================================================================
-         7. UI SYNCHRONIZATION
-      ===================================================================== */
-      function applyTheme() {
-        const isDark = state.theme === 'dark';
-        document.documentElement.classList.toggle('dark', isDark);
-        const meta = document.getElementById('themeColorMeta');
-        if (meta) meta.setAttribute('content', isDark ? '#0B0D14' : '#F5F7FB');
-      }
-
-      function syncRoleUI() {
-        const isTeacher = state.role === 'teacher';
-        document.getElementById('roleTeacherBtn').classList.toggle('active', isTeacher);
-        document.getElementById('roleStudentBtn').classList.toggle('active', !isTeacher);
-        document.getElementById('lblSubject').textContent = isTeacher ? 'Subject' : 'Course';
-        document.getElementById('inputSubject').placeholder = isTeacher ? 'Mathematics' : 'CS201';
-        document.getElementById('lblDetail').textContent = isTeacher ? 'Class' : 'Type';
-        document.getElementById('inputDetail').placeholder = isTeacher ? '4 Amanah' : 'Lecture';
-        document.getElementById('lblRoom').textContent = isTeacher ? 'Room' : 'Venue';
-        document.getElementById('inputRoom').placeholder = isTeacher ? 'B201' : 'DK 1';
-      }
-
-      function syncRecessUI() {
-        const r = state.recess;
-        document.getElementById('recessEnabledToggle').checked = !!r.enabled;
-        document.getElementById('recessLabelInput').value = r.label || 'RECESS';
-        document.getElementById('recessStartInput').value = r.start || '10:00';
-        document.getElementById('recessEndInput').value = r.end || '10:30';
-        document.getElementById('recessControlsWrap').classList.toggle('opacity-40', !r.enabled);
-        document.getElementById('recessControlsWrap').classList.toggle('pointer-events-none', !r.enabled);
-
-        document.getElementById('recess2EnabledToggle').checked = !!r.secondEnabled;
-        document.getElementById('recess2LabelInput').value = r.secondLabel || 'LUNCH BREAK';
-        document.getElementById('recess2StartInput').value = r.secondStart || '13:00';
-        document.getElementById('recess2EndInput').value = r.secondEnd || '13:30';
-        const r2 = document.getElementById('recess2Fields');
-        r2.classList.toggle('hidden', !r.secondEnabled);
-        r2.classList.toggle('grid', !!r.secondEnabled);
-      }
-
-      function renderColorSwatches() {
-        const wrap = document.getElementById('colorSwatches');
-        wrap.innerHTML = '';
-        ACCENT_COLORS.forEach(col => {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          const active = state.selectedColor === col.id;
-          btn.className = `w-6 h-6 rounded-full transition-transform ${active ? 'scale-110 ring-2 ring-offset-2 ring-blue-500 dark:ring-offset-slate-900' : 'opacity-80 hover:opacity-100'}`;
-          btn.style.backgroundColor = col.hex;
-          btn.addEventListener('click', () => {
-            state.selectedColor = col.id;
-            renderColorSwatches();
-          });
-          wrap.appendChild(btn);
-        });
-      }
-
-      function renderDayPills() {
-        const container = document.getElementById('dayPillsContainer');
-        container.innerHTML = '';
-        const days = getStrictDays();
-        if (!days.includes(state.activeDay)) state.activeDay = days[0];
-
-        document.getElementById('weekMonFriBtn').classList.toggle('active', state.weekType === 'mon-fri');
-        document.getElementById('weekSunThuBtn').classList.toggle('active', state.weekType === 'sun-thu');
-
-        days.forEach(day => {
-          const count = state.classes.filter(c => c.day === day).length;
-          const active = state.activeDay === day;
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = `py-2 px-1 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1 ${
-            active
-              ? 'bg-blue-600 text-white shadow-md shadow-blue-600/25'
-              : 'apple-subcard text-slate-600 dark:text-slate-300 hover:border-blue-500/40'
-          }`;
-          btn.innerHTML = `<span>${day}</span><span class="px-1.5 py-0.5 rounded-md text-[10px] ${active ? 'bg-white/20' : 'bg-slate-500/15'}">${count}</span>`;
-          btn.addEventListener('click', () => {
-            state.activeDay = day;
-            resetClassForm();
-            renderDayPills();
-            renderDayClassesList();
-          });
-          container.appendChild(btn);
-        });
-
-        if (!document.getElementById('editClassId').value) {
-          document.getElementById('formHeading').textContent = DAY_FULL_NAMES[state.activeDay];
-        }
-      }
-
-      function escapeHtml(str) {
-        return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
-      }
-
-      function renderDayClassesList() {
-        const listEl = document.getElementById('dayClassesList');
-        const items = getDayTimelineItems(state.activeDay);
-        const isTraditional = state.styleMode === 'traditional';
-        listEl.innerHTML = '';
-
-        if (items.length === 0) {
-          listEl.innerHTML = `<div class="apple-subcard rounded-2xl p-4 text-center text-xs text-slate-500 dark:text-slate-400">Empty</div>`;
-          return;
-        }
-
-        items.forEach(item => {
-          const row = document.createElement('div');
-          if (item.isAutoRecess) {
-            row.className = 'rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-3 apple-subcard border-dashed';
-            row.innerHTML = `
-              <div class="min-w-0">
-                <div class="text-xs font-extrabold tracking-widest uppercase truncate">◆ ${escapeHtml(item.subject)} ◆</div>
-                <div class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">${formatShortTime(item.start)} – ${formatShortTime(item.end)}</div>
-              </div>
-              <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-md bg-slate-500/15 text-slate-500 dark:text-slate-300">Break</span>
-            `;
-            listEl.appendChild(row);
-            return;
-          }
-
-          const col = getColorObj(item.color);
-          const meta = [item.detail, item.room].filter(Boolean).join(' • ');
-          row.className = 'apple-subcard ios-card-pop rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-3';
-          row.innerHTML = `
-            <div class="flex items-center gap-3 min-w-0">
-              ${isTraditional ? '' : `<span class="w-2 h-8 rounded-full shrink-0" style="background:${col.hex}"></span>`}
-              <div class="min-w-0">
-                <div class="text-xs sm:text-sm font-bold truncate">${escapeHtml(item.subject)}</div>
-                <div class="text-[11px] text-slate-500 dark:text-slate-400 font-medium truncate">
-                  ${formatShortTime(item.start)} – ${formatShortTime(item.end)}${meta ? ' • ' + escapeHtml(meta) : ''}
-                </div>
-              </div>
-            </div>
-            <div class="flex items-center gap-1 shrink-0">
-              <button type="button" class="edit-cls-btn p-1.5 rounded-lg hover:bg-blue-500/15 text-slate-500 hover:text-blue-500 transition">
-                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-              </button>
-              <button type="button" class="del-cls-btn p-1.5 rounded-lg hover:bg-rose-500/15 text-slate-500 hover:text-rose-500 transition">
-                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
-              </button>
-            </div>
-          `;
-          row.querySelector('.edit-cls-btn').addEventListener('click', () => startEditClass(item));
-          row.querySelector('.del-cls-btn').addEventListener('click', () => {
-            state.classes = state.classes.filter(c => c.id !== item.id);
-            saveState();
-            renderDayPills();
-            renderDayClassesList();
-            renderAllCanvases();
-            showToast('Removed', 'info');
-          });
-          listEl.appendChild(row);
-        });
-      }
-
-      function startEditClass(item) {
-        document.getElementById('editClassId').value = item.id;
-        document.getElementById('inputSubject').value = item.subject;
-        document.getElementById('inputDetail').value = item.detail || '';
-        document.getElementById('inputRoom').value = item.room || '';
-        document.getElementById('inputStartTime').value = item.start;
-        document.getElementById('inputEndTime').value = item.end;
-        document.getElementById('isBreakSlotInput').checked = !!item.isBreak;
-        state.selectedColor = item.color || 'blue';
-        renderColorSwatches();
-        document.getElementById('formHeading').textContent = `Edit — ${item.subject}`;
-        document.getElementById('submitClassBtnText').textContent = 'Save';
-        document.getElementById('cancelEditBtn').classList.remove('hidden');
-      }
-
-      function resetClassForm() {
-        document.getElementById('editClassId').value = '';
-        document.getElementById('inputSubject').value = '';
-        document.getElementById('inputDetail').value = '';
-        document.getElementById('inputRoom').value = '';
-        document.getElementById('isBreakSlotInput').checked = false;
-        document.getElementById('submitClassBtnText').textContent = 'Add';
-        document.getElementById('cancelEditBtn').classList.add('hidden');
-        document.getElementById('formHeading').textContent = DAY_FULL_NAMES[state.activeDay];
-      }
-
-      function syncStyleUI() {
-        const isMinimal = state.styleMode === 'minimal';
-
-        document.getElementById('cardModeMinimal').classList.toggle('active', isMinimal);
-        document.getElementById('cardModeTraditional').classList.toggle('active', !isMinimal);
-
-        // Automatically hide Color Tag picker in Traditional mode (NO toggle button)
-        document.getElementById('colorPickerWrap').classList.toggle('hidden', !isMinimal);
-
-        // Sub-Style Grid (Label only, zero explanation text)
-        const subGrid = document.getElementById('subStyleGrid');
-        subGrid.innerHTML = '';
-        const list = isMinimal ? SUB_STYLES.minimal : SUB_STYLES.traditional;
-        const currentSub = isMinimal ? state.minimalSubStyle : state.traditionalSubStyle;
-
-        list.forEach(st => {
-          const active = st.id === currentSub;
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = `apple-subcard rounded-2xl py-3 px-2 text-center text-xs font-bold transition border-2 ${
-            active ? 'border-blue-500 bg-blue-500/10 text-blue-600 dark:text-blue-400' : 'border-transparent hover:border-slate-400/30'
-          }`;
-          btn.textContent = st.name;
-          btn.addEventListener('click', () => {
-            if (isMinimal) state.minimalSubStyle = st.id;
-            else state.traditionalSubStyle = st.id;
-            saveState();
-            syncStyleUI();
-            renderAllCanvases();
-          });
-          subGrid.appendChild(btn);
-        });
-
-        // Font Size Buttons
-        document.querySelectorAll('.fontsize-btn').forEach(btn => {
-          const active = btn.dataset.fontsize === state.fontSize;
-          btn.classList.toggle('active', active);
-          btn.classList.toggle('text-slate-600', !active);
-          btn.classList.toggle('dark:text-slate-300', !active);
-        });
-
-        syncDownloadSummary();
-        renderDayClassesList();
-      }
-
-      function syncDownloadSummary() {
-        const fmt = state.outputFormat;
-        const fmtName = fmt === 'a4'
-          ? `Printed A4 (${state.a4Orientation === 'portrait' ? 'Portrait' : 'Landscape'})`
-          : (fmt === 'ipad' ? 'iPad' : 'iPhone');
-        const dims = getCanvasDimensions();
-        const styleName = state.styleMode === 'traditional' ? 'Traditional' : 'Minimal';
-        const weekLabel = state.weekType === 'sun-thu' ? 'Sun – Thu' : 'Mon – Fri';
-
-        const badge = document.getElementById('summaryFormatBadge');
-        if (badge) badge.textContent = fmtName;
-        const fTxt = document.getElementById('summaryFormatText');
-        if (fTxt) fTxt.textContent = fmtName;
-        const rTxt = document.getElementById('summaryResText');
-        if (rTxt) rTxt.textContent = `${dims.w} × ${dims.h} px`;
-        const sTxt = document.getElementById('summaryStyleText');
-        if (sTxt) sTxt.textContent = styleName;
-        const dTxt = document.getElementById('summaryDaysText');
-        if (dTxt) dTxt.textContent = weekLabel;
-      }
-
-      function syncOutputFormatUI() {
-        const fmt = state.outputFormat;
-        const isA4 = fmt === 'a4';
-        const isIpad = fmt === 'ipad';
-
-        document.querySelectorAll('.format-btn').forEach(btn => {
-          const active = btn.dataset.format === fmt;
-          btn.classList.toggle('active', active);
-          btn.classList.toggle('text-slate-600', !active);
-          btn.classList.toggle('dark:text-slate-300', !active);
-        });
-
-        // A4 Orientation controls & Keynote Print button
-        document.getElementById('a4OrientationWrap').classList.toggle('hidden', !isA4);
-        document.getElementById('a4LandscapeBtn').classList.toggle('active', state.a4Orientation === 'landscape');
-        document.getElementById('a4PortraitBtn').classList.toggle('active', state.a4Orientation === 'portrait');
-        document.getElementById('keynotePrintBtn').classList.toggle('hidden', !isA4);
-
-        // Lockscreen options only for iPhone / iPad
-        document.getElementById('lockscreenOptionsRow').classList.toggle('hidden', isA4);
-        document.getElementById('bgUploadControls').classList.toggle('hidden', isA4);
-        document.getElementById('bgSectionTitle').textContent = isA4 ? 'Paper' : 'Background';
-
-        // Update Device Mockup Frame Class
-        const frame = document.getElementById('deviceFrame');
-        const kFrame = document.getElementById('keynoteDeviceFrame');
-        const frameClass = isA4
-          ? (state.a4Orientation === 'portrait' ? 'frame-a4-portrait' : 'frame-a4-landscape')
-          : (isIpad ? 'frame-ipad tilt-enabled' : 'frame-iphone tilt-enabled');
-
-        frame.className = frameClass;
-        kFrame.className = frameClass;
-        kFrame.style.maxWidth = isA4
-          ? (state.a4Orientation === 'portrait' ? 'min(480px, 58vh)' : 'min(760px, 85vw)')
-          : (isIpad ? 'min(760px, 85vw)' : 'min(360px, 41vh)');
-
-        // Clock Overlay Visibility
-        const overlay = document.getElementById('previewClockOverlay');
-        const kOverlay = document.getElementById('keynoteClockOverlay');
-        overlay.classList.toggle('hidden', isA4);
-        kOverlay.classList.toggle('hidden', isA4);
-        document.getElementById('iphoneStatusBar').classList.toggle('hidden', isIpad);
-        document.getElementById('iphoneBottomBar').classList.toggle('hidden', isIpad);
-        document.getElementById('previewTimeText').className = isIpad
-          ? 'text-[34px] font-bold leading-none tracking-tight mt-0.5'
-          : 'text-[46px] font-bold leading-none tracking-tight mt-0.5';
-
-        document.getElementById('keynoteFormatTag').textContent = isA4 ? 'Printed A4' : (isIpad ? 'iPad' : 'iPhone');
-
-        syncDownloadSummary();
-        renderBackgroundGrid();
-        loadCustomBgImage();
-        renderAllCanvases();
-      }
-
-      function renderBackgroundGrid() {
-        const grid = document.getElementById('gradientGrid');
-        grid.innerHTML = '';
-
-        if (state.outputFormat === 'a4') {
-          A4_PAPER_THEMES.forEach(p => {
-            const active = state.a4PaperId === p.id;
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = `rounded-2xl p-2 text-left transition border-2 ${
-              active ? 'border-blue-500 scale-[1.02]' : 'border-transparent apple-subcard'
-            }`;
-            btn.innerHTML = `
-              <div class="w-full h-10 rounded-xl mb-1.5 ring-1 ring-black/15" style="background:${p.css}"></div>
-              <div class="text-[11px] font-bold truncate px-0.5">${p.name}</div>
-            `;
-            btn.addEventListener('click', () => {
-              state.a4PaperId = p.id;
-              saveState();
-              renderBackgroundGrid();
-              renderAllCanvases();
-            });
-            grid.appendChild(btn);
-          });
-          return;
-        }
-
-        APPLE_GRADIENTS.forEach(g => {
-          const active = !customBgDataUrl && state.gradientId === g.id;
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = `rounded-2xl p-2 text-left transition border-2 ${
-            active ? 'border-blue-500 scale-[1.02]' : 'border-transparent apple-subcard'
-          }`;
-          btn.innerHTML = `
-            <div class="w-full h-10 rounded-xl mb-1.5 shadow-inner ring-1 ring-black/10" style="background:${g.css}"></div>
-            <div class="text-[11px] font-bold truncate px-0.5">${g.name}</div>
-          `;
-          btn.addEventListener('click', () => {
-            state.gradientId = g.id;
-            if (customBgDataUrl) {
-              customBgDataUrl = null;
-              loadedBgImage = null;
-              try { localStorage.removeItem(BG_STORAGE_KEY); } catch (e) {}
-              document.getElementById('clearBgPhotoBtn').classList.add('hidden');
-              document.getElementById('photoDimWrap').classList.add('hidden');
-            }
-            saveState();
-            renderBackgroundGrid();
-            renderAllCanvases();
-          });
-          grid.appendChild(btn);
-        });
-      }
-
-      function syncMiscControls() {
-        document.getElementById('scheduleTitleInput').value = state.title || '';
-        document.getElementById('scheduleSubtitleInput').value = state.subtitle || '';
-        document.getElementById('clockOffsetRange').value = state.clockOffsetPct || 27;
-        document.getElementById('clockOffsetLabel').textContent = `${state.clockOffsetPct || 27}%`;
-        document.getElementById('photoDimRange').value = state.photoDim ?? 35;
-        document.getElementById('photoDimLabel').textContent = `${state.photoDim ?? 35}%`;
-        const blurToggle = document.getElementById('photoBlurToggle');
-        if (blurToggle) blurToggle.checked = !!state.photoBlur;
-        document.getElementById('showClockOverlayToggle').checked = !!state.showClockOverlay;
-        document.getElementById('showLogoCrestToggle').checked = !!state.showLogoCrest;
-        document.getElementById('lockClockVisual').style.opacity = state.showClockOverlay ? '1' : '0';
-        document.getElementById('keynoteClockOverlay').style.opacity = state.showClockOverlay ? '1' : '0';
-
-        updateLiveClock();
-      }
-
-      /* =====================================================================
-         8. EVENT BINDINGS
-      ===================================================================== */
-      function bindEvents() {
-        // 3-Segment Spring Navigation with Directional iOS Slide-and-Fade
-        function setActiveStep(stepIdx) {
-          const nextStep = Math.max(0, Math.min(2, Number(stepIdx) || 0));
-          const isForward = nextStep >= activeStep;
-          activeStep = nextStep;
-          const pill = document.getElementById('stepSlidingPill');
-          if (pill) {
-            pill.style.transform = `translateX(${activeStep * 100}%)`;
-          }
-          document.querySelectorAll('.step-tab-btn').forEach((btn, idx) => {
-            const active = idx === activeStep;
-            btn.classList.toggle('step-active', active);
-            btn.classList.toggle('text-slate-900', active);
-            btn.classList.toggle('dark:text-white', active);
-            btn.classList.toggle('text-slate-500', !active);
-            btn.classList.toggle('dark:text-slate-400', !active);
-          });
-          for (let i = 0; i < 3; i++) {
-            const panel = document.getElementById('stepPanel' + i);
-            if (!panel) continue;
-            panel.classList.remove('step-enter-right', 'step-enter-left');
-            if (i === activeStep) {
-              panel.classList.remove('hidden');
-              void panel.offsetWidth;
-              panel.classList.add(isForward ? 'step-enter-right' : 'step-enter-left');
-            } else {
-              panel.classList.add('hidden');
-            }
-          }
-          if (activeStep === 2) syncDownloadSummary();
-        }
-        // Clear Photo Button (stop label click propagation)
-        document.getElementById('clearBgPhotoBtn').addEventListener('click', (e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          customBgDataUrl = null;
-          loadedBgImage = null;
-          try { localStorage.removeItem(BG_STORAGE_KEY); } catch (err) {}
-          loadCustomBgImage();
-          renderBackgroundGrid();
-          showToast('Photo removed', 'info');
-        });
-        document.getElementById('photoDimRange').addEventListener('input', (e) => {
-          state.photoDim = Number(e.target.value);
-          document.getElementById('photoDimLabel').textContent = `${state.photoDim}%`;
-          saveState();
-          renderAllCanvases();
-        });
-        document.getElementById('photoBlurToggle').addEventListener('change', (e) => {
-          state.photoBlur = e.target.checked;
-          saveState();
-          renderAllCanvases(true);
-        });
-        document.getElementById('nextToDesignBtn').addEventListener('click', () => {
-          setActiveStep(1);
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        });
-        document.getElementById('backToClassesBtn').addEventListener('click', () => {
-          setActiveStep(0);
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        });
-        document.getElementById('nextToDownloadBtn').addEventListener('click', () => {
-          setActiveStep(2);
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        });
-        document.getElementById('backToDesignBtn').addEventListener('click', () => {
-          setActiveStep(1);
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        });
-
-        // Mobile Preview Toggle
-        document.getElementById('mobilePreviewToggleBtn').addEventListener('click', () => {
-          mobilePreviewOpen = !mobilePreviewOpen;
-          const prevCol = document.getElementById('previewColumn');
-          const lbl = document.getElementById('mobilePreviewToggleLabel');
-          if (mobilePreviewOpen) {
-            lbl.textContent = 'Editor';
-            prevCol.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          } else {
-            lbl.textContent = 'Preview';
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-          }
-        });
-
-        // Theme
-        document.getElementById('themeToggleBtn').addEventListener('click', () => {
-          state.theme = state.theme === 'dark' ? 'light' : 'dark';
-          applyTheme();
-          saveState();
-        });
-
-        // Role (Auto-enable Recess for Teacher)
-        document.getElementById('roleTeacherBtn').addEventListener('click', () => {
-          state.role = 'teacher';
-          state.recess.enabled = true;
-          saveState();
-          syncRoleUI();
-          syncRecessUI();
-          renderDayClassesList();
-          renderAllCanvases();
-        });
-        document.getElementById('roleStudentBtn').addEventListener('click', () => {
-          state.role = 'student';
-          saveState();
-          syncRoleUI();
-        });
-
-        // Style Mode (Minimal | Traditional)
-        function setStyleMode(mode) {
-          state.styleMode = mode;
-          saveState();
-          syncStyleUI();
-          renderAllCanvases();
-        }
-        document.getElementById('cardModeMinimal').addEventListener('click', () => setStyleMode('minimal'));
-        document.getElementById('cardModeTraditional').addEventListener('click', () => setStyleMode('traditional'));
-
-        // Output Format (iPhone | iPad | Printed A4)
-        document.querySelectorAll('.format-btn').forEach(btn => {
-          btn.addEventListener('click', () => {
-            state.outputFormat = btn.dataset.format;
-            saveState();
-            syncOutputFormatUI();
-          });
-        });
-
-        document.getElementById('a4LandscapeBtn').addEventListener('click', () => {
-          state.a4Orientation = 'landscape';
-          saveState();
-          syncOutputFormatUI();
-        });
-        document.getElementById('a4PortraitBtn').addEventListener('click', () => {
-          state.a4Orientation = 'portrait';
-          saveState();
-          syncOutputFormatUI();
-        });
-
-        // Font Size
-        document.querySelectorAll('.fontsize-btn').forEach(btn => {
-          btn.addEventListener('click', () => {
-            state.fontSize = btn.dataset.fontsize;
-            saveState();
-            syncStyleUI();
-            renderAllCanvases();
-          });
-        });
-
-        // Header Inputs
-        document.getElementById('scheduleTitleInput').addEventListener('input', (e) => {
-          state.title = e.target.value;
-          saveState();
-          renderAllCanvases();
-        });
-        document.getElementById('scheduleSubtitleInput').addEventListener('input', (e) => {
-          state.subtitle = e.target.value;
-          saveState();
-          renderAllCanvases();
-        });
-
-        // Clear All
-        document.getElementById('clearAllBtn').addEventListener('click', () => {
-          openConfirmModal('Clear All Classes?', () => {
-            state.classes = [];
-            saveState();
-            resetClassForm();
-            renderDayPills();
-            renderDayClassesList();
-            renderAllCanvases();
-            showToast('Cleared', 'info');
-          });
-        });
-        document.getElementById('confirmCancelBtn').addEventListener('click', closeConfirmModal);
-        document.getElementById('confirmOkBtn').addEventListener('click', () => {
-          if (typeof pendingConfirmCallback === 'function') pendingConfirmCallback();
-          closeConfirmModal();
-        });
-
-        // Strict Week Schedule Switch
-        document.getElementById('weekMonFriBtn').addEventListener('click', () => {
-          state.weekType = 'mon-fri';
-          state.activeDay = 'Mon';
-          saveState();
-          resetClassForm();
-          renderDayPills();
-          renderDayClassesList();
-          syncDownloadSummary();
-          renderAllCanvases();
-        });
-        document.getElementById('weekSunThuBtn').addEventListener('click', () => {
-          state.weekType = 'sun-thu';
-          state.activeDay = 'Sun';
-          saveState();
-          resetClassForm();
-          renderDayPills();
-          renderDayClassesList();
-          syncDownloadSummary();
-          renderAllCanvases();
-        });
-
-        // Recess / Break Controls
-        document.getElementById('recessEnabledToggle').addEventListener('change', (e) => {
-          state.recess.enabled = e.target.checked;
-          saveState(); syncRecessUI(); renderDayClassesList(); renderAllCanvases();
-        });
-        document.getElementById('recessLabelInput').addEventListener('input', (e) => {
-          state.recess.label = e.target.value;
-          saveState(); renderDayClassesList(); renderAllCanvases();
-        });
-        document.getElementById('recessStartInput').addEventListener('change', (e) => {
-          state.recess.start = e.target.value;
-          saveState(); renderDayClassesList(); renderAllCanvases();
-        });
-        document.getElementById('recessEndInput').addEventListener('change', (e) => {
-          state.recess.end = e.target.value;
-          saveState(); renderDayClassesList(); renderAllCanvases();
-        });
-
-        document.getElementById('recess2EnabledToggle').addEventListener('change', (e) => {
-          state.recess.secondEnabled = e.target.checked;
-          saveState(); syncRecessUI(); renderDayClassesList(); renderAllCanvases();
-        });
-        document.getElementById('recess2LabelInput').addEventListener('input', (e) => {
-          state.recess.secondLabel = e.target.value;
-          saveState(); renderDayClassesList(); renderAllCanvases();
-        });
-        document.getElementById('recess2StartInput').addEventListener('change', (e) => {
-          state.recess.secondStart = e.target.value;
-          saveState(); renderDayClassesList(); renderAllCanvases();
-        });
-        document.getElementById('recess2EndInput').addEventListener('change', (e) => {
-          state.recess.secondEnd = e.target.value;
-          saveState(); renderDayClassesList(); renderAllCanvases();
-        });
-
-        // Add / Edit Class Form
-        document.getElementById('classForm').addEventListener('submit', (e) => {
-          e.preventDefault();
-          const subject = document.getElementById('inputSubject').value.trim();
-          if (!subject) return;
-          const start = document.getElementById('inputStartTime').value;
-          const end = document.getElementById('inputEndTime').value;
-          if (timeToMinutes(end) <= timeToMinutes(start)) {
-            showToast('Invalid time range', 'warn');
-            return;
-          }
-
-          const payload = {
-            id: document.getElementById('editClassId').value || uid(),
-            day: state.activeDay,
-            subject,
-            detail: document.getElementById('inputDetail').value.trim(),
-            room: document.getElementById('inputRoom').value.trim(),
-            start,
-            end,
-            color: state.selectedColor,
-            isBreak: document.getElementById('isBreakSlotInput').checked
-          };
-
-          const idx = state.classes.findIndex(c => c.id === payload.id);
-          if (idx >= 0) {
-            state.classes[idx] = payload;
-            showToast('Saved');
-          } else {
-            state.classes.push(payload);
-            showToast(`Added ${subject}`);
-          }
-
-          saveState();
-          resetClassForm();
-          renderDayPills();
-          renderDayClassesList();
-          renderAllCanvases();
-        });
-        document.getElementById('cancelEditBtn').addEventListener('click', resetClassForm);
-
-        // Lockscreen & Crest Toggles
-        document.getElementById('clockOffsetRange').addEventListener('input', (e) => {
-          state.clockOffsetPct = Number(e.target.value);
-          document.getElementById('clockOffsetLabel').textContent = `${state.clockOffsetPct}%`;
-          saveState();
-          renderAllCanvases();
-        });
-        document.getElementById('showClockOverlayToggle').addEventListener('change', (e) => {
-          state.showClockOverlay = e.target.checked;
-          document.getElementById('lockClockVisual').style.opacity = state.showClockOverlay ? '1' : '0';
-          document.getElementById('keynoteClockOverlay').style.opacity = state.showClockOverlay ? '1' : '0';
-          saveState();
-        });
-        document.getElementById('showLogoCrestToggle').addEventListener('change', (e) => {
-          state.showLogoCrest = e.target.checked;
-          saveState();
-          renderAllCanvases();
-        });
-
-        // Photo Upload
-        document.getElementById('bgUploadInput').addEventListener('change', (e) => {
-          const file = e.target.files && e.target.files[0];
-          if (!file) return;
-          processUploadedImage(file, 2000, 2796, 'image/jpeg', 0.84, (dataUrl) => {
-            customBgDataUrl = dataUrl;
-            try { localStorage.setItem(BG_STORAGE_KEY, dataUrl); } catch (err) {}
-            loadCustomBgImage();
-            renderBackgroundGrid();
-            showToast('Photo applied');
-          });
-          e.target.value = '';
-        });
-        document.getElementById('clearBgPhotoBtn').addEventListener('click', () => {
-          customBgDataUrl = null;
-          loadedBgImage = null;
-          try { localStorage.removeItem(BG_STORAGE_KEY); } catch (e) {}
-          loadCustomBgImage();
-          renderBackgroundGrid();
-        });
-        document.getElementById('photoDimRange').addEventListener('input', (e) => {
-          state.photoDim = Number(e.target.value);
-          document.getElementById('photoDimLabel').textContent = `${state.photoDim}%`;
-          saveState();
-          renderAllCanvases();
-        });
-
-        // Logo Upload
-        document.getElementById('logoUploadInput').addEventListener('change', (e) => {
-          const file = e.target.files && e.target.files[0];
-          if (!file) return;
-          processUploadedImage(file, 256, 256, 'image/png', 0.95, (dataUrl) => {
-            customLogoDataUrl = dataUrl;
-            try { localStorage.setItem(LOGO_STORAGE_KEY, dataUrl); } catch (err) {}
-            loadBrandLogoImage();
-            showToast('Logo updated');
-          });
-          e.target.value = '';
-        });
-        // Keynote Modal with Apple Scale-Zoom Entrance
-        function openKeynote() {
-          const m = document.getElementById('keynoteModal');
-          m.classList.remove('hidden');
-          m.classList.add('flex');
-          const kFrame = document.getElementById('keynoteDeviceFrame');
-          if (kFrame) {
-            kFrame.classList.remove('ios-modal-enter');
-            void kFrame.offsetWidth;
-            kFrame.classList.add('ios-modal-enter');
-          }
-          updateLiveClock();
-          renderTimetableToCanvas(document.getElementById('keynoteCanvas'));
-        }
-        function closeKeynote() {
-          const m = document.getElementById('keynoteModal');
-          m.classList.add('hidden');
-          m.classList.remove('flex');
-        }
-        document.getElementById('openKeynoteBtn').addEventListener('click', openKeynote);
-        document.getElementById('previewKeynoteBtn').addEventListener('click', openKeynote);
-        document.getElementById('closeKeynoteBtn').addEventListener('click', closeKeynote);
-        document.addEventListener('keydown', (e) => {
-          if (e.key === 'Escape') { closeKeynote(); closeConfirmModal(); }
-        });
-
-        // Export & Print
-        document.getElementById('stepDownloadPngBtn').addEventListener('click', exportHighResPng);
-        document.getElementById('keynoteDownloadBtn').addEventListener('click', exportHighResPng);
-        document.getElementById('stepPrintPdfBtn').addEventListener('click', printA4Timetable);
-        document.getElementById('keynotePrintBtn').addEventListener('click', printA4Timetable);
-      }
-
-      /* =====================================================================
-         9. BOOTSTRAP
-      ===================================================================== */
-      window.addEventListener('DOMContentLoaded', () => {
-        loadState();
-        applyTheme();
-        syncRoleUI();
-        syncRecessUI();
-        syncStyleUI();
-        syncMiscControls();
-        renderColorSwatches();
-        renderDayPills();
-        renderDayClassesList();
-        bindEvents();
-        loadBrandLogoImage();
-        syncOutputFormatUI();
-        updateLiveClock();
-        setInterval(updateLiveClock, 1000);
-
-        setTimeout(() => {
-          const splash = document.getElementById('splashScreen');
-          if (splash) splash.classList.add('hidden-splash');
-        }, 480);
-      });
-    })();
-  </script>
-</body>
-</html>
+      function timeToMin(t) {
+        if (!t || !t.includes(':')) return 0;
