@@ -22,7 +22,7 @@
 
   <!-- Tailwind CSS via CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <script>
+  <>
     tailwind.config = {
       darkMode: 'class',
       theme: {
@@ -1813,5 +1813,12 @@
       }, 1150);
     })();
   </script>
+  <script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js');
+    });
+  }
+</script>
 </body>
 </html>
