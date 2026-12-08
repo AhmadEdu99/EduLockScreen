@@ -1,58 +1,25 @@
 <!DOCTYPE html>
 <html lang="ms" class="dark">
 <head>
-  <meta charset="UTF-8" />
-  <!-- Benarkan paparan penuh hingga ke kawasan Dynamic Island / Notch -->
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.json">
+  <title>LockGrid Pro</title>
 
-<!-- Tetapan Mod Aplikasi Penuh iOS -->
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="LockGrid Pro">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-
-<!-- Warna Tema Bar Status (Gelap & Cerah) -->
-<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
-
-<!-- Ikon Home Screen iPhone & Fail Manifest -->
-<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
-<link rel="manifest" href="/manifest.json">
-  <title>LockGrid — Penjana Jadual Lockscreen iOS</title>
-
-  <!-- Tailwind CSS via CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Display"', '"SF Pro Text"', '"SF Pro Rounded"', '"Helvetica Neue"', 'sans-serif'],
-            display: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Display"', '"Helvetica Neue"', 'sans-serif'],
-            rounded: ['"SF Pro Rounded"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
-          },
-          colors: {
-            apple: {
-              bgDark: '#000000',
-              cardDark: '#1C1C1E',
-              elevatedDark: '#2C2C2E',
-              bgLight: '#F5F5F7',
-              cardLight: '#FFFFFF',
-              blue: '#0A84FF',
-              green: '#34C759',
-              indigo: '#5E5CE6',
-              purple: '#BF5AF2',
-              pink: '#FF375F',
-              orange: '#FF9F0A',
-              teal: '#64D2FF',
-              red: '#FF453A',
-            }
-          }
-        }
+<script>
+  tailwind.config = {
+    darkMode: 'class',
+    theme: {
+      extend: {
+        /* ... biarkan kandungan asal di dalam ini ... */
       }
-    };
-  </script>
+    }
+  };
+</script>
 
   <style>
     :root {
