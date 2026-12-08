@@ -149,6 +149,50 @@
       box-shadow: 0 3px 12px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.18);
     }
 
+    /* 3-Step Spring Sliding Pill */
+    .step-track {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 4px;
+      border-radius: 16px;
+    }
+    html:not(.dark) .step-track {
+      background: rgba(15, 23, 42, 0.065);
+      box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.06);
+    }
+    html.dark .step-track {
+      background: rgba(255, 255, 255, 0.075);
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35);
+    }
+    .step-pill {
+      position: absolute;
+      top: 4px;
+      bottom: 4px;
+      left: 4px;
+      width: calc((100% - 8px) / 3);
+      border-radius: 12px;
+      transition: transform 0.38s cubic-bezier(0.22, 1.25, 0.36, 1);
+      pointer-events: none;
+    }
+    html:not(.dark) .step-pill {
+      background: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.10), 0 1px 2px rgba(15, 23, 42, 0.06);
+    }
+    html.dark .step-pill {
+      background: rgba(255, 255, 255, 0.17);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    }
+    .step-tab-btn {
+      position: relative;
+      z-index: 1;
+      padding: 0.6rem 0.4rem;
+      font-weight: 700;
+      border-radius: 12px;
+      transition: color 0.25s ease;
+      cursor: pointer;
+    }
+
     /* Apple Form Inputs */
     .apple-input {
       width: 100%;
@@ -571,11 +615,11 @@
       </div>
 
       <div class="flex items-center gap-2 ml-auto flex-wrap justify-end">
-        <!-- Role Switch -->
-        <div class="segmented-track" role="group" aria-label="Role">
-          <button type="button" id="roleTeacherBtn" class="segmented-btn active px-3 py-1.5 text-xs">Teacher</button>
-          <button type="button" id="roleStudentBtn" class="segmented-btn px-3 py-1.5 text-xs text-slate-600 dark:text-slate-300">Student</button>
-        </div>
+        <!-- Mobile Preview Toggle -->
+        <button id="mobilePreviewToggleBtn" type="button" class="lg:hidden px-3 py-2 rounded-xl bg-blue-600/15 text-blue-600 dark:text-blue-300 text-xs font-bold transition flex items-center gap-1.5">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          <span id="mobilePreviewToggleLabel">Preview</span>
+        </button>
 
         <!-- Keynote -->
         <button id="openKeynoteBtn" type="button" class="p-2 sm:px-3 sm:py-2 rounded-xl bg-slate-900/5 dark:bg-white/10 hover:bg-slate-900/10 dark:hover:bg-white/15 text-slate-700 dark:text-slate-200 transition flex items-center gap-1.5 text-xs font-semibold">
@@ -588,44 +632,41 @@
           <svg class="w-4 h-4 hidden dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
           <svg class="w-4 h-4 block dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
         </button>
-
-        <!-- Export PNG -->
-        <button id="exportPngBtn" type="button" class="px-3.5 sm:px-4 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white text-xs sm:text-sm font-bold shadow-lg shadow-blue-600/25 active:scale-[0.98] transition flex items-center gap-1.5">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          <span>Export PNG</span>
-        </button>
       </div>
     </header>
 
     <!-- Main Two-Column Grid -->
     <main class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-      <!-- LEFT COLUMN: Editor & Design -->
-      <section class="lg:col-span-6 xl:col-span-6 space-y-4">
+      <!-- LEFT COLUMN: 3-Segment Workflow -->
+      <section id="editorColumn" class="lg:col-span-6 xl:col-span-6 space-y-4">
 
-        <!-- Workspace Tabs + Style Mode Quick Switch -->
-        <div class="apple-glass rounded-3xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div class="segmented-track w-full sm:w-auto grid grid-cols-2">
-            <button type="button" id="tabScheduleBtn" class="segmented-btn active px-4 py-2 text-xs sm:text-sm">Schedule</button>
-            <button type="button" id="tabDesignBtn" class="segmented-btn px-4 py-2 text-xs sm:text-sm text-slate-600 dark:text-slate-300">Design</button>
-          </div>
-          <div class="segmented-track w-full sm:w-auto grid grid-cols-2">
-            <button type="button" id="quickModeMinimal" class="segmented-btn px-3.5 py-2 text-xs">Minimal</button>
-            <button type="button" id="quickModeTraditional" class="segmented-btn active px-3.5 py-2 text-xs">Traditional</button>
+        <!-- 3-Segment Apple Spring Control -->
+        <div class="apple-glass rounded-3xl p-2.5 sm:p-3">
+          <div class="step-track" role="tablist" aria-label="Workflow Steps">
+            <div id="stepSlidingPill" class="step-pill"></div>
+            <button type="button" data-step="0" class="step-tab-btn text-xs sm:text-sm text-slate-900 dark:text-white">1. Add your Class</button>
+            <button type="button" data-step="1" class="step-tab-btn text-xs sm:text-sm text-slate-500 dark:text-slate-400">2. Choose your Design</button>
+            <button type="button" data-step="2" class="step-tab-btn text-xs sm:text-sm text-slate-500 dark:text-slate-400">3. Download</button>
           </div>
         </div>
 
-        <!-- ===================== TAB 1: SCHEDULE ===================== -->
-        <div id="schedulePanel" class="space-y-4">
+        <!-- ===================== SEGMENT 1: ADD YOUR CLASS ===================== -->
+        <div id="stepPanel0" class="space-y-4">
 
-          <!-- Header Identity (No Presets) -->
+          <!-- Role, Week & Title Card -->
           <div class="apple-glass rounded-3xl p-4 sm:p-5 space-y-3.5">
-            <div class="flex items-center justify-between">
-              <h2 class="text-sm font-bold tracking-tight">Header</h2>
-              <button id="clearAllBtn" type="button" class="text-xs font-semibold text-rose-500 hover:text-rose-400 px-2.5 py-1 rounded-lg hover:bg-rose-500/10 transition">
-                Clear All
-              </button>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="segmented-track" role="group" aria-label="Role">
+                <button type="button" id="roleTeacherBtn" class="segmented-btn active px-3.5 py-1.5 text-xs">Teacher</button>
+                <button type="button" id="roleStudentBtn" class="segmented-btn px-3.5 py-1.5 text-xs text-slate-600 dark:text-slate-300">Student</button>
+              </div>
+              <div class="segmented-track" role="group" aria-label="Week">
+                <button type="button" id="weekMonFriBtn" class="segmented-btn active px-3.5 py-1.5 text-xs">Mon – Fri</button>
+                <button type="button" id="weekSunThuBtn" class="segmented-btn px-3.5 py-1.5 text-xs text-slate-600 dark:text-slate-300">Sun – Thu</button>
+              </div>
             </div>
+
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Title</label>
@@ -638,66 +679,13 @@
             </div>
           </div>
 
-          <!-- Recess / Break Card -->
-          <div id="recessCard" class="apple-glass rounded-3xl p-4 sm:p-5 space-y-3.5">
-            <div class="flex items-center justify-between gap-3">
-              <h2 class="text-sm font-bold tracking-tight">Recess / Break</h2>
-              <label class="ios-switch" aria-label="Break 1">
-                <input type="checkbox" id="recessEnabledToggle" checked />
-                <span class="ios-slider"></span>
-              </label>
-            </div>
-
-            <div id="recessControlsWrap" class="space-y-3">
-              <div class="apple-subcard rounded-2xl p-3 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                <div>
-                  <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Break 1</label>
-                  <input id="recessLabelInput" type="text" class="apple-input" value="RECESS" maxlength="24" />
-                </div>
-                <div>
-                  <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Start</label>
-                  <input id="recessStartInput" type="time" class="apple-input" value="10:00" />
-                </div>
-                <div>
-                  <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">End</label>
-                  <input id="recessEndInput" type="time" class="apple-input" value="10:30" />
-                </div>
-              </div>
-
-              <div class="apple-subcard rounded-2xl p-3 space-y-2.5">
-                <div class="flex items-center justify-between">
-                  <span class="text-xs font-bold">Break 2</span>
-                  <label class="ios-switch" aria-label="Break 2">
-                    <input type="checkbox" id="recess2EnabledToggle" />
-                    <span class="ios-slider"></span>
-                  </label>
-                </div>
-                <div id="recess2Fields" class="hidden grid-cols-1 sm:grid-cols-3 gap-2.5">
-                  <div>
-                    <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Label</label>
-                    <input id="recess2LabelInput" type="text" class="apple-input" value="LUNCH BREAK" maxlength="24" />
-                  </div>
-                  <div>
-                    <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Start</label>
-                    <input id="recess2StartInput" type="time" class="apple-input" value="13:00" />
-                  </div>
-                  <div>
-                    <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">End</label>
-                    <input id="recess2EndInput" type="time" class="apple-input" value="13:30" />
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Weekly Classes -->
+          <!-- Add / Edit Class & 5-Day List Card -->
           <div class="apple-glass rounded-3xl p-4 sm:p-5 space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center justify-between">
               <h2 class="text-sm font-bold tracking-tight">Classes</h2>
-              <div class="segmented-track">
-                <button type="button" id="weekMonFriBtn" class="segmented-btn active px-3 py-1 text-xs">Mon – Fri</button>
-                <button type="button" id="weekSunThuBtn" class="segmented-btn px-3 py-1 text-xs text-slate-600 dark:text-slate-300">Sun – Thu</button>
-              </div>
+              <button id="clearAllBtn" type="button" class="text-xs font-semibold text-rose-500 hover:text-rose-400 px-2.5 py-1 rounded-lg hover:bg-rose-500/10 transition">
+                Clear All
+              </button>
             </div>
 
             <!-- Strict 5-Day Pills -->
@@ -757,15 +745,91 @@
               </div>
             </form>
 
-            <!-- Active Day List -->
-            <div id="dayClassesList" class="space-y-2 max-h-[300px] overflow-y-auto pr-1"></div>
+            <!-- Active Day Class List -->
+            <div id="dayClassesList" class="space-y-2 max-h-[260px] overflow-y-auto pr-1"></div>
+          </div>
+
+          <!-- Recess / Break Card -->
+          <div id="recessCard" class="apple-glass rounded-3xl p-4 sm:p-5 space-y-3.5">
+            <div class="flex items-center justify-between gap-3">
+              <h2 class="text-sm font-bold tracking-tight">Recess / Break</h2>
+              <label class="ios-switch" aria-label="Break 1">
+                <input type="checkbox" id="recessEnabledToggle" checked />
+                <span class="ios-slider"></span>
+              </label>
+            </div>
+
+            <div id="recessControlsWrap" class="space-y-3">
+              <div class="apple-subcard rounded-2xl p-3 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <div>
+                  <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Break 1</label>
+                  <input id="recessLabelInput" type="text" class="apple-input" value="RECESS" maxlength="24" />
+                </div>
+                <div>
+                  <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Start</label>
+                  <input id="recessStartInput" type="time" class="apple-input" value="10:00" />
+                </div>
+                <div>
+                  <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">End</label>
+                  <input id="recessEndInput" type="time" class="apple-input" value="10:30" />
+                </div>
+              </div>
+
+              <div class="apple-subcard rounded-2xl p-3 space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold">Break 2</span>
+                  <label class="ios-switch" aria-label="Break 2">
+                    <input type="checkbox" id="recess2EnabledToggle" />
+                    <span class="ios-slider"></span>
+                  </label>
+                </div>
+                <div id="recess2Fields" class="hidden grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  <div>
+                    <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Label</label>
+                    <input id="recess2LabelInput" type="text" class="apple-input" value="LUNCH BREAK" maxlength="24" />
+                  </div>
+                  <div>
+                    <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Start</label>
+                    <input id="recess2StartInput" type="time" class="apple-input" value="13:00" />
+                  </div>
+                  <div>
+                    <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">End</label>
+                    <input id="recess2EndInput" type="time" class="apple-input" value="13:30" />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 1 Footer Navigation -->
+          <div class="flex justify-end">
+            <button type="button" id="nextToDesignBtn" class="w-full sm:w-auto px-6 py-3 rounded-2xl bg-blue-600 hover:bg-blue-500 text-white text-xs sm:text-sm font-bold shadow-lg shadow-blue-600/25 active:scale-[0.99] transition flex items-center justify-center gap-2">
+              <span>Next: Choose your Design</span>
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </button>
           </div>
         </div>
 
-        <!-- ===================== TAB 2: DESIGN ===================== -->
-        <div id="designPanel" class="hidden space-y-4">
+        <!-- ===================== SEGMENT 2: CHOOSE YOUR DESIGN ===================== -->
+        <div id="stepPanel1" class="hidden space-y-4">
 
-          <!-- Timetable Style Mode (Zero Explanations) -->
+          <!-- Output Device / Format -->
+          <div class="apple-glass rounded-3xl p-4 sm:p-5 space-y-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="text-sm font-bold tracking-tight">Device & Format</h2>
+              <div id="a4OrientationWrap" class="hidden segmented-track">
+                <button type="button" id="a4LandscapeBtn" class="segmented-btn active px-3 py-1 text-xs">Landscape</button>
+                <button type="button" id="a4PortraitBtn" class="segmented-btn px-3 py-1 text-xs text-slate-600 dark:text-slate-300">Portrait</button>
+              </div>
+            </div>
+            <div class="segmented-track w-full grid grid-cols-3" role="group" aria-label="Device Format">
+              <button type="button" data-format="iphone" class="format-btn segmented-btn active py-2 text-xs sm:text-sm">iPhone</button>
+              <button type="button" data-format="ipad" class="format-btn segmented-btn py-2 text-xs sm:text-sm text-slate-600 dark:text-slate-300">iPad</button>
+              <button type="button" data-format="a4" class="format-btn segmented-btn py-2 text-xs sm:text-sm text-slate-600 dark:text-slate-300">Printed A4</button>
+            </div>
+          </div>
+
+          <!-- Timetable Style -->
           <div class="apple-glass rounded-3xl p-4 sm:p-5 space-y-3.5">
             <h2 class="text-sm font-bold tracking-tight">Timetable Style</h2>
             <div class="segmented-track w-full grid grid-cols-2">
@@ -775,37 +839,7 @@
             <div id="subStyleGrid" class="grid grid-cols-3 gap-2.5"></div>
           </div>
 
-          <!-- Typography & Safe Zone -->
-          <div class="apple-glass rounded-3xl p-4 sm:p-5 space-y-3.5">
-            <div class="flex items-center justify-between gap-3">
-              <h2 class="text-sm font-bold tracking-tight">Font Size</h2>
-              <div class="segmented-track" role="group" aria-label="Font Size">
-                <button type="button" data-fontsize="standard" class="fontsize-btn segmented-btn px-3 py-1.5 text-xs text-slate-600 dark:text-slate-300">Standard</button>
-                <button type="button" data-fontsize="large" class="fontsize-btn segmented-btn active px-3 py-1.5 text-xs">Large</button>
-                <button type="button" data-fontsize="xl" class="fontsize-btn segmented-btn px-3 py-1.5 text-xs text-slate-600 dark:text-slate-300">Extra Large</button>
-              </div>
-            </div>
-
-            <div id="lockscreenOptionsRow" class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-              <div class="apple-subcard rounded-2xl p-3 space-y-2">
-                <div class="flex items-center justify-between text-xs font-bold">
-                  <span>Clock Offset</span>
-                  <span id="clockOffsetLabel" class="text-blue-500">27%</span>
-                </div>
-                <input id="clockOffsetRange" type="range" min="20" max="34" value="27" class="apple-range w-full" />
-              </div>
-
-              <div class="apple-subcard rounded-2xl p-3 flex items-center justify-between gap-3">
-                <span class="text-xs font-bold">Clock Overlay</span>
-                <label class="ios-switch" aria-label="Clock Overlay">
-                  <input type="checkbox" id="showClockOverlayToggle" checked />
-                  <span class="ios-slider"></span>
-                </label>
-              </div>
-            </div>
-          </div>
-
-          <!-- Background (Apple Gradients for iPhone/iPad, Paper Themes for A4) -->
+          <!-- Background / Paper -->
           <div class="apple-glass rounded-3xl p-4 sm:p-5 space-y-3.5">
             <div class="flex items-center justify-between gap-2">
               <h2 id="bgSectionTitle" class="text-sm font-bold tracking-tight">Background</h2>
@@ -832,11 +866,38 @@
             </div>
           </div>
 
-          <!-- Logo & Crest -->
+          <!-- Typography, Safe Zone & Logo -->
           <div class="apple-glass rounded-3xl p-4 sm:p-5 space-y-3.5">
             <div class="flex items-center justify-between gap-3">
-              <div class="flex items-center gap-3">
-                <div class="w-11 h-11 rounded-2xl overflow-hidden shadow-md ring-1 ring-black/10 dark:ring-white/15 bg-slate-900 flex items-center justify-center shrink-0">
+              <h2 class="text-sm font-bold tracking-tight">Font Size</h2>
+              <div class="segmented-track" role="group" aria-label="Font Size">
+                <button type="button" data-fontsize="standard" class="fontsize-btn segmented-btn px-3 py-1.5 text-xs text-slate-600 dark:text-slate-300">Standard</button>
+                <button type="button" data-fontsize="large" class="fontsize-btn segmented-btn active px-3 py-1.5 text-xs">Large</button>
+                <button type="button" data-fontsize="xl" class="fontsize-btn segmented-btn px-3 py-1.5 text-xs text-slate-600 dark:text-slate-300">Extra Large</button>
+              </div>
+            </div>
+
+            <div id="lockscreenOptionsRow" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="apple-subcard rounded-2xl p-3 space-y-2">
+                <div class="flex items-center justify-between text-xs font-bold">
+                  <span>Clock Offset</span>
+                  <span id="clockOffsetLabel" class="text-blue-500">27%</span>
+                </div>
+                <input id="clockOffsetRange" type="range" min="20" max="34" value="27" class="apple-range w-full" />
+              </div>
+
+              <div class="apple-subcard rounded-2xl p-3 flex items-center justify-between gap-3">
+                <span class="text-xs font-bold">Clock Overlay</span>
+                <label class="ios-switch" aria-label="Clock Overlay">
+                  <input type="checkbox" id="showClockOverlayToggle" checked />
+                  <span class="ios-slider"></span>
+                </label>
+              </div>
+            </div>
+
+            <div class="apple-subcard rounded-2xl p-3 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl overflow-hidden shadow-sm ring-1 ring-black/10 dark:ring-white/15 bg-slate-900 flex items-center justify-center shrink-0">
                   <img
                     id="brandPreviewImg"
                     src="/apple-touch-icon.png?v=4"
@@ -849,33 +910,94 @@
                     <rect x="30" y="34" width="60" height="52" rx="12" fill="white" fill-opacity="0.25"/>
                   </svg>
                 </div>
-                <h2 class="text-sm font-bold tracking-tight">Logo</h2>
+                <span class="text-xs font-bold">Header Crest</span>
               </div>
 
               <div class="flex items-center gap-2">
-                <label class="cursor-pointer px-3 py-1.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold hover:opacity-90 transition">
+                <label class="cursor-pointer px-2.5 py-1.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold hover:opacity-90 transition">
                   Upload
                   <input id="logoUploadInput" type="file" accept="image/*" class="hidden" />
                 </label>
-                <button id="resetLogoBtn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-200/80 dark:bg-white/10 hover:bg-slate-300/80 dark:hover:bg-white/15 text-xs font-semibold transition">
+                <button id="resetLogoBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-slate-200/80 dark:bg-white/10 hover:bg-slate-300/80 dark:hover:bg-white/15 text-xs font-semibold transition">
                   Reset
                 </button>
+                <label class="ios-switch" aria-label="Show Crest">
+                  <input type="checkbox" id="showLogoCrestToggle" checked />
+                  <span class="ios-slider"></span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 2 Footer Navigation -->
+          <div class="flex items-center justify-between gap-3">
+            <button type="button" id="backToClassesBtn" class="px-5 py-3 rounded-2xl apple-glass hover:opacity-90 text-xs sm:text-sm font-bold transition flex items-center gap-1.5">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+              <span>Back</span>
+            </button>
+            <button type="button" id="nextToDownloadBtn" class="flex-1 sm:flex-initial px-6 py-3 rounded-2xl bg-blue-600 hover:bg-blue-500 text-white text-xs sm:text-sm font-bold shadow-lg shadow-blue-600/25 active:scale-[0.99] transition flex items-center justify-center gap-2">
+              <span>Next: Download</span>
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- ===================== SEGMENT 3: DOWNLOAD ===================== -->
+        <div id="stepPanel2" class="hidden space-y-4">
+
+          <!-- Summary Card -->
+          <div class="apple-glass rounded-3xl p-5 sm:p-6 space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="text-base font-extrabold tracking-tight">Ready to Export</h2>
+              <span id="summaryFormatBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-blue-600/15 text-blue-600 dark:text-blue-300">iPhone</span>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              <div class="apple-subcard rounded-2xl p-3">
+                <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Format</div>
+                <div id="summaryFormatText" class="text-xs sm:text-sm font-extrabold mt-0.5 truncate">iPhone</div>
+              </div>
+              <div class="apple-subcard rounded-2xl p-3">
+                <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Resolution</div>
+                <div id="summaryResText" class="text-xs sm:text-sm font-extrabold mt-0.5 truncate">1290 × 2796</div>
+              </div>
+              <div class="apple-subcard rounded-2xl p-3">
+                <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Style</div>
+                <div id="summaryStyleText" class="text-xs sm:text-sm font-extrabold mt-0.5 truncate">Traditional</div>
+              </div>
+              <div class="apple-subcard rounded-2xl p-3">
+                <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Schedule</div>
+                <div id="summaryDaysText" class="text-xs sm:text-sm font-extrabold mt-0.5 truncate">Mon – Fri</div>
               </div>
             </div>
 
-            <div class="apple-subcard rounded-2xl p-3 flex items-center justify-between gap-3">
-              <span class="text-xs font-bold">Show Crest</span>
-              <label class="ios-switch" aria-label="Show Crest">
-                <input type="checkbox" id="showLogoCrestToggle" checked />
-                <span class="ios-slider"></span>
-              </label>
+            <!-- Primary Download HD PNG & Print / Save as PDF Actions -->
+            <div class="space-y-2.5 pt-1">
+              <button id="stepDownloadPngBtn" type="button" class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white text-sm sm:text-base font-extrabold shadow-xl shadow-blue-600/30 active:scale-[0.99] transition flex items-center justify-center gap-2">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                <span>Download HD PNG</span>
+              </button>
+
+              <button id="stepPrintPdfBtn" type="button" class="w-full py-3 px-5 rounded-2xl apple-subcard hover:border-blue-500/50 text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                <span>Print / Save as PDF</span>
+              </button>
             </div>
           </div>
+
+          <!-- Step 3 Footer Navigation -->
+          <div class="flex justify-start">
+            <button type="button" id="backToDesignBtn" class="px-5 py-3 rounded-2xl apple-glass hover:opacity-90 text-xs sm:text-sm font-bold transition flex items-center gap-1.5">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+              <span>Back: Choose your Design</span>
+            </button>
+          </div>
         </div>
+
       </section>
 
       <!-- RIGHT COLUMN: Sticky Multi-Device Preview Stage -->
-      <aside class="lg:col-span-6 xl:col-span-6 lg:sticky lg:top-24">
+      <aside id="previewColumn" class="lg:col-span-6 xl:col-span-6 lg:sticky lg:top-24">
         <div class="apple-glass rounded-[34px] p-4 sm:p-6 flex flex-col items-center space-y-4">
 
           <!-- Output Format Switcher: iPhone | iPad | Printed A4 -->
@@ -886,11 +1008,10 @@
               <button type="button" data-format="a4" class="format-btn segmented-btn px-3.5 py-1.5 text-xs text-slate-600 dark:text-slate-300">Printed A4</button>
             </div>
 
-            <!-- A4 Orientation Toggle (Visible only in Printed A4) -->
-            <div id="a4OrientationWrap" class="hidden segmented-track">
-              <button type="button" id="a4LandscapeBtn" class="segmented-btn active px-2.5 py-1 text-[11px]">Landscape</button>
-              <button type="button" id="a4PortraitBtn" class="segmented-btn px-2.5 py-1 text-[11px] text-slate-600 dark:text-slate-300">Portrait</button>
-            </div>
+            <button id="previewKeynoteBtn" type="button" class="px-3 py-1.5 rounded-xl apple-subcard hover:border-blue-500/50 text-xs font-bold transition flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5 text-blue-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+              Keynote
+            </button>
           </div>
 
           <!-- Dynamic Device / Paper Preview Stage -->
@@ -920,21 +1041,6 @@
             </div>
           </div>
 
-          <!-- Action Footer -->
-          <div class="w-full flex items-center gap-2.5">
-            <button id="previewKeynoteBtn" type="button" class="flex-1 py-2.5 px-3 rounded-2xl apple-subcard hover:border-blue-500/50 text-xs font-bold transition flex items-center justify-center gap-1.5">
-              <svg class="w-4 h-4 text-blue-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
-              Keynote
-            </button>
-            <button id="printPdfBtn" type="button" class="hidden flex-1 py-2.5 px-3 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold hover:opacity-90 transition flex items-center justify-center gap-1.5">
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
-              Print / PDF
-            </button>
-            <button id="previewDownloadBtn" type="button" class="flex-1 py-2.5 px-3 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white text-xs font-bold shadow-lg shadow-blue-600/25 transition flex items-center justify-center gap-1.5">
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-              <span id="downloadBtnLabel">1290×2796 PNG</span>
-            </button>
-          </div>
         </div>
       </aside>
     </main>
@@ -1143,6 +1249,8 @@
       let loadedLogoImage = null;
       let pendingConfirmCallback = null;
       let toastTimeout = null;
+      let activeStep = 0;
+      let mobilePreviewOpen = false;
 
       function loadState() {
         try {
@@ -2411,8 +2519,6 @@
       function syncStyleUI() {
         const isMinimal = state.styleMode === 'minimal';
 
-        document.getElementById('quickModeMinimal').classList.toggle('active', isMinimal);
-        document.getElementById('quickModeTraditional').classList.toggle('active', !isMinimal);
         document.getElementById('cardModeMinimal').classList.toggle('active', isMinimal);
         document.getElementById('cardModeTraditional').classList.toggle('active', !isMinimal);
 
@@ -2451,7 +2557,29 @@
           btn.classList.toggle('dark:text-slate-300', !active);
         });
 
+        syncDownloadSummary();
         renderDayClassesList();
+      }
+
+      function syncDownloadSummary() {
+        const fmt = state.outputFormat;
+        const fmtName = fmt === 'a4'
+          ? `Printed A4 (${state.a4Orientation === 'portrait' ? 'Portrait' : 'Landscape'})`
+          : (fmt === 'ipad' ? 'iPad' : 'iPhone');
+        const dims = getCanvasDimensions();
+        const styleName = state.styleMode === 'traditional' ? 'Traditional' : 'Minimal';
+        const weekLabel = state.weekType === 'sun-thu' ? 'Sun – Thu' : 'Mon – Fri';
+
+        const badge = document.getElementById('summaryFormatBadge');
+        if (badge) badge.textContent = fmtName;
+        const fTxt = document.getElementById('summaryFormatText');
+        if (fTxt) fTxt.textContent = fmtName;
+        const rTxt = document.getElementById('summaryResText');
+        if (rTxt) rTxt.textContent = `${dims.w} × ${dims.h} px`;
+        const sTxt = document.getElementById('summaryStyleText');
+        if (sTxt) sTxt.textContent = styleName;
+        const dTxt = document.getElementById('summaryDaysText');
+        if (dTxt) dTxt.textContent = weekLabel;
       }
 
       function syncOutputFormatUI() {
@@ -2466,11 +2594,10 @@
           btn.classList.toggle('dark:text-slate-300', !active);
         });
 
-        // A4 Orientation controls & Print / PDF button
+        // A4 Orientation controls & Keynote Print button
         document.getElementById('a4OrientationWrap').classList.toggle('hidden', !isA4);
         document.getElementById('a4LandscapeBtn').classList.toggle('active', state.a4Orientation === 'landscape');
         document.getElementById('a4PortraitBtn').classList.toggle('active', state.a4Orientation === 'portrait');
-        document.getElementById('printPdfBtn').classList.toggle('hidden', !isA4);
         document.getElementById('keynotePrintBtn').classList.toggle('hidden', !isA4);
 
         // Lockscreen options only for iPhone / iPad
@@ -2502,11 +2629,9 @@
           ? 'text-[34px] font-bold leading-none tracking-tight mt-0.5'
           : 'text-[46px] font-bold leading-none tracking-tight mt-0.5';
 
-        // Labels
-        const dims = getCanvasDimensions();
-        document.getElementById('downloadBtnLabel').textContent = dims.label;
         document.getElementById('keynoteFormatTag').textContent = isA4 ? 'Printed A4' : (isIpad ? 'iPad' : 'iPhone');
 
+        syncDownloadSummary();
         renderBackgroundGrid();
         loadCustomBgImage();
         renderAllCanvases();
@@ -2589,18 +2714,60 @@
          8. EVENT BINDINGS
       ===================================================================== */
       function bindEvents() {
-        // Tabs
-        const tabSched = document.getElementById('tabScheduleBtn');
-        const tabDesign = document.getElementById('tabDesignBtn');
-        function setTab(which) {
-          const isSched = which === 'schedule';
-          tabSched.classList.toggle('active', isSched);
-          tabDesign.classList.toggle('active', !isSched);
-          document.getElementById('schedulePanel').classList.toggle('hidden', !isSched);
-          document.getElementById('designPanel').classList.toggle('hidden', isSched);
+        // 3-Segment Spring Navigation
+        function setActiveStep(stepIdx) {
+          activeStep = Math.max(0, Math.min(2, Number(stepIdx) || 0));
+          const pill = document.getElementById('stepSlidingPill');
+          if (pill) {
+            pill.style.transform = `translateX(${activeStep * 100}%)`;
+          }
+          document.querySelectorAll('.step-tab-btn').forEach((btn, idx) => {
+            const active = idx === activeStep;
+            btn.classList.toggle('text-slate-900', active);
+            btn.classList.toggle('dark:text-white', active);
+            btn.classList.toggle('text-slate-500', !active);
+            btn.classList.toggle('dark:text-slate-400', !active);
+          });
+          for (let i = 0; i < 3; i++) {
+            const panel = document.getElementById('stepPanel' + i);
+            if (panel) panel.classList.toggle('hidden', i !== activeStep);
+          }
+          if (activeStep === 2) syncDownloadSummary();
         }
-        tabSched.addEventListener('click', () => setTab('schedule'));
-        tabDesign.addEventListener('click', () => setTab('design'));
+
+        document.querySelectorAll('.step-tab-btn').forEach(btn => {
+          btn.addEventListener('click', () => setActiveStep(btn.dataset.step));
+        });
+        document.getElementById('nextToDesignBtn').addEventListener('click', () => {
+          setActiveStep(1);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+        document.getElementById('backToClassesBtn').addEventListener('click', () => {
+          setActiveStep(0);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+        document.getElementById('nextToDownloadBtn').addEventListener('click', () => {
+          setActiveStep(2);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+        document.getElementById('backToDesignBtn').addEventListener('click', () => {
+          setActiveStep(1);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        // Mobile Preview Toggle
+        document.getElementById('mobilePreviewToggleBtn').addEventListener('click', () => {
+          mobilePreviewOpen = !mobilePreviewOpen;
+          const prevCol = document.getElementById('previewColumn');
+          const lbl = document.getElementById('mobilePreviewToggleLabel');
+          if (mobilePreviewOpen) {
+            lbl.textContent = 'Editor';
+            prevCol.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          } else {
+            lbl.textContent = 'Preview';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
+        });
 
         // Theme
         document.getElementById('themeToggleBtn').addEventListener('click', () => {
@@ -2609,11 +2776,15 @@
           saveState();
         });
 
-        // Role
+        // Role (Auto-enable Recess for Teacher)
         document.getElementById('roleTeacherBtn').addEventListener('click', () => {
           state.role = 'teacher';
+          state.recess.enabled = true;
           saveState();
           syncRoleUI();
+          syncRecessUI();
+          renderDayClassesList();
+          renderAllCanvases();
         });
         document.getElementById('roleStudentBtn').addEventListener('click', () => {
           state.role = 'student';
@@ -2628,8 +2799,6 @@
           syncStyleUI();
           renderAllCanvases();
         }
-        document.getElementById('quickModeMinimal').addEventListener('click', () => setStyleMode('minimal'));
-        document.getElementById('quickModeTraditional').addEventListener('click', () => setStyleMode('traditional'));
         document.getElementById('cardModeMinimal').addEventListener('click', () => setStyleMode('minimal'));
         document.getElementById('cardModeTraditional').addEventListener('click', () => setStyleMode('traditional'));
 
@@ -2701,6 +2870,7 @@
           resetClassForm();
           renderDayPills();
           renderDayClassesList();
+          syncDownloadSummary();
           renderAllCanvases();
         });
         document.getElementById('weekSunThuBtn').addEventListener('click', () => {
@@ -2710,6 +2880,7 @@
           resetClassForm();
           renderDayPills();
           renderDayClassesList();
+          syncDownloadSummary();
           renderAllCanvases();
         });
 
@@ -2874,10 +3045,9 @@
         });
 
         // Export & Print
-        document.getElementById('exportPngBtn').addEventListener('click', exportHighResPng);
-        document.getElementById('previewDownloadBtn').addEventListener('click', exportHighResPng);
+        document.getElementById('stepDownloadPngBtn').addEventListener('click', exportHighResPng);
         document.getElementById('keynoteDownloadBtn').addEventListener('click', exportHighResPng);
-        document.getElementById('printPdfBtn').addEventListener('click', printA4Timetable);
+        document.getElementById('stepPrintPdfBtn').addEventListener('click', printA4Timetable);
         document.getElementById('keynotePrintBtn').addEventListener('click', printA4Timetable);
       }
 
