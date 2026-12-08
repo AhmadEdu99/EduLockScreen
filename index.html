@@ -10,8 +10,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black" />
   <meta name="apple-mobile-web-app-title" content="Edu LockScreen" />
   <meta name="theme-color" content="#0B0D14" id="themeColorMeta" />
-  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=4" />
-  <link rel="icon" type="image/png" href="/apple-touch-icon.png?v=4" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=3" />
+  <link rel="icon" type="image/png" href="/apple-touch-icon.png?v=3" />
   <link rel="manifest" href="/manifest.json" />
 
   <!-- Fonts & Tailwind CSS -->
@@ -36,6 +36,9 @@
   <style>
     :root {
       --sf-font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", system-ui, sans-serif;
+      --spring-ios: cubic-bezier(0.32, 0.72, 0, 1);
+      --spring-bounce: cubic-bezier(0.22, 1.28, 0.36, 1);
+      --ease-apple: cubic-bezier(0.25, 0.1, 0.25, 1);
     }
 
     * {
@@ -43,128 +46,55 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    html, body {
-      margin: 0;
-      padding: 0;
-      font-family: var(--sf-font);
-      font-variant-numeric: tabular-nums;
-      min-height: 100%;
-      overflow-x: hidden;
-      -webkit-font-smoothing: antialiased;
-      -moz-osx-font-smoothing: grayscale;
+    /* Tactile iOS Press Physics across interactive controls */
+    button, .segmented-btn, .step-tab-btn, .ios-press {
+      transition-timing-function: var(--spring-ios);
+    }
+    button:active:not(:disabled),
+    .segmented-btn:active,
+    .step-tab-btn:active,
+    .ios-press:active {
+      transform: scale(0.96);
     }
 
-    body {
-      padding-top: env(safe-area-inset-top);
-      padding-bottom: env(safe-area-inset-bottom);
+    /* Directional iOS NavigationStack Slide Transitions */
+    @keyframes iosSlideInRight {
+      0% { opacity: 0; transform: translateX(26px) scale(0.985); filter: blur(3px); }
+      100% { opacity: 1; transform: translateX(0) scale(1); filter: blur(0); }
+    }
+    @keyframes iosSlideInLeft {
+      0% { opacity: 0; transform: translateX(-26px) scale(0.985); filter: blur(3px); }
+      100% { opacity: 1; transform: translateX(0) scale(1); filter: blur(0); }
+    }
+    @keyframes iosCardPop {
+      0% { opacity: 0; transform: translateY(10px) scale(0.96); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes iosModalIn {
+      0% { opacity: 0; transform: scale(0.92) translateY(12px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    @keyframes iosCanvasPulse {
+      0% { opacity: 0.78; transform: scale(0.988); }
+      100% { opacity: 1; transform: scale(1); }
     }
 
-    /* Dynamic Apple Ambient Mesh Backgrounds */
-    .ambient-bg {
-      position: fixed;
-      inset: 0;
-      z-index: -1;
-      transition: background 0.6s ease, opacity 0.6s ease;
-      pointer-events: none;
+    .step-enter-right {
+      animation: iosSlideInRight 0.44s var(--spring-ios) both;
     }
-
-    html:not(.dark) .ambient-bg {
-      background:
-        radial-gradient(circle at 12% 14%, rgba(125, 194, 255, 0.42) 0%, transparent 45%),
-        radial-gradient(circle at 86% 16%, rgba(215, 179, 255, 0.38) 0%, transparent 46%),
-        radial-gradient(circle at 78% 82%, rgba(255, 206, 175, 0.35) 0%, transparent 50%),
-        radial-gradient(circle at 18% 86%, rgba(165, 232, 224, 0.32) 0%, transparent 48%),
-        linear-gradient(155deg, #F5F7FB 0%, #EEF2F9 48%, #F6F3FA 100%);
+    .step-enter-left {
+      animation: iosSlideInLeft 0.44s var(--spring-ios) both;
     }
-
-    html.dark .ambient-bg {
-      background:
-        radial-gradient(circle at 14% 12%, rgba(84, 108, 255, 0.28) 0%, transparent 44%),
-        radial-gradient(circle at 86% 18%, rgba(188, 86, 255, 0.22) 0%, transparent 46%),
-        radial-gradient(circle at 75% 84%, rgba(255, 107, 139, 0.16) 0%, transparent 48%),
-        radial-gradient(circle at 18% 82%, rgba(34, 172, 214, 0.16) 0%, transparent 48%),
-        linear-gradient(155deg, #070910 0%, #0D111C 52%, #0B0D14 100%);
+    .ios-card-pop {
+      animation: iosCardPop 0.36s var(--spring-bounce) both;
     }
-
-    /* Apple Frosted Glass Surfaces */
-    .apple-glass {
-      backdrop-filter: blur(26px) saturate(180%);
-      -webkit-backdrop-filter: blur(26px) saturate(180%);
-      transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+    .ios-modal-enter {
+      animation: iosModalIn 0.38s var(--spring-ios) both;
     }
-
-    html:not(.dark) .apple-glass {
-      background: rgba(255, 255, 255, 0.74);
-      border: 1px solid rgba(255, 255, 255, 0.88);
-      box-shadow: 0 12px 40px -12px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+    .canvas-pulse {
+      animation: iosCanvasPulse 0.34s var(--spring-ios);
     }
-
-    html.dark .apple-glass {
-      background: rgba(22, 25, 35, 0.74);
-      border: 1px solid rgba(255, 255, 255, 0.11);
-      box-shadow: 0 18px 48px -12px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-    }
-
-    .apple-subcard {
-      transition: background-color 0.25s ease, border-color 0.25s ease, transform 0.2s ease;
-    }
-    html:not(.dark) .apple-subcard {
-      background: rgba(255, 255, 255, 0.64);
-      border: 1px solid rgba(15, 23, 42, 0.07);
-    }
-    html.dark .apple-subcard {
-      background: rgba(255, 255, 255, 0.045);
-      border: 1px solid rgba(255, 255, 255, 0.085);
-    }
-
-    /* Apple Segmented Control */
-    .segmented-track {
-      padding: 4px;
-      border-radius: 14px;
-      display: inline-flex;
-      position: relative;
-    }
-    html:not(.dark) .segmented-track {
-      background: rgba(15, 23, 42, 0.065);
-      box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.06);
-    }
-    html.dark .segmented-track {
-      background: rgba(255, 255, 255, 0.075);
-      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35);
-    }
-    .segmented-btn {
-      border-radius: 10px;
-      font-weight: 600;
-      transition: all 0.24s cubic-bezier(0.22, 1.2, 0.36, 1);
-      cursor: pointer;
-    }
-    html:not(.dark) .segmented-btn.active {
-      background: #FFFFFF;
-      color: #0F172A;
-      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.1), 0 1px 2px rgba(15, 23, 42, 0.06);
-    }
-    html.dark .segmented-btn.active {
-      background: rgba(255, 255, 255, 0.17);
-      color: #FFFFFF;
-      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.18);
-    }
-
-    /* 3-Step Spring Sliding Pill */
-    .step-track {
-      position: relative;
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      padding: 4px;
-      border-radius: 16px;
-    }
-    html:not(.dark) .step-track {
-      background: rgba(15, 23, 42, 0.065);
-      box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.06);
-    }
-    html.dark .step-track {
-      background: rgba(255, 255, 255, 0.075);
-      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35);
-    }
+/* ... existing code ... -->
     .step-pill {
       position: absolute;
       top: 4px;
@@ -172,332 +102,34 @@
       left: 4px;
       width: calc((100% - 8px) / 3);
       border-radius: 12px;
-      transition: transform 0.38s cubic-bezier(0.22, 1.25, 0.36, 1);
+      transition: transform 0.44s var(--spring-ios);
       pointer-events: none;
     }
-    html:not(.dark) .step-pill {
-      background: #FFFFFF;
-      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.10), 0 1px 2px rgba(15, 23, 42, 0.06);
-    }
-    html.dark .step-pill {
-      background: rgba(255, 255, 255, 0.17);
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.18);
-    }
+/* ... existing code ... -->
     .step-tab-btn {
       position: relative;
       z-index: 1;
       padding: 0.6rem 0.4rem;
       font-weight: 700;
       border-radius: 12px;
-      transition: color 0.25s ease;
+      transition: color 0.28s var(--ease-apple), transform 0.24s var(--spring-ios);
       cursor: pointer;
     }
-
-    /* Apple Form Inputs */
-    .apple-input {
-      width: 100%;
-      border-radius: 12px;
-      padding: 0.6rem 0.85rem;
-      font-size: 0.875rem;
-      font-weight: 500;
-      outline: none;
-      transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    .step-tab-btn .step-icon {
+      transition: transform 0.36s var(--spring-bounce), color 0.25s var(--ease-apple);
     }
-    html:not(.dark) .apple-input {
-      background: rgba(255, 255, 255, 0.88);
-      border: 1px solid rgba(15, 23, 42, 0.12);
-      color: #0F172A;
+    .step-tab-btn.step-active .step-icon {
+      transform: scale(1.14);
+      color: #0A84FF;
     }
-    html:not(.dark) .apple-input:focus {
-      border-color: #0071E3;
-      box-shadow: 0 0 0 3.5px rgba(0, 113, 227, 0.16);
-      background: #FFFFFF;
-    }
-    html.dark .apple-input {
-      background: rgba(15, 18, 28, 0.72);
-      border: 1px solid rgba(255, 255, 255, 0.13);
-      color: #F8FAFC;
-      color-scheme: dark;
-    }
-    html.dark .apple-input:focus {
-      border-color: #3898FF;
-      box-shadow: 0 0 0 3.5px rgba(56, 152, 255, 0.22);
-      background: rgba(18, 22, 34, 0.95);
-    }
-
-    /* iOS Toggle Switch */
-    .ios-switch {
-      position: relative;
-      display: inline-block;
-      width: 46px;
-      height: 26px;
-      flex-shrink: 0;
-    }
-    .ios-switch input {
-      opacity: 0;
-      width: 0;
-      height: 0;
-    }
-    .ios-slider {
-      position: absolute;
-      cursor: pointer;
-      inset: 0;
-      border-radius: 999px;
-      transition: 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
-    }
-    html:not(.dark) .ios-slider {
-      background-color: rgba(15, 23, 42, 0.18);
-    }
-    html.dark .ios-slider {
-      background-color: rgba(255, 255, 255, 0.2);
-    }
-    .ios-slider::before {
-      content: "";
-      position: absolute;
-      height: 22px;
-      width: 22px;
-      left: 2px;
-      bottom: 2px;
-      background-color: #FFFFFF;
-      border-radius: 50%;
-      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25);
-      transition: 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
-    }
-    .ios-switch input:checked + .ios-slider {
-      background: linear-gradient(135deg, #34C759, #28B44D);
-    }
-    .ios-switch input:checked + .ios-slider::before {
-      transform: translateX(20px);
-    }
-
-    /* Device Mockups: iPhone Pro, iPad Pro, Printed A4 */
-    .device-stage {
-      perspective: 1400px;
-      width: 100%;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      min-height: 360px;
-    }
-
-    /* 1. iPhone Pro Titanium */
-    .frame-iphone {
-      position: relative;
-      width: 100%;
-      max-width: 316px;
-      aspect-ratio: 9 / 19.5;
-      border-radius: 48px;
-      padding: 10px;
-      background: linear-gradient(145deg, #9B9892 0%, #686662 22%, #3A3937 52%, #7D7A74 82%, #ABA79F 100%);
-      box-shadow:
-        0 34px 70px -18px rgba(0, 0, 0, 0.55),
-        0 14px 26px -10px rgba(0, 0, 0, 0.35),
-        inset 0 0 0 1.5px rgba(255, 255, 255, 0.38),
-        inset 0 0 0 4px #18181A;
-      transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), max-width 0.35s ease;
-      transform-style: preserve-3d;
-    }
-    .frame-iphone.tilt-enabled:hover {
-      transform: rotateY(-5deg) rotateX(3deg) translateY(-4px);
-    }
-    .frame-iphone .device-screen {
-      border-radius: 38px;
-    }
-
-    /* 2. iPad Pro Titanium Landscape */
-    .frame-ipad {
-      position: relative;
-      width: 100%;
-      max-width: 480px;
-      aspect-ratio: 4 / 3;
-      border-radius: 26px;
-      padding: 12px;
-      background: linear-gradient(145deg, #A2A09B 0%, #5B5956 30%, #2C2B29 60%, #86847F 100%);
-      box-shadow:
-        0 30px 60px -16px rgba(0, 0, 0, 0.52),
-        inset 0 0 0 1.5px rgba(255, 255, 255, 0.35),
-        inset 0 0 0 4px #111113;
-      transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), max-width 0.35s ease;
-      transform-style: preserve-3d;
-    }
-    .frame-ipad.tilt-enabled:hover {
-      transform: rotateY(-3deg) rotateX(2deg) translateY(-3px);
-    }
-    .frame-ipad .device-screen {
-      border-radius: 16px;
-    }
-
-    /* 3. Printed A4 Sheet */
-    .frame-a4-landscape {
-      position: relative;
-      width: 100%;
-      max-width: 480px;
-      aspect-ratio: 297 / 210;
-      border-radius: 6px;
-      padding: 0;
-      background: #FFFFFF;
-      box-shadow:
-        0 26px 56px -14px rgba(0, 0, 0, 0.38),
-        0 6px 16px -4px rgba(0, 0, 0, 0.16),
-        0 0 0 1px rgba(15, 23, 42, 0.08);
-      transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
-    }
-    .frame-a4-portrait {
-      position: relative;
-      width: 100%;
-      max-width: 340px;
-      aspect-ratio: 210 / 297;
-      border-radius: 6px;
-      padding: 0;
-      background: #FFFFFF;
-      box-shadow:
-        0 26px 56px -14px rgba(0, 0, 0, 0.38),
-        0 6px 16px -4px rgba(0, 0, 0, 0.16),
-        0 0 0 1px rgba(15, 23, 42, 0.08);
-      transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
-    }
-    .frame-a4-landscape .device-screen,
-    .frame-a4-portrait .device-screen {
-      border-radius: 6px;
-    }
-
-    .device-screen {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background: #080A12;
-    }
-
-    /* Dynamic Island Toast */
-    .dynamic-island-toast {
-      position: fixed;
-      top: calc(env(safe-area-inset-top) + 12px);
-      left: 50%;
-      transform: translateX(-50%) translateY(-90px) scale(0.7);
-      opacity: 0;
-      pointer-events: none;
-      z-index: 90;
-      background: #09090B;
-      color: #FFFFFF;
-      border-radius: 999px;
-      padding: 10px 20px;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
-      transition: transform 0.42s cubic-bezier(0.22, 1.28, 0.36, 1), opacity 0.28s ease;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      max-width: calc(100vw - 24px);
-    }
-    .dynamic-island-toast.visible {
-      transform: translateX(-50%) translateY(0) scale(1);
-      opacity: 1;
-      pointer-events: auto;
-    }
-
-    /* Splash Screen */
-    #splashScreen {
-      position: fixed;
-      inset: 0;
-      z-index: 100;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      background: radial-gradient(circle at 50% 35%, #1A1F38 0%, #090B12 75%);
-      transition: opacity 0.45s ease, visibility 0.45s ease;
-    }
-    #splashScreen.hidden-splash {
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-    }
-
-    /* Range Slider */
-    input[type="range"].apple-range {
-      -webkit-appearance: none;
-      appearance: none;
-      height: 6px;
-      border-radius: 999px;
-      outline: none;
-    }
-    html:not(.dark) input[type="range"].apple-range {
-      background: rgba(15, 23, 42, 0.14);
-    }
-    html.dark input[type="range"].apple-range {
-      background: rgba(255, 255, 255, 0.18);
-    }
-    input[type="range"].apple-range::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 20px;
-      height: 20px;
-      border-radius: 50%;
-      background: #FFFFFF;
-      border: 1px solid rgba(0, 0, 0, 0.12);
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
-      cursor: pointer;
-    }
-
-    /* Print / PDF A4 Clean Output */
-    #printArea {
-      display: none;
-    }
-    @media print {
-      @page {
-        size: A4;
-        margin: 0;
-      }
-      body > *:not(#printArea) {
-        display: none !important;
-      }
-      #printArea {
-        display: flex !important;
-        align-items: center;
-        justify-content: center;
-        width: 100vw;
-        height: 100vh;
-        margin: 0;
-        padding: 0;
-        background: #FFFFFF;
-      }
-      #printImage {
-        width: 100%;
-        height: 100%;
-        object-fit: contain;
-        display: block;
-      }
-    }
-
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: transparent;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: rgba(148, 163, 184, 0.35);
-      border-radius: 999px;
-    }
-  </style>
-</head>
-<body class="text-slate-900 dark:text-slate-100 transition-colors duration-300">
-
-  <!-- Dedicated Print Container -->
-  <div id="printArea"><img id="printImage" alt="Edu LockScreen A4 Timetable" /></div>
-
-  <!-- Ambient Apple Gradient Layer -->
-  <div class="ambient-bg" aria-hidden="true"></div>
-
+/* ... existing code ... -->
   <!-- Splash Screen -->
   <div id="splashScreen" aria-hidden="true">
     <div class="flex flex-col items-center gap-4">
       <div class="w-20 h-20 rounded-[22px] overflow-hidden shadow-2xl ring-1 ring-white/20 bg-slate-900 flex items-center justify-center">
         <img
           id="splashLogoImg"
-          src="/apple-touch-icon.png?v=4"
+          src="/apple-touch-icon.png?v=3"
           alt="Edu LockScreen"
           class="w-full h-full object-cover"
           onerror="this.style.display='none'; document.getElementById('splashLogoFallback').classList.remove('hidden');"
@@ -569,8 +201,8 @@
           <canvas id="keynoteCanvas" class="w-full h-full block"></canvas>
           <div id="keynoteClockOverlay" class="pointer-events-none absolute inset-0 flex flex-col justify-between p-4">
             <div class="text-center mt-5 text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.45)]">
-              <div class="text-[11px] font-semibold opacity-95" id="keynoteDateText">Tuesday, 8 December</div>
-              <div class="text-[48px] font-bold leading-none tracking-tight mt-0.5">09:41</div>
+              <div class="text-[11px] font-semibold opacity-95" id="keynoteDateText">Wednesday, December 9</div>
+              <div id="keynoteTimeText" class="text-[48px] font-bold leading-none tracking-tight mt-0.5">12:05</div>
             </div>
             <div class="flex justify-center pb-2">
               <div class="w-24 h-1 rounded-full bg-white/80"></div>
@@ -590,7 +222,7 @@
         <div class="w-10 h-10 rounded-[12px] overflow-hidden shadow-md ring-1 ring-black/10 dark:ring-white/15 shrink-0 bg-slate-900 flex items-center justify-center">
           <img
             id="navLogoImg"
-            src="/apple-touch-icon.png?v=4"
+            src="/apple-touch-icon.png?v=3"
             alt="Edu LockScreen"
             class="w-full h-full object-cover"
             onerror="this.style.display='none'; document.getElementById('navLogoFallback').classList.remove('hidden');"
@@ -774,38 +406,38 @@
                   <input id="recessEndInput" type="time" class="apple-input" value="10:30" />
                 </div>
               </div>
-
-              <div class="apple-subcard rounded-2xl p-3 space-y-2.5">
-                <div class="flex items-center justify-between">
-                  <span class="text-xs font-bold">Break 2</span>
-                  <label class="ios-switch" aria-label="Break 2">
-                    <input type="checkbox" id="recess2EnabledToggle" />
-                    <span class="ios-slider"></span>
-                  </label>
-                </div>
-                <div id="recess2Fields" class="hidden grid-cols-1 sm:grid-cols-3 gap-2.5">
-                  <div>
-                    <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Label</label>
-                    <input id="recess2LabelInput" type="text" class="apple-input" value="LUNCH BREAK" maxlength="24" />
-                  </div>
-                  <div>
-                    <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Start</label>
-                    <input id="recess2StartInput" type="time" class="apple-input" value="13:00" />
-                  </div>
-                  <div>
-                    <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">End</label>
-                    <input id="recess2EndInput" type="time" class="apple-input" value="13:30" />
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Step 1 Footer Navigation -->
-          <div class="flex justify-end">
-            <button type="button" id="nextToDesignBtn" class="w-full sm:w-auto px-6 py-3 rounded-2xl bg-blue-600 hover:bg-blue-500 text-white text-xs sm:text-sm font-bold shadow-lg shadow-blue-600/25 active:scale-[0.99] transition flex items-center justify-center gap-2">
-              <span>Next: Choose your Design</span>
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        <!-- 3-Segment Apple Spring Control (SF Symbols-style Icons) -->
+        <div class="apple-glass rounded-3xl p-2.5 sm:p-3">
+          <div class="step-track" role="tablist" aria-label="Workflow Steps">
+            <div id="stepSlidingPill" class="step-pill"></div>
+            <button type="button" data-step="0" class="step-tab-btn step-active text-xs sm:text-sm text-slate-900 dark:text-white flex items-center justify-center gap-1.5">
+              <!-- SF-style calendar.badge.plus -->
+              <svg class="step-icon w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="17" rx="3.5"/>
+                <line x1="16" y1="2.5" x2="16" y2="6"/>
+                <line x1="8" y1="2.5" x2="8" y2="6"/>
+                <line x1="3" y1="9.5" x2="21" y2="9.5"/>
+                <line x1="12" y1="12.5" x2="12" y2="17.5"/>
+                <line x1="9.5" y1="15" x2="14.5" y2="15"/>
+              </svg>
+              <span class="truncate">Add your Class</span>
+            </button>
+            <button type="button" data-step="1" class="step-tab-btn text-xs sm:text-sm text-slate-500 dark:text-slate-400 flex items-center justify-center gap-1.5">
+              <!-- SF-style paintbrush.pointed.fill -->
+              <svg class="step-icon w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18.37 2.63 14 7l-1.59-1.59a2 2 0 0 0-2.82 0L8 7l9 9 1.59-1.59a2 2 0 0 0 0-2.82L17 10l4.37-4.37a2.12 2.12 0 1 0-3-3Z"/>
+                <path d="M9 8c-2 3-4 3.5-7 4l8 10c2-1 6-5 6-7"/>
+              </svg>
+              <span class="truncate">Choose your Design</span>
+            </button>
+            <button type="button" data-step="2" class="step-tab-btn text-xs sm:text-sm text-slate-500 dark:text-slate-400 flex items-center justify-center gap-1.5">
+              <!-- SF-style arrow.down.circle.fill -->
+              <svg class="step-icon w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9.5"/>
+                <polyline points="8.5 12.5 12 16 15.5 12.5"/>
+                <line x1="12" y1="8" x2="12" y2="15.5"/>
+              </svg>
+              <span class="truncate">Download</span>
             </button>
           </div>
         </div>
@@ -843,16 +475,57 @@
           <div class="apple-glass rounded-3xl p-4 sm:p-5 space-y-3.5">
             <div class="flex items-center justify-between gap-2">
               <h2 id="bgSectionTitle" class="text-sm font-bold tracking-tight">Background</h2>
-              <div id="bgUploadControls" class="flex items-center gap-2">
-                <label class="cursor-pointer px-3 py-1.5 rounded-xl bg-blue-600/15 hover:bg-blue-600/25 text-blue-600 dark:text-blue-300 text-xs font-bold transition flex items-center gap-1.5">
-                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-                  Photo
-                  <input id="bgUploadInput" type="file" accept="image/*" class="hidden" />
-                </label>
-                <button id="clearBgPhotoBtn" type="button" class="hidden px-2.5 py-1.5 rounded-xl bg-rose-500/15 text-rose-500 text-xs font-bold hover:bg-rose-500/25 transition">
-                  Remove
-                </button>
+            </div>
+
+            <!-- Prominent Apple-Style "Select your own photo" Interactive Card -->
+            <div id="bgUploadControls" class="space-y-2.5">
+              <input id="bgUploadInput" type="file" accept="image/*" class="hidden" />
+              <label for="bgUploadInput" id="customPhotoCard" class="ios-press cursor-pointer apple-subcard rounded-2xl p-3 flex items-center justify-between gap-3 border-2 border-dashed border-blue-500/35 hover:border-blue-500/70 transition">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div id="customPhotoThumbWrap" class="relative w-12 h-12 rounded-xl overflow-hidden bg-blue-600/15 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0 ring-1 ring-black/10 dark:ring-white/15">
+                    <img id="customPhotoThumbImg" src="" alt="Selected Photo" class="hidden w-full h-full object-cover" />
+                    <svg id="customPhotoIcon" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="3" y="3" width="18" height="18" rx="3.5"/>
+                      <circle cx="8.5" cy="8.5" r="1.5"/>
+                      <polyline points="21 15 16 10 5 21"/>
+                    </svg>
+                    <span id="customPhotoActiveBadge" class="hidden absolute bottom-1 right-1 w-4 h-4 rounded-full bg-blue-500 text-white flex items-center justify-center shadow">
+                      <svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5"><polyline points="20 6 9 17 4 12"/></svg>
+                    </span>
+                  </div>
+                  <div class="min-w-0">
+                    <div id="customPhotoTitle" class="text-xs sm:text-sm font-extrabold tracking-tight text-slate-900 dark:text-white truncate">Select your own photo</div>
+                    <div id="customPhotoActionHint" class="text-[11px] font-semibold text-blue-600 dark:text-blue-400">From Photos / Gallery</div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <span id="changePhotoPill" class="px-3 py-1.5 rounded-xl bg-blue-600 text-white text-xs font-bold shadow-sm">Select</span>
+                  <button id="clearBgPhotoBtn" type="button" class="hidden px-2.5 py-1.5 rounded-xl bg-rose-500/15 text-rose-500 text-xs font-bold hover:bg-rose-500/25 transition">
+                    Remove
+                  </button>
+                </div>
+              </label>
+
+              <div id="photoDimWrap" class="hidden apple-subcard rounded-2xl p-3 space-y-3">
+                <div class="space-y-1.5">
+                  <div class="flex items-center justify-between text-xs font-bold">
+                    <span>Photo Dimmer</span>
+                    <span id="photoDimLabel" class="text-blue-500">35%</span>
+                  </div>
+                  <input id="photoDimRange" type="range" min="0" max="75" value="35" class="apple-range w-full" />
+                </div>
+                <div class="flex items-center justify-between pt-1 border-t border-slate-900/5 dark:border-white/10">
+                  <span class="text-xs font-bold">Soft Background Blur</span>
+                  <label class="ios-switch" aria-label="Soft Background Blur">
+                    <input type="checkbox" id="photoBlurToggle" />
+                    <span class="ios-slider"></span>
+                  </label>
+                </div>
               </div>
+            </div>
+
+            <div id="gradientGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+          </div>
             </div>
 
             <div id="gradientGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
@@ -900,7 +573,7 @@
                 <div class="w-9 h-9 rounded-xl overflow-hidden shadow-sm ring-1 ring-black/10 dark:ring-white/15 bg-slate-900 flex items-center justify-center shrink-0">
                   <img
                     id="brandPreviewImg"
-                    src="/apple-touch-icon.png?v=4"
+                    src="/apple-touch-icon.png?v=3"
                     alt="Logo"
                     class="w-full h-full object-cover"
                     onerror="this.style.display='none'; document.getElementById('brandPreviewFallback').classList.remove('hidden');"
@@ -1024,13 +697,13 @@
                 <div id="previewClockOverlay" class="pointer-events-none absolute inset-0 flex flex-col justify-between p-3.5">
                   <div>
                     <div id="iphoneStatusBar" class="flex items-center justify-between px-2.5 pt-0.5 text-[10px] font-semibold text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.65)]">
-                      <span>9:41</span>
+                      <span id="statusBarTime">12:05</span>
                       <div class="w-[70px] h-[18px] rounded-full bg-black"></div>
                       <span>5G</span>
                     </div>
                     <div id="lockClockVisual" class="text-center mt-3.5 text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.45)] transition-opacity duration-200">
-                      <div id="previewDateText" class="text-[11px] font-semibold opacity-95">Tuesday, 8 December</div>
-                      <div id="previewTimeText" class="text-[46px] font-bold leading-none tracking-tight mt-0.5">09:41</div>
+                      <div id="previewDateText" class="text-[11px] font-semibold opacity-95">Wednesday, December 9</div>
+                      <div id="previewTimeText" class="text-[46px] font-bold leading-none tracking-tight mt-0.5">12:05</div>
                     </div>
                   </div>
                   <div id="iphoneBottomBar" class="flex justify-center pb-2">
@@ -1057,7 +730,7 @@
       const STORAGE_KEY = 'eduLockScreen_v4_state';
       const LOGO_STORAGE_KEY = 'eduLockScreen_v4_logo';
       const BG_STORAGE_KEY = 'eduLockScreen_v4_bgphoto';
-      const DEFAULT_ICON_URL = '/apple-touch-icon.png?v=4';
+      const DEFAULT_ICON_URL = '/apple-touch-icon.png?v=3';
 
       const DAYS_MON_FRI = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
       const DAYS_SUN_THU = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu'];
@@ -1226,6 +899,7 @@
         gradientId: 'apple-intelligence',
         a4PaperId: 'pure-white',
         photoDim: 35,
+        photoBlur: false,
         clockOffsetPct: 27,
         showClockOverlay: true,
         showLogoCrest: true,
@@ -1321,18 +995,39 @@
       function loadCustomBgImage() {
         const clearBtn = document.getElementById('clearBgPhotoBtn');
         const dimWrap = document.getElementById('photoDimWrap');
+        const thumbImg = document.getElementById('customPhotoThumbImg');
+        const photoIcon = document.getElementById('customPhotoIcon');
+        const activeBadge = document.getElementById('customPhotoActiveBadge');
+        const changePill = document.getElementById('changePhotoPill');
+        const photoCard = document.getElementById('customPhotoCard');
+        const photoHint = document.getElementById('customPhotoActionHint');
         const isA4 = state.outputFormat === 'a4';
-        if (!customBgDataUrl || isA4) {
-          loadedBgImage = isA4 ? null : null;
-          clearBtn.classList.toggle('hidden', !customBgDataUrl || isA4);
-          dimWrap.classList.toggle('hidden', !customBgDataUrl || isA4);
+        const hasPhoto = !!customBgDataUrl && !isA4;
+
+        clearBtn.classList.toggle('hidden', !hasPhoto);
+        dimWrap.classList.toggle('hidden', !hasPhoto);
+        activeBadge.classList.toggle('hidden', !hasPhoto);
+        changePill.textContent = hasPhoto ? 'Change Photo' : 'Select';
+        if (photoHint) photoHint.textContent = hasPhoto ? 'Active Background' : 'From Photos / Gallery';
+        if (photoCard) {
+          photoCard.classList.toggle('border-blue-500', hasPhoto);
+          photoCard.classList.toggle('border-solid', hasPhoto);
+          photoCard.classList.toggle('border-dashed', !hasPhoto);
+        }
+
+        if (!hasPhoto) {
+          loadedBgImage = null;
+          if (thumbImg) { thumbImg.classList.add('hidden'); thumbImg.src = ''; }
+          if (photoIcon) photoIcon.classList.remove('hidden');
           renderAllCanvases();
           return;
         }
-        clearBtn.classList.remove('hidden');
-        dimWrap.classList.remove('hidden');
+
+        if (thumbImg) { thumbImg.src = customBgDataUrl; thumbImg.classList.remove('hidden'); }
+        if (photoIcon) photoIcon.classList.add('hidden');
+
         const img = new Image();
-        img.onload = () => { loadedBgImage = img; renderAllCanvases(); };
+        img.onload = () => { loadedBgImage = img; renderAllCanvases(true); };
         img.onerror = () => { loadedBgImage = null; renderAllCanvases(); };
         img.src = customBgDataUrl;
       }
@@ -1383,172 +1078,13 @@
         const m = document.getElementById('confirmModal');
         m.classList.remove('hidden');
         m.classList.add('flex');
-      }
-
-      function closeConfirmModal() {
-        const m = document.getElementById('confirmModal');
-        m.classList.add('hidden');
-        m.classList.remove('flex');
-        pendingConfirmCallback = null;
-      }
-
-      /* =====================================================================
-         5. TIME & SCHEDULE HELPERS
-      ===================================================================== */
-      function timeToMinutes(t) {
-        if (!t || !t.includes(':')) return 0;
-        const [h, m] = t.split(':').map(Number);
-        return (h || 0) * 60 + (m || 0);
-      }
-
-      function formatShortTime(t) {
-        return t ? t.slice(0, 5) : '';
-      }
-
-      function getColorObj(colorId) {
-        return ACCENT_COLORS.find(c => c.id === colorId) || ACCENT_COLORS[0];
-      }
-
-      function getDayTimelineItems(day) {
-        const items = state.classes
-          .filter(c => c.day === day)
-          .map(c => ({ ...c, isAutoRecess: false }));
-
-        if (state.recess && state.recess.enabled) {
-          items.push({
-            id: 'auto_r1_' + day,
-            day,
-            subject: (state.recess.label || 'RECESS').trim() || 'RECESS',
-            detail: '',
-            room: '',
-            start: state.recess.start || '10:00',
-            end: state.recess.end || '10:30',
-            color: 'amber',
-            isBreak: true,
-            isAutoRecess: true
-          });
-          if (state.recess.secondEnabled) {
-            items.push({
-              id: 'auto_r2_' + day,
-              day,
-              subject: (state.recess.secondLabel || 'LUNCH BREAK').trim() || 'LUNCH BREAK',
-              detail: '',
-              room: '',
-              start: state.recess.secondStart || '13:00',
-              end: state.recess.secondEnd || '13:30',
-              color: 'amber',
-              isBreak: true,
-              isAutoRecess: true
-            });
-          }
+        const card = m.firstElementChild;
+        if (card) {
+          card.classList.remove('ios-modal-enter');
+          void card.offsetWidth;
+          card.classList.add('ios-modal-enter');
         }
-        return items.sort((a, b) => timeToMinutes(a.start) - timeToMinutes(b.start));
       }
-
-      /* =====================================================================
-         6. HIGH-DPI MULTI-FORMAT CANVAS ENGINE (iPhone / iPad / Printed A4)
-      ===================================================================== */
-      function roundRectPath(ctx, x, y, w, h, r) {
-        const rad = Math.min(r, w / 2, h / 2);
-        ctx.beginPath();
-        ctx.moveTo(x + rad, y);
-        ctx.arcTo(x + w, y, x + w, y + h, rad);
-        ctx.arcTo(x + w, y + h, x, y + h, rad);
-        ctx.arcTo(x, y + h, x, y, rad);
-        ctx.arcTo(x, y, x + w, y, rad);
-        ctx.closePath();
-      }
-
-      function drawFittedWrappedText(ctx, text, x, y, maxW, maxLines, baseSize, weight, fontFamily, color, align = 'left', lineHeightMult = 1.15) {
-        if (!text) return 0;
-        let fontSize = baseSize;
-        let lines = [];
-
-        for (let attempt = 0; attempt < 8; attempt++) {
-          ctx.font = `${weight} ${fontSize}px ${fontFamily}`;
-          const words = String(text).trim().split(/\s+/);
-          lines = [];
-          let current = '';
-          for (let i = 0; i < words.length; i++) {
-            const word = words[i];
-            const cand = current ? current + ' ' + word : word;
-            if (ctx.measureText(cand).width <= maxW) {
-              current = cand;
-            } else {
-              if (current) lines.push(current);
-              current = word;
-            }
-          }
-          if (current) lines.push(current);
-          const widest = lines.reduce((m, l) => Math.max(m, ctx.measureText(l).width), 0);
-          if (lines.length <= maxLines && widest <= maxW + 2) break;
-          fontSize = Math.max(16, Math.round(fontSize * 0.9));
-        }
-
-        if (lines.length > maxLines) {
-          lines = lines.slice(0, maxLines);
-          let last = lines[maxLines - 1];
-          ctx.font = `${weight} ${fontSize}px ${fontFamily}`;
-          while (last.length > 2 && ctx.measureText(last + '…').width > maxW) {
-            last = last.slice(0, -1);
-          }
-          lines[maxLines - 1] = last.trim() + '…';
-        }
-
-        ctx.font = `${weight} ${fontSize}px ${fontFamily}`;
-        ctx.fillStyle = color;
-        ctx.textAlign = align;
-        ctx.textBaseline = 'top';
-        const lh = Math.round(fontSize * lineHeightMult);
-        lines.forEach((line, idx) => ctx.fillText(line, x, y + idx * lh, maxW));
-        return lines.length * lh;
-      }
-
-      function drawLogoCrest(ctx, x, y, size) {
-        ctx.save();
-        roundRectPath(ctx, x, y, size, size, size * 0.22);
-        ctx.clip();
-        if (loadedLogoImage && loadedLogoImage.complete && loadedLogoImage.naturalWidth > 0) {
-          ctx.drawImage(loadedLogoImage, x, y, size, size);
-        } else {
-          const g = ctx.createLinearGradient(x, y, x + size, y + size);
-          g.addColorStop(0, '#3B82F6');
-          g.addColorStop(0.5, '#7C3AED');
-          g.addColorStop(1, '#EC4899');
-          ctx.fillStyle = g;
-          ctx.fillRect(x, y, size, size);
-          ctx.fillStyle = 'rgba(255,255,255,0.9)';
-          roundRectPath(ctx, x + size * 0.22, y + size * 0.28, size * 0.56, size * 0.13, size * 0.05);
-          ctx.fill();
-          ctx.fillStyle = 'rgba(255,255,255,0.72)';
-          roundRectPath(ctx, x + size * 0.22, y + size * 0.48, size * 0.38, size * 0.11, size * 0.05);
-          ctx.fill();
-        }
-        ctx.restore();
-        ctx.save();
-        roundRectPath(ctx, x, y, size, size, size * 0.22);
-        ctx.strokeStyle = 'rgba(148,163,184,0.35)';
-        ctx.lineWidth = Math.max(2, size * 0.03);
-        ctx.stroke();
-        ctx.restore();
-      }
-
-      /* Draw Background for iPhone/iPad (Apple Gradients/Photo) or Printed A4 (Paper Themes) */
-      function drawBackground(ctx, W, H) {
-        if (state.outputFormat === 'a4') {
-          const paper = A4_PAPER_THEMES.find(p => p.id === state.a4PaperId) || A4_PAPER_THEMES[0];
-          if (paper.id === 'apple-tint') {
-            const g = ctx.createLinearGradient(0, 0, W, H);
-            g.addColorStop(0, '#F8FAFC');
-            g.addColorStop(1, '#EEF2FF');
-            ctx.fillStyle = g;
-          } else {
-            ctx.fillStyle = paper.bg;
-          }
-          ctx.fillRect(0, 0, W, H);
-          return { isDarkBg: false };
-        }
-
         if (loadedBgImage && loadedBgImage.complete && loadedBgImage.naturalWidth > 0) {
           const imgRatio = loadedBgImage.width / loadedBgImage.height;
           const cRatio = W / H;
@@ -1558,7 +1094,14 @@
           } else {
             dw = W; dh = dw / imgRatio; ox = 0; oy = (H - dh) / 2;
           }
-          ctx.drawImage(loadedBgImage, ox, oy, dw, dh);
+          ctx.save();
+          if (state.photoBlur) {
+            ctx.filter = `blur(${Math.round(Math.min(W, H) * 0.012)}px)`;
+            ctx.drawImage(loadedBgImage, ox - 24, oy - 24, dw + 48, dh + 48);
+          } else {
+            ctx.drawImage(loadedBgImage, ox, oy, dw, dh);
+          }
+          ctx.restore();
           const dim = (state.photoDim || 0) / 100;
           if (dim > 0) {
             ctx.fillStyle = `rgba(6, 9, 18, ${dim})`;
@@ -1566,724 +1109,43 @@
           }
           return { isDarkBg: true };
         }
-
-        const grad = APPLE_GRADIENTS.find(g => g.id === state.gradientId) || APPLE_GRADIENTS[0];
-        const lg = ctx.createLinearGradient(0, 0, W, H);
-        grad.stops.forEach((c, i) => lg.addColorStop(i / (grad.stops.length - 1), c));
-        ctx.fillStyle = lg;
-        ctx.fillRect(0, 0, W, H);
-
-        (grad.glows || []).forEach(gl => {
-          const rg = ctx.createRadialGradient(gl.x * W, gl.y * H, 0, gl.x * W, gl.y * H, gl.r * Math.max(W, H));
-          rg.addColorStop(0, gl.color);
-          rg.addColorStop(1, 'rgba(0,0,0,0)');
-          ctx.fillStyle = rg;
-          ctx.fillRect(0, 0, W, H);
-        });
-        return { isDarkBg: grad.dark };
-      }
-
-      /* Compute Safe Bounds & Unit Scale across iPhone, iPad, and Printed A4 */
-      function getLayoutMetrics(W, H) {
-        const fontMult = state.fontSize === 'standard' ? 0.90 : (state.fontSize === 'xl' ? 1.20 : 1.06);
-        if (state.outputFormat === 'a4') {
-          const marginX = Math.round(W * 0.048);
-          const marginY = Math.round(H * 0.048);
-          const u = (Math.min(W, H) / 1290) * fontMult;
-          return {
-            x: marginX,
-            y: marginY,
-            w: W - marginX * 2,
-            h: H - marginY * 2,
-            u,
-            isPrint: true
-          };
+      function renderAllCanvases(withPulse = false) {
+        const previewCanvas = document.getElementById('previewCanvas');
+        renderTimetableToCanvas(previewCanvas);
+        if (withPulse && previewCanvas) {
+          previewCanvas.classList.remove('canvas-pulse');
+          void previewCanvas.offsetWidth;
+          previewCanvas.classList.add('canvas-pulse');
         }
-        if (state.outputFormat === 'ipad') {
-          const top = Math.round(H * ((state.clockOffsetPct || 27) * 0.72 / 100));
-          const padX = Math.round(W * 0.045);
-          const bottom = Math.round(H * 0.055);
-          const u = (H / 1600) * fontMult;
-          return {
-            x: padX,
-            y: top,
-            w: W - padX * 2,
-            h: H - top - bottom,
-            u,
-            isPrint: false
-          };
-        }
-        // iPhone
-        const top = Math.round(H * ((state.clockOffsetPct || 27) / 100));
-        const padX = 42;
-        const bottom = 215;
-        return {
-          x: padX,
-          y: top,
-          w: W - padX * 2,
-          h: H - top - bottom,
-          u: 1.0 * fontMult,
-          isPrint: false
-        };
-      }
-
-      /* Draw Exclusive Minimalist Geometric Cup/Pause Icon */
-      function drawMinimalPauseIcon(ctx, cx, cy, r, color) {
-        ctx.save();
-        ctx.strokeStyle = color;
-        ctx.lineWidth = Math.max(2, r * 0.16);
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.arc(cx, cy, r, 0, Math.PI * 2);
-        ctx.stroke();
-        // Two crisp pause bars inside circle
-        const barH = r * 0.72;
-        const barOff = r * 0.28;
-        ctx.beginPath();
-        ctx.moveTo(cx - barOff, cy - barH / 2);
-        ctx.lineTo(cx - barOff, cy + barH / 2);
-        ctx.moveTo(cx + barOff, cy - barH / 2);
-        ctx.lineTo(cx + barOff, cy + barH / 2);
-        ctx.stroke();
-        ctx.restore();
-      }
-
-      /* =====================================================================
-         6A. RENDER TRADITIONAL MODE (Pure Monochrome Editorial / Zero Color Tags)
-      ===================================================================== */
-      function renderTraditionalTimetable(ctx, W, H, isDarkBg) {
-        const sub = state.traditionalSubStyle || 'classic-grid';
-        const m = getLayoutMetrics(W, H);
-        const fontSans = '-apple-system, BlinkMacSystemFont, "SF Pro Display", Inter, sans-serif';
-        const fontSerif = '"Playfair Display", Georgia, serif';
-        const days = getStrictDays();
-
-        // Collect chronological rows across STRICT 5 days + enabled Recess
-        const slotMap = new Map();
-        days.forEach(day => {
-          state.classes.filter(c => c.day === day).forEach(cls => {
-            if (!slotMap.has(cls.start)) {
-              slotMap.set(cls.start, { start: cls.start, end: cls.end, isRecessRow: false, label: '' });
-            }
-          });
-        });
-
-        if (state.recess && state.recess.enabled) {
-          slotMap.set(state.recess.start + '_r1', {
-            start: state.recess.start || '10:00',
-            end: state.recess.end || '10:30',
-            isRecessRow: true,
-            label: (state.recess.label || 'RECESS').toUpperCase()
-          });
-          if (state.recess.secondEnabled) {
-            slotMap.set(state.recess.secondStart + '_r2', {
-              start: state.recess.secondStart || '13:00',
-              end: state.recess.secondEnd || '13:30',
-              isRecessRow: true,
-              label: (state.recess.secondLabel || 'LUNCH BREAK').toUpperCase()
-            });
-          }
-        }
-
-        const rows = Array.from(slotMap.values()).sort((a, b) => {
-          const diff = timeToMinutes(a.start) - timeToMinutes(b.start);
-          return diff !== 0 ? diff : (a.isRecessRow ? -1 : 1);
-        });
-
-        // Pure Cohesive Monochrome / Editorial Ink Palettes (ZERO subject color tags)
-        let pal;
-        if (sub === 'ivory-paper') {
-          pal = {
-            cardFill: '#FBF7EE',
-            outerBorder: '#2B2621',
-            headerBg: '#231F1B',
-            headerTitle: '#FBF7EE',
-            headerSub: 'rgba(251, 247, 238, 0.78)',
-            colHeadBg: '#EFE7D6',
-            colHeadInk: '#1F1B17',
-            timeColBg: '#F4EFE3',
-            cellFill: '#FBF7EE',
-            cellAltFill: '#F7F2E6',
-            inkPrimary: '#1F1B17',
-            inkSecondary: '#5B534A',
-            gridLine: 'rgba(43, 38, 33, 0.34)',
-            recessBg: '#EFE8D8',
-            recessHatch: 'rgba(43, 38, 33, 0.08)',
-            recessInk: '#1F1B17',
-            recessRule: '#2B2621',
-            titleFont: fontSerif
-          };
-        } else if (sub === 'academy-ledger') {
-          const useDark = isDarkBg && !m.isPrint;
-          pal = useDark ? {
-            cardFill: 'rgba(16, 19, 28, 0.82)',
-            outerBorder: 'rgba(226, 232, 240, 0.32)',
-            headerBg: 'rgba(255, 255, 255, 0.07)',
-            headerTitle: '#F8FAFC',
-            headerSub: 'rgba(226, 232, 240, 0.72)',
-            colHeadBg: 'rgba(255, 255, 255, 0.08)',
-            colHeadInk: '#F1F5F9',
-            timeColBg: 'rgba(255, 255, 255, 0.04)',
-            cellFill: 'transparent',
-            cellAltFill: 'rgba(255, 255, 255, 0.025)',
-            inkPrimary: '#F8FAFC',
-            inkSecondary: 'rgba(203, 213, 225, 0.78)',
-            gridLine: 'rgba(226, 232, 240, 0.22)',
-            recessBg: 'rgba(255, 255, 255, 0.07)',
-            recessHatch: 'rgba(255, 255, 255, 0.07)',
-            recessInk: '#F8FAFC',
-            recessRule: 'rgba(226, 232, 240, 0.55)',
-            titleFont: fontSerif
-          } : {
-            cardFill: '#FFFFFF',
-            outerBorder: '#111827',
-            headerBg: '#FFFFFF',
-            headerTitle: '#111827',
-            headerSub: '#4B5563',
-            colHeadBg: '#F3F4F6',
-            colHeadInk: '#111827',
-            timeColBg: '#F9FAFB',
-            cellFill: '#FFFFFF',
-            cellAltFill: '#FAFAFA',
-            inkPrimary: '#111827',
-            inkSecondary: '#4B5563',
-            gridLine: 'rgba(17, 24, 39, 0.28)',
-            recessBg: '#F3F4F6',
-            recessHatch: 'rgba(17, 24, 39, 0.07)',
-            recessInk: '#111827',
-            recessRule: '#111827',
-            titleFont: fontSerif,
-            ledgerHeaderRule: true
-          };
-        } else {
-          // classic-grid
-          pal = {
-            cardFill: '#FFFFFF',
-            outerBorder: '#1E293B',
-            headerBg: '#1E293B',
-            headerTitle: '#FFFFFF',
-            headerSub: '#CBD5E1',
-            colHeadBg: '#E2E8F0',
-            colHeadInk: '#0F172A',
-            timeColBg: '#F8FAFC',
-            cellFill: '#FFFFFF',
-            cellAltFill: '#F8FAFC',
-            inkPrimary: '#0F172A',
-            inkSecondary: '#475569',
-            gridLine: 'rgba(30, 41, 59, 0.30)',
-            recessBg: '#F1F5F9',
-            recessHatch: 'rgba(15, 23, 42, 0.075)',
-            recessInk: '#0F172A',
-            recessRule: '#1E293B',
-            titleFont: fontSans
-          };
-        }
-
-        const radius = m.isPrint ? 14 : Math.round(30 * Math.min(m.u, 1.2));
-
-        // Main Card Container
-        ctx.save();
-        if (!m.isPrint) {
-          ctx.shadowColor = 'rgba(0, 0, 0, 0.34)';
-          ctx.shadowBlur = 42;
-          ctx.shadowOffsetY = 16;
-        }
-        roundRectPath(ctx, m.x, m.y, m.w, m.h, radius);
-        ctx.fillStyle = pal.cardFill;
-        ctx.fill();
-        ctx.restore();
-
-        ctx.save();
-        roundRectPath(ctx, m.x, m.y, m.w, m.h, radius);
-        ctx.clip();
-
-        // 1. Header Banner
-        const headerH = Math.round(Math.min(m.h * 0.13, 150 * Math.max(m.u, 0.95)));
-        ctx.fillStyle = pal.headerBg;
-        ctx.fillRect(m.x, m.y, m.w, headerH);
-
-        if (pal.ledgerHeaderRule) {
-          ctx.strokeStyle = pal.outerBorder;
-          ctx.lineWidth = Math.max(2, 2.5 * m.u);
-          ctx.beginPath();
-          ctx.moveTo(m.x + 24, m.y + headerH - 6);
-          ctx.lineTo(m.x + m.w - 24, m.y + headerH - 6);
-          ctx.stroke();
-        }
-
-        const padH = Math.round(34 * Math.min(m.u, 1.3));
-        const crestSize = Math.round(headerH * 0.58);
-        let titleX = m.x + padH;
-        let titleW = m.w - padH * 2;
-        if (state.showLogoCrest) {
-          drawLogoCrest(ctx, m.x + padH, m.y + (headerH - crestSize) / 2, crestSize);
-          titleX = m.x + padH + crestSize + Math.round(22 * Math.min(m.u, 1.2));
-          titleW = m.w - (padH * 2 + crestSize + Math.round(22 * Math.min(m.u, 1.2)));
-        }
-
-        const titleText = (state.title || 'TIMETABLE').trim();
-        const subText = (state.subtitle || '').trim();
-        const titleSize = Math.round(42 * Math.min(m.u, 1.35));
-        const subSize = Math.round(24 * Math.min(m.u, 1.3));
-
-        drawFittedWrappedText(
-          ctx, titleText, titleX,
-          subText ? m.y + Math.round(headerH * 0.18) : m.y + Math.round(headerH * 0.32),
-          titleW, 1, titleSize, '800', pal.titleFont, pal.headerTitle, 'left'
-        );
-        if (subText) {
-          drawFittedWrappedText(
-            ctx, subText, titleX, m.y + Math.round(headerH * 0.58),
-            titleW, 1, subSize, '600', fontSans, pal.headerSub, 'left'
-          );
-        }
-
-        // 2. Grid Area
-        const tPad = Math.round(22 * Math.min(m.u, 1.3));
-        const tableX = m.x + tPad;
-        const tableY = m.y + headerH + Math.round(tPad * 0.85);
-        const tableW = m.w - tPad * 2;
-        const tableH = m.h - headerH - Math.round(tPad * 1.85);
-
-        const colHeadH = Math.round(Math.min(tableH * 0.11, 76 * Math.max(m.u, 0.9)));
-        const timeColW = Math.round(Math.min(tableW * 0.16, 185 * Math.max(m.u, 0.9)));
-        const dayColW = (tableW - timeColW) / days.length;
-
-        // Column Header Row
-        ctx.fillStyle = pal.colHeadBg;
-        ctx.fillRect(tableX, tableY, tableW, colHeadH);
-
-        const colHeadFont = Math.round(29 * Math.min(m.u, 1.35));
-        ctx.font = `800 ${colHeadFont}px ${fontSans}`;
-        ctx.fillStyle = pal.colHeadInk;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText('TIME', tableX + timeColW / 2, tableY + colHeadH / 2, timeColW - 14);
-        days.forEach((d, i) => {
-          ctx.fillText(d.toUpperCase(), tableX + timeColW + i * dayColW + dayColW / 2, tableY + colHeadH / 2, dayColW - 12);
-        });
-
-        if (rows.length > 0) {
-          const bodyY = tableY + colHeadH;
-          const bodyH = tableH - colHeadH;
-          const recessCount = rows.filter(r => r.isRecessRow).length;
-          const classCount = rows.length - recessCount;
-          const recessRowH = Math.min(Math.round(92 * m.u), Math.max(62, Math.round(bodyH * 0.12)));
-          const classRowH = classCount > 0 ? Math.max(68, (bodyH - recessCount * recessRowH) / classCount) : 0;
-
-          let curY = bodyY;
-
-          rows.forEach((row, rIdx) => {
-            const rH = row.isRecessRow ? recessRowH : classRowH;
-
-            if (row.isRecessRow) {
-              /* EXCLUSIVE TRADITIONAL EDITORIAL RECESS BAND:
-                 - Monochrome micro-hatch pinstripe background
-                 - Double fine hairline rules (top & bottom)
-                 - Flanked ornamental diamond dividers (◆  R E C E S S  ◆)
-                 - Tabular time alignment */
-              ctx.fillStyle = pal.recessBg;
-              ctx.fillRect(tableX, curY, tableW, rH);
-
-              // Ultra-delicate diagonal micro-hatch texture
-              ctx.save();
-              ctx.beginPath();
-              ctx.rect(tableX, curY, tableW, rH);
-              ctx.clip();
-              ctx.strokeStyle = pal.recessHatch;
-              ctx.lineWidth = Math.max(1.5, 2 * m.u);
-              const step = Math.max(14, Math.round(18 * m.u));
-              for (let sx = tableX - rH; sx < tableX + tableW + rH; sx += step) {
-                ctx.beginPath();
-                ctx.moveTo(sx, curY + rH);
-                ctx.lineTo(sx + rH, curY);
-                ctx.stroke();
-              }
-              ctx.restore();
-
-              // Double fine hairline rules (top & bottom)
-              const ruleGap = Math.max(4, Math.round(5 * m.u));
-              ctx.strokeStyle = pal.recessRule;
-              ctx.lineWidth = Math.max(1.5, 2 * m.u);
-              ctx.beginPath();
-              ctx.moveTo(tableX, curY); ctx.lineTo(tableX + tableW, curY);
-              ctx.moveTo(tableX, curY + ruleGap); ctx.lineTo(tableX + tableW, curY + ruleGap);
-              ctx.moveTo(tableX, curY + rH - ruleGap); ctx.lineTo(tableX + tableW, curY + rH - ruleGap);
-              ctx.moveTo(tableX, curY + rH); ctx.lineTo(tableX + tableW, curY + rH);
-              ctx.stroke();
-
-              // Time Column
-              const rtSize = Math.round(24 * Math.min(m.u, 1.3));
-              ctx.fillStyle = pal.recessInk;
-              ctx.textAlign = 'center';
-              ctx.textBaseline = 'middle';
-              ctx.font = `800 ${rtSize}px ${fontSans}`;
-              ctx.fillText(formatShortTime(row.start), tableX + timeColW / 2, curY + rH * 0.36, timeColW - 14);
-              ctx.font = `600 ${Math.round(rtSize * 0.82)}px ${fontSans}`;
-              ctx.fillText(formatShortTime(row.end), tableX + timeColW / 2, curY + rH * 0.67, timeColW - 14);
-
-              // Ornamental ◆  R E C E S S  ◆ Banner
-              const spaced = row.label.length <= 14 ? row.label.split('').join(' ') : row.label;
-              const bannerCenterX = tableX + timeColW + (tableW - timeColW) / 2;
-              ctx.font = `800 ${Math.round(30 * Math.min(m.u, 1.32))}px ${fontSans}`;
-              ctx.fillStyle = pal.recessInk;
-              ctx.fillText(
-                `◆   ${spaced}   ◆   ${formatShortTime(row.start)} – ${formatShortTime(row.end)}`,
-                bannerCenterX, curY + rH / 2, tableW - timeColW - 36
-              );
-            } else {
-              // Period Row (Pure Monochrome Editorial — NO Color Tags)
-              ctx.fillStyle = pal.timeColBg;
-              ctx.fillRect(tableX, curY, timeColW, rH);
-
-              const tStartSize = Math.round(28 * Math.min(m.u, 1.35));
-              const tEndSize = Math.round(22 * Math.min(m.u, 1.3));
-              ctx.textAlign = 'center';
-              ctx.textBaseline = 'middle';
-              ctx.font = `800 ${tStartSize}px ${fontSans}`;
-              ctx.fillStyle = pal.inkPrimary;
-              ctx.fillText(formatShortTime(row.start), tableX + timeColW / 2, curY + rH * 0.38, timeColW - 14);
-              ctx.font = `600 ${tEndSize}px ${fontSans}`;
-              ctx.fillStyle = pal.inkSecondary;
-              ctx.fillText(formatShortTime(row.end), tableX + timeColW / 2, curY + rH * 0.65, timeColW - 14);
-
-              days.forEach((day, dIdx) => {
-                const cellX = tableX + timeColW + dIdx * dayColW;
-                ctx.fillStyle = (rIdx % 2 === 1) ? pal.cellAltFill : pal.cellFill;
-                ctx.fillRect(cellX, curY, dayColW, rH);
-
-                const match = state.classes.find(c => c.day === day && c.start === row.start);
-                if (match) {
-                  const innerPad = Math.round(14 * Math.min(m.u, 1.3));
-                  const innerW = dayColW - innerPad * 2;
-                  const subjBase = Math.round(30 * Math.min(m.u, 1.35));
-                  const metaBase = Math.round(23 * Math.min(m.u, 1.3));
-                  const metaParts = [match.detail, match.room].filter(Boolean);
-                  const hasMeta = metaParts.length > 0;
-                  const topY = curY + Math.max(10, Math.round(rH * (hasMeta ? 0.16 : 0.30)));
-
-                  const usedH = drawFittedWrappedText(
-                    ctx, match.subject, cellX + dayColW / 2, topY,
-                    innerW, 2, subjBase, '800', fontSans, pal.inkPrimary, 'center', 1.12
-                  );
-                  if (hasMeta) {
-                    const metaY = Math.min(curY + rH - metaBase - 12, topY + usedH + Math.round(8 * m.u));
-                    drawFittedWrappedText(
-                      ctx, metaParts.join(' • '), cellX + dayColW / 2, metaY,
-                      innerW, 2, metaBase, '600', fontSans, pal.inkSecondary, 'center', 1.12
-                    );
-                  }
-                }
-              });
-
-              ctx.strokeStyle = pal.gridLine;
-              ctx.lineWidth = Math.max(1.5, 2 * m.u);
-              ctx.beginPath();
-              ctx.moveTo(tableX, curY + rH);
-              ctx.lineTo(tableX + tableW, curY + rH);
-              ctx.stroke();
-            }
-
-            curY += rH;
-          });
-
-          // Crisp Vertical Gridlines (skipping day dividers inside merged Recess bands)
-          ctx.strokeStyle = pal.gridLine;
-          ctx.lineWidth = Math.max(1.5, 2 * m.u);
-          ctx.beginPath();
-          ctx.moveTo(tableX + timeColW, tableY);
-          ctx.lineTo(tableX + timeColW, tableY + colHeadH);
-          for (let i = 1; i < days.length; i++) {
-            const vx = tableX + timeColW + i * dayColW;
-            ctx.moveTo(vx, tableY);
-            ctx.lineTo(vx, tableY + colHeadH);
-          }
-          ctx.stroke();
-
-          let scanY = bodyY;
-          rows.forEach(row => {
-            const rH = row.isRecessRow ? recessRowH : classRowH;
-            ctx.beginPath();
-            ctx.moveTo(tableX + timeColW, scanY);
-            ctx.lineTo(tableX + timeColW, scanY + rH);
-            if (!row.isRecessRow) {
-              for (let i = 1; i < days.length; i++) {
-                const vx = tableX + timeColW + i * dayColW;
-                ctx.moveTo(vx, scanY);
-                ctx.lineTo(vx, scanY + rH);
-              }
-            }
-            ctx.stroke();
-            scanY += rH;
-          });
-
-          // Outer Table Border
-          ctx.strokeStyle = pal.outerBorder;
-          ctx.lineWidth = Math.max(2.5, 3 * m.u);
-          ctx.strokeRect(tableX, tableY, tableW, tableH);
-          ctx.beginPath();
-          ctx.moveTo(tableX, tableY + colHeadH);
-          ctx.lineTo(tableX + tableW, tableY + colHeadH);
-          ctx.stroke();
-        }
-
-        ctx.restore();
-
-        // Outer Card Border
-        ctx.save();
-        roundRectPath(ctx, m.x, m.y, m.w, m.h, radius);
-        ctx.strokeStyle = pal.outerBorder;
-        ctx.lineWidth = Math.max(2, 2.5 * m.u);
-        ctx.stroke();
-        ctx.restore();
-      }
-
-      /* =====================================================================
-         6B. RENDER MINIMAL MODE (iOS Glass, Pure Minimal, Soft Bento)
-      ===================================================================== */
-      function renderMinimalTimetable(ctx, W, H, isDarkBg) {
-        const sub = state.minimalSubStyle || 'ios-glass';
-        const m = getLayoutMetrics(W, H);
-        const fontSans = '-apple-system, BlinkMacSystemFont, "SF Pro Display", Inter, sans-serif';
-        const days = getStrictDays();
-
-        const textPrimary = isDarkBg ? '#FFFFFF' : '#0F172A';
-        const textSecondary = isDarkBg ? 'rgba(255, 255, 255, 0.78)' : 'rgba(15, 23, 42, 0.65)';
-
-        // 1. Header
-        let curY = m.y;
-        const headerH = Math.round(98 * Math.min(m.u, 1.35));
-        let headX = m.x;
-        let headW = m.w;
-
-        if (state.showLogoCrest) {
-          const crestS = Math.round(70 * Math.min(m.u, 1.3));
-          drawLogoCrest(ctx, m.x, curY + 4, crestS);
-          headX = m.x + crestS + Math.round(22 * Math.min(m.u, 1.2));
-          headW = m.w - crestS - Math.round(22 * Math.min(m.u, 1.2));
-        }
-
-        drawFittedWrappedText(
-          ctx, (state.title || 'TIMETABLE').trim(),
-          headX, curY + 2, headW, 1,
-          Math.round(44 * Math.min(m.u, 1.35)), '800', fontSans, textPrimary, 'left'
-        );
-        if (state.subtitle) {
-          drawFittedWrappedText(
-            ctx, state.subtitle.trim(),
-            headX, curY + Math.round(52 * Math.min(m.u, 1.3)), headW, 1,
-            Math.round(25 * Math.min(m.u, 1.3)), '600', fontSans, textSecondary, 'left'
-          );
-        }
-
-        curY += headerH + Math.round(14 * m.u);
-
-        // 2. Stacked 5-Day Rows
-        const availH = (m.y + m.h) - curY;
-        const dayGap = Math.round(16 * Math.min(m.u, 1.3));
-        const perDayH = (availH - dayGap * (days.length - 1)) / days.length;
-
-        days.forEach(day => {
-          const items = getDayTimelineItems(day);
-          const dayY = curY;
-
-          // Day Container Surface
-          if (sub === 'ios-glass') {
-            roundRectPath(ctx, m.x, dayY, m.w, perDayH, Math.round(28 * Math.min(m.u, 1.2)));
-            ctx.fillStyle = isDarkBg ? 'rgba(255, 255, 255, 0.11)' : 'rgba(255, 255, 255, 0.78)';
-            ctx.fill();
-            ctx.strokeStyle = isDarkBg ? 'rgba(255, 255, 255, 0.22)' : 'rgba(15, 23, 42, 0.08)';
-            ctx.lineWidth = 2;
-            ctx.stroke();
-          } else if (sub === 'soft-bento') {
-            roundRectPath(ctx, m.x, dayY, m.w, perDayH, Math.round(30 * Math.min(m.u, 1.2)));
-            ctx.fillStyle = isDarkBg ? 'rgba(15, 20, 34, 0.56)' : 'rgba(255, 255, 255, 0.74)';
-            ctx.fill();
-            ctx.strokeStyle = isDarkBg ? 'rgba(255, 255, 255, 0.14)' : 'rgba(15, 23, 42, 0.08)';
-            ctx.lineWidth = 2;
-            ctx.stroke();
-          } else {
-            // Pure Minimal hairline
-            ctx.strokeStyle = isDarkBg ? 'rgba(255, 255, 255, 0.20)' : 'rgba(15, 23, 42, 0.15)';
-            ctx.lineWidth = 2;
-            ctx.beginPath();
-            ctx.moveTo(m.x, dayY);
-            ctx.lineTo(m.x + m.w, dayY);
-            ctx.stroke();
-          }
-
-          // Day Badge Column
-          const badgeColW = Math.round(Math.min(m.w * 0.125, 160 * Math.max(m.u, 0.9)));
-          const innerPad = Math.round(16 * Math.min(m.u, 1.2));
-
-          if (sub === 'pure-minimal') {
-            ctx.font = `900 ${Math.round(34 * Math.min(m.u, 1.3))}px ${fontSans}`;
-            ctx.fillStyle = textPrimary;
-            ctx.textAlign = 'left';
-            ctx.textBaseline = 'middle';
-            ctx.fillText(day.toUpperCase(), m.x + 4, dayY + perDayH / 2, badgeColW - 10);
-          } else {
-            roundRectPath(ctx, m.x + innerPad, dayY + innerPad, badgeColW - innerPad, perDayH - innerPad * 2, Math.round(18 * Math.min(m.u, 1.2)));
-            ctx.fillStyle = isDarkBg ? 'rgba(255, 255, 255, 0.13)' : 'rgba(15, 23, 42, 0.07)';
-            ctx.fill();
-            ctx.font = `900 ${Math.round(33 * Math.min(m.u, 1.3))}px ${fontSans}`;
-            ctx.fillStyle = textPrimary;
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillText(day.toUpperCase(), m.x + innerPad + (badgeColW - innerPad) / 2, dayY + perDayH / 2, badgeColW - 22);
-          }
-
-          // Items Area
-          const areaX = m.x + badgeColW + innerPad;
-          const areaY = dayY + innerPad;
-          const areaW = m.w - badgeColW - innerPad * 2;
-          const areaH = perDayH - innerPad * 2;
-
-          if (items.length > 0) {
-            const isWide = W > H;
-            const cols = isWide
-              ? Math.min(items.length, 5)
-              : (items.length <= 2 ? items.length : (items.length <= 4 ? 2 : 3));
-            const rowsNeeded = Math.ceil(items.length / cols);
-            const gapX = Math.round(12 * Math.min(m.u, 1.2));
-            const gapY = Math.round(10 * Math.min(m.u, 1.2));
-            const tileW = (areaW - gapX * (cols - 1)) / cols;
-            const tileH = (areaH - gapY * (rowsNeeded - 1)) / rowsNeeded;
-
-            items.forEach((item, idx) => {
-              const r = Math.floor(idx / cols);
-              const c = idx % cols;
-              const tx = areaX + c * (tileW + gapX);
-              const ty = areaY + r * (tileH + gapY);
-              const colObj = getColorObj(item.color);
-
-              if (item.isBreak || item.isAutoRecess) {
-                /* EXCLUSIVE MINIMAL ARCHITECTURAL FROSTED-GLASS RECESS RIBBON */
-                const ribR = Math.round(18 * Math.min(m.u, 1.2));
-                const gradRib = ctx.createLinearGradient(tx, ty, tx + tileW, ty + tileH);
-                if (isDarkBg) {
-                  gradRib.addColorStop(0, 'rgba(255, 244, 214, 0.16)');
-                  gradRib.addColorStop(0.5, 'rgba(255, 255, 255, 0.09)');
-                  gradRib.addColorStop(1, 'rgba(255, 236, 194, 0.14)');
-                } else {
-                  gradRib.addColorStop(0, 'rgba(254, 243, 199, 0.65)');
-                  gradRib.addColorStop(0.5, 'rgba(255, 255, 255, 0.85)');
-                  gradRib.addColorStop(1, 'rgba(254, 243, 199, 0.60)');
-                }
-                roundRectPath(ctx, tx, ty, tileW, tileH, ribR);
-                ctx.fillStyle = gradRib;
-                ctx.fill();
-
-                // Subtle Champagne-Gold / Platinum Hairline Borders
-                ctx.strokeStyle = isDarkBg ? 'rgba(243, 217, 164, 0.48)' : 'rgba(180, 138, 62, 0.45)';
-                ctx.lineWidth = Math.max(1.5, 2 * m.u);
-                ctx.stroke();
-
-                const ribInk = isDarkBg ? '#F7E7C4' : '#784E12';
-                const spaced = item.subject.toUpperCase().length <= 10
-                  ? item.subject.toUpperCase().split('').join(' ')
-                  : item.subject.toUpperCase();
-                const centerY = ty + tileH / 2;
-
-                // Minimalist Geometric Pause Icon + Spaced Typography + Frosted Time Pill
-                const iconR = Math.round(Math.min(14 * m.u, tileH * 0.17));
-                drawMinimalPauseIcon(ctx, tx + Math.round(24 * m.u), centerY, iconR, ribInk);
-
-                const labelX = tx + Math.round(46 * m.u);
-                const availTxtW = tileW - Math.round(58 * m.u);
-                const titleSz = Math.round(23 * Math.min(m.u, 1.28));
-                const pillSz = Math.round(19 * Math.min(m.u, 1.25));
-
-                ctx.textAlign = 'left';
-                ctx.textBaseline = 'middle';
-                ctx.font = `800 ${titleSz}px ${fontSans}`;
-                ctx.fillStyle = ribInk;
-
-                if (tileH >= 72) {
-                  ctx.fillText(spaced, labelX, centerY - Math.round(14 * m.u), availTxtW);
-                  // Frosted Time Pill Badge
-                  const timeLabel = `${formatShortTime(item.start)} – ${formatShortTime(item.end)}`;
-                  ctx.font = `700 ${pillSz}px ${fontSans}`;
-                  const pillW = Math.min(availTxtW, ctx.measureText(timeLabel).width + Math.round(20 * m.u));
-                  const pillH = Math.round(pillSz * 1.5);
-                  roundRectPath(ctx, labelX, centerY + Math.round(4 * m.u), pillW, pillH, pillH / 2);
-                  ctx.fillStyle = isDarkBg ? 'rgba(255, 255, 255, 0.14)' : 'rgba(120, 78, 18, 0.10)';
-                  ctx.fill();
-                  ctx.fillStyle = ribInk;
-                  ctx.fillText(timeLabel, labelX + Math.round(10 * m.u), centerY + Math.round(4 * m.u) + pillH / 2, pillW - 12);
-                } else {
-                  ctx.fillText(`${spaced}  •  ${formatShortTime(item.start)}–${formatShortTime(item.end)}`, labelX, centerY, availTxtW);
-                }
-                return;
-              }
-
-              // Normal Minimal Class Tile (with subject accent color)
-              let titleColor = textPrimary;
-              let metaColor = textSecondary;
-
-              if (sub === 'soft-bento') {
-                roundRectPath(ctx, tx, ty, tileW, tileH, Math.round(18 * Math.min(m.u, 1.2)));
-                ctx.fillStyle = colObj.pastelBg;
-                ctx.fill();
-                titleColor = colObj.pastelInk;
-                metaColor = '#334155';
-              } else if (sub === 'ios-glass') {
-                roundRectPath(ctx, tx, ty, tileW, tileH, Math.round(16 * Math.min(m.u, 1.2)));
-                ctx.fillStyle = isDarkBg ? 'rgba(255, 255, 255, 0.09)' : 'rgba(255, 255, 255, 0.72)';
-                ctx.fill();
-                roundRectPath(ctx, tx + 8, ty + 10, 7, tileH - 20, 4);
-                ctx.fillStyle = colObj.hex;
-                ctx.fill();
-              } else {
-                ctx.beginPath();
-                ctx.arc(tx + 10, ty + tileH * 0.35, 6, 0, Math.PI * 2);
-                ctx.fillStyle = colObj.hex;
-                ctx.fill();
-              }
-
-              const leftOff = sub === 'soft-bento' ? 16 : 26;
-              const txtW = tileW - leftOff - 12;
-              const subjSz = Math.round((cols >= 3 ? 25 : 30) * Math.min(m.u, 1.32));
-              const metaSz = Math.round((cols >= 3 ? 20 : 24) * Math.min(m.u, 1.28));
-              const timeStr = `${formatShortTime(item.start)}–${formatShortTime(item.end)}`;
-              const extra = [item.detail, item.room].filter(Boolean).join(' • ');
-              const metaStr = extra ? `${timeStr} • ${extra}` : timeStr;
-              const topY = ty + Math.max(8, (tileH - (subjSz + metaSz + 10)) / 2);
-
-              drawFittedWrappedText(ctx, item.subject, tx + leftOff, topY, txtW, 1, subjSz, '800', fontSans, titleColor, 'left', 1.1);
-              drawFittedWrappedText(ctx, metaStr, tx + leftOff, topY + subjSz + 8, txtW, 1, metaSz, '600', fontSans, metaColor, 'left', 1.1);
-            });
-          }
-
-          curY += perDayH + dayGap;
-        });
-      }
-
-      /* Master Render Function */
-      function renderTimetableToCanvas(canvas) {
-        if (!canvas) return;
-        const { w, h } = getCanvasDimensions();
-        if (canvas.width !== w || canvas.height !== h) {
-          canvas.width = w;
-          canvas.height = h;
-        }
-        const ctx = canvas.getContext('2d');
-        ctx.clearRect(0, 0, w, h);
-
-        const { isDarkBg } = drawBackground(ctx, w, h);
-        if (state.styleMode === 'traditional') {
-          renderTraditionalTimetable(ctx, w, h, isDarkBg);
-        } else {
-          renderMinimalTimetable(ctx, w, h, isDarkBg);
-        }
-      }
-
-      function renderAllCanvases() {
-        renderTimetableToCanvas(document.getElementById('previewCanvas'));
         const km = document.getElementById('keynoteModal');
         if (km && !km.classList.contains('hidden')) {
           renderTimetableToCanvas(document.getElementById('keynoteCanvas'));
         }
+      }
+
+      /* Live Real-Time Local Device Clock Updater */
+      function updateLiveClock() {
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mm = String(now.getMinutes()).padStart(2, '0');
+        const timeStr = `${hh}:${mm}`;
+        const dateStr = now.toLocaleDateString('en-US', {
+          weekday: 'long',
+          month: 'long',
+          day: 'numeric'
+        });
+
+        const statusEl = document.getElementById('statusBarTime');
+        const previewTimeEl = document.getElementById('previewTimeText');
+        const keynoteTimeEl = document.getElementById('keynoteTimeText');
+        const previewDateEl = document.getElementById('previewDateText');
+        const keynoteDateEl = document.getElementById('keynoteDateText');
+
+        if (statusEl) statusEl.textContent = timeStr;
+        if (previewTimeEl) previewTimeEl.textContent = timeStr;
+        if (keynoteTimeEl) keynoteTimeEl.textContent = timeStr;
+        if (previewDateEl) previewDateEl.textContent = dateStr;
+        if (keynoteDateEl) keynoteDateEl.textContent = dateStr;
       }
 
       /* Export HD PNG */
@@ -2457,7 +1319,7 @@
 
           const col = getColorObj(item.color);
           const meta = [item.detail, item.room].filter(Boolean).join(' • ');
-          row.className = 'apple-subcard rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-3';
+          row.className = 'apple-subcard ios-card-pop rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-3';
           row.innerHTML = `
             <div class="flex items-center gap-3 min-w-0">
               ${isTraditional ? '' : `<span class="w-2 h-8 rounded-full shrink-0" style="background:${col.hex}"></span>`}
@@ -2699,30 +1561,32 @@
         document.getElementById('clockOffsetLabel').textContent = `${state.clockOffsetPct || 27}%`;
         document.getElementById('photoDimRange').value = state.photoDim ?? 35;
         document.getElementById('photoDimLabel').textContent = `${state.photoDim ?? 35}%`;
+        const blurToggle = document.getElementById('photoBlurToggle');
+        if (blurToggle) blurToggle.checked = !!state.photoBlur;
         document.getElementById('showClockOverlayToggle').checked = !!state.showClockOverlay;
         document.getElementById('showLogoCrestToggle').checked = !!state.showLogoCrest;
         document.getElementById('lockClockVisual').style.opacity = state.showClockOverlay ? '1' : '0';
         document.getElementById('keynoteClockOverlay').style.opacity = state.showClockOverlay ? '1' : '0';
 
-        const now = new Date();
-        const dateStr = now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
-        document.getElementById('previewDateText').textContent = dateStr;
-        document.getElementById('keynoteDateText').textContent = dateStr;
+        updateLiveClock();
       }
 
       /* =====================================================================
          8. EVENT BINDINGS
       ===================================================================== */
       function bindEvents() {
-        // 3-Segment Spring Navigation
+        // 3-Segment Spring Navigation with Directional iOS Slide-and-Fade
         function setActiveStep(stepIdx) {
-          activeStep = Math.max(0, Math.min(2, Number(stepIdx) || 0));
+          const nextStep = Math.max(0, Math.min(2, Number(stepIdx) || 0));
+          const isForward = nextStep >= activeStep;
+          activeStep = nextStep;
           const pill = document.getElementById('stepSlidingPill');
           if (pill) {
             pill.style.transform = `translateX(${activeStep * 100}%)`;
           }
           document.querySelectorAll('.step-tab-btn').forEach((btn, idx) => {
             const active = idx === activeStep;
+            btn.classList.toggle('step-active', active);
             btn.classList.toggle('text-slate-900', active);
             btn.classList.toggle('dark:text-white', active);
             btn.classList.toggle('text-slate-500', !active);
@@ -2730,13 +1594,39 @@
           });
           for (let i = 0; i < 3; i++) {
             const panel = document.getElementById('stepPanel' + i);
-            if (panel) panel.classList.toggle('hidden', i !== activeStep);
+            if (!panel) continue;
+            panel.classList.remove('step-enter-right', 'step-enter-left');
+            if (i === activeStep) {
+              panel.classList.remove('hidden');
+              void panel.offsetWidth;
+              panel.classList.add(isForward ? 'step-enter-right' : 'step-enter-left');
+            } else {
+              panel.classList.add('hidden');
+            }
           }
           if (activeStep === 2) syncDownloadSummary();
         }
-
-        document.querySelectorAll('.step-tab-btn').forEach(btn => {
-          btn.addEventListener('click', () => setActiveStep(btn.dataset.step));
+        // Clear Photo Button (stop label click propagation)
+        document.getElementById('clearBgPhotoBtn').addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          customBgDataUrl = null;
+          loadedBgImage = null;
+          try { localStorage.removeItem(BG_STORAGE_KEY); } catch (err) {}
+          loadCustomBgImage();
+          renderBackgroundGrid();
+          showToast('Photo removed', 'info');
+        });
+        document.getElementById('photoDimRange').addEventListener('input', (e) => {
+          state.photoDim = Number(e.target.value);
+          document.getElementById('photoDimLabel').textContent = `${state.photoDim}%`;
+          saveState();
+          renderAllCanvases();
+        });
+        document.getElementById('photoBlurToggle').addEventListener('change', (e) => {
+          state.photoBlur = e.target.checked;
+          saveState();
+          renderAllCanvases(true);
         });
         document.getElementById('nextToDesignBtn').addEventListener('click', () => {
           setActiveStep(1);
@@ -3018,18 +1908,18 @@
           });
           e.target.value = '';
         });
-        document.getElementById('resetLogoBtn').addEventListener('click', () => {
-          customLogoDataUrl = null;
-          try { localStorage.removeItem(LOGO_STORAGE_KEY); } catch (e) {}
-          loadBrandLogoImage();
-          showToast('Logo reset', 'info');
-        });
-
-        // Keynote Modal
+        // Keynote Modal with Apple Scale-Zoom Entrance
         function openKeynote() {
           const m = document.getElementById('keynoteModal');
           m.classList.remove('hidden');
           m.classList.add('flex');
+          const kFrame = document.getElementById('keynoteDeviceFrame');
+          if (kFrame) {
+            kFrame.classList.remove('ios-modal-enter');
+            void kFrame.offsetWidth;
+            kFrame.classList.add('ios-modal-enter');
+          }
+          updateLiveClock();
           renderTimetableToCanvas(document.getElementById('keynoteCanvas'));
         }
         function closeKeynote() {
@@ -3067,6 +1957,8 @@
         bindEvents();
         loadBrandLogoImage();
         syncOutputFormatUI();
+        updateLiveClock();
+        setInterval(updateLiveClock, 1000);
 
         setTimeout(() => {
           const splash = document.getElementById('splashScreen');
