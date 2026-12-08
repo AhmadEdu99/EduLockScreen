@@ -1808,3 +1808,1419 @@
 
       function timeToMin(t) {
         if (!t || !t.includes(':')) return 0;
+        const [h, m] = t.split(':').map(Number);
+        return (h || 0) * 60 + (m || 0);
+      }
+
+      function getAccent(id) {
+        return ACCENTS.find(a => a.id === id) || ACCENTS[0];
+      }
+
+      function getDayItems(day) {
+        const items = state.classes
+          .filter(c => c.day === day)
+          .map(c => Object.assign({}, c, { isAutoRecess: false }));
+
+        if (state.recess.enabled) {
+          items.push({
+            id: 'recess_1_' + day,
+            day,
+            subject: (state.recess.label || 'RECESS').trim(),
+            detail: '',
+            room: '',
+            start: state.recess.start || '10:00',
+            end: state.recess.end || '10:30',
+            color: 'orange',
+            isAutoRecess: true
+          });
+          if (state.recess.secondEnabled) {
+            items.push({
+              id: 'recess_2_' + day,
+              day,
+              subject: (state.recess.secondLabel || 'LUNCH BREAK').trim(),
+              detail: '',
+              room: '',
+              start: state.recess.secondStart || '13:00',
+              end: state.recess.secondEnd || '13:30',
+              color: 'orange',
+              isAutoRecess: true
+            });
+          }
+        }
+        return items.sort((a, b) => timeToMin(a.start) - timeToMin(b.start));
+      }
+
+      /* =======================================================================
+         3. TOAST, CONFIRM MODAL & IMAGE LOADERS
+      ======================================================================= */
+      function showToast(msg, color) {
+        const el = document.getElementById('toastIsland');
+        document.getElementById('toastText').textContent = msg;
+        document.getElementById('toastDot').style.background = color || '#30D158';
+        el.classList.add('visible');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('visible'), 2200);
+      }
+
+      function openConfirm(title, cb) {
+        document.getElementById('confirmTitle').textContent = title;
+        confirmCallback = cb;
+        const m = document.getElementById('confirmModal');
+        const card = document.getElementById('confirmCard');
+        m.classList.remove('hidden');
+        card.classList.remove('ios-modal-enter');
+        void card.offsetWidth;
+        card.classList.add('ios-modal-enter');
+      }
+
+      function closeConfirm() {
+        document.getElementById('confirmModal').classList.add('hidden');
+        confirmCallback = null;
+      }
+
+      function loadBrandLogo() {
+        const src = customLogoUrl || DEFAULT_ICON_URL;
+        const navImg = document.getElementById('navLogoImg');
+        const navSvg = document.getElementById('navLogoSvg');
+        const crestImg = document.getElementById('crestPreviewImg');
+        const crestSvg = document.getElementById('crestPreviewSvg');
+
+        [
+          { img: navImg, svg: navSvg },
+          { img: crestImg, svg: crestSvg }
+        ].forEach(({ img, svg }) => {
+          img.style.display = 'block';
+          svg.classList.add('hidden');
+          img.src = src;
+        });
+
+        const im = new Image();
+        im.crossOrigin = 'anonymous';
+        im.onload = () => { loadedLogoImg = im; renderAllCanvases(); };
+        im.onerror = () => { loadedLogoImg = null; renderAllCanvases(); };
+        im.src = src;
+      }
+
+      function syncPhotoCard() {
+        const isA4 = state.outputFormat === 'a4';
+        const hasPhoto = !!customPhotoUrl && !isA4;
+        const card = document.getElementById('customPhotoCard');
+        const thumb = document.getElementById('customPhotoThumb');
+        const icon = document.getElementById('customPhotoIcon');
+        const check = document.getElementById('customPhotoCheck');
+        const sub = document.getElementById('customPhotoSub');
+        const pill = document.getElementById('changePhotoPill');
+        const rem = document.getElementById('removePhotoBtn');
+        const ctrl = document.getElementById('photoControlsWrap');
+
+        card.classList.toggle('active', hasPhoto);
+        check.classList.toggle('hidden', !hasPhoto);
+        rem.classList.toggle('hidden', !hasPhoto);
+        ctrl.classList.toggle('hidden', !hasPhoto);
+        pill.textContent = hasPhoto ? 'Change Photo' : 'Select';
+        sub.textContent = hasPhoto ? 'Active Background' : 'From Photos / Gallery';
+
+        if (!hasPhoto) {
+          loadedPhotoImg = null;
+          thumb.classList.add('hidden');
+          thumb.src = '';
+          icon.classList.remove('hidden');
+          renderAllCanvases();
+          return;
+        }
+
+        thumb.src = customPhotoUrl;
+        thumb.classList.remove('hidden');
+        icon.classList.add('hidden');
+
+        const im = new Image();
+        im.onload = () => { loadedPhotoImg = im; renderAllCanvases(true); };
+        im.onerror = () => { loadedPhotoImg = null; renderAllCanvases(); };
+        im.src = customPhotoUrl;
+      }
+
+      function resizeImageFile(file, maxW, maxH, mime, quality, done) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const im = new Image();
+          im.onload = () => {
+            const ratio = Math.min(maxW / im.width, maxH / im.height, 1);
+            const c = document.createElement('canvas');
+            c.width = Math.max(1, Math.round(im.width * ratio));
+            c.height = Math.max(1, Math.round(im.height * ratio));
+            c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+            try { done(c.toDataURL(mime, quality)); }
+            catch (err) { done(e.target.result); }
+          };
+          im.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      /* =======================================================================
+         4. UNIFIED CANVAS 2D ENGINE (PREVIEW + HD PNG + PRINT/PDF)
+      ======================================================================= */
+      function roundRectPath(ctx, x, y, w, h, r) {
+        const rad = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + rad, y);
+        ctx.arcTo(x + w, y, x + w, y + h, rad);
+        ctx.arcTo(x + w, y + h, x, y + h, rad);
+        ctx.arcTo(x, y + h, x, y, rad);
+        ctx.arcTo(x, y, x + w, y, rad);
+        ctx.closePath();
+      }
+
+      function fitText(ctx, text, maxW) {
+        const str = String(text || '');
+        if (ctx.measureText(str).width <= maxW) return str;
+        let out = str;
+        while (out.length > 1 && ctx.measureText(out + '…').width > maxW) {
+          out = out.slice(0, -1);
+        }
+        return out + '…';
+      }
+
+      function drawBackground(ctx, W, H) {
+        if (state.outputFormat === 'a4') {
+          const paper = A4_PAPERS.find(p => p.id === state.a4PaperId) || A4_PAPERS[0];
+          ctx.fillStyle = paper.bg;
+          ctx.fillRect(0, 0, W, H);
+          return { isDarkBg: false };
+        }
+
+        if (loadedPhotoImg && loadedPhotoImg.complete && loadedPhotoImg.naturalWidth > 0) {
+          const ir = loadedPhotoImg.width / loadedPhotoImg.height;
+          const cr = W / H;
+          let dw, dh, ox, oy;
+          if (ir > cr) {
+            dh = H; dw = dh * ir; ox = (W - dw) / 2; oy = 0;
+          } else {
+            dw = W; dh = dw / ir; ox = 0; oy = (H - dh) / 2;
+          }
+          ctx.save();
+          if (state.photoBlur) {
+            ctx.filter = `blur(${Math.round(Math.min(W, H) * 0.012)}px)`;
+            ctx.drawImage(loadedPhotoImg, ox - 28, oy - 28, dw + 56, dh + 56);
+          } else {
+            ctx.drawImage(loadedPhotoImg, ox, oy, dw, dh);
+          }
+          ctx.restore();
+
+          const dim = (state.photoDim || 0) / 100;
+          if (dim > 0) {
+            ctx.fillStyle = `rgba(6, 9, 18, ${dim})`;
+            ctx.fillRect(0, 0, W, H);
+          }
+          return { isDarkBg: true };
+        }
+
+        const g = APPLE_GRADIENTS.find(x => x.id === state.gradientId) || APPLE_GRADIENTS[0];
+        const lg = ctx.createLinearGradient(0, 0, W, H);
+        g.stops.forEach((c, i) => lg.addColorStop(i / (g.stops.length - 1), c));
+        ctx.fillStyle = lg;
+        ctx.fillRect(0, 0, W, H);
+
+        g.glows.forEach(gl => {
+          const rg = ctx.createRadialGradient(W * gl.x, H * gl.y, 0, W * gl.x, H * gl.y, Math.max(W, H) * gl.r);
+          rg.addColorStop(0, gl.color);
+          rg.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = rg;
+          ctx.fillRect(0, 0, W, H);
+        });
+
+        return { isDarkBg: g.dark };
+      }
+
+      function drawDiagonalHatch(ctx, x, y, w, h, color) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(x, y, w, h);
+        ctx.clip();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = Math.max(1, h * 0.025);
+        const step = Math.max(14, h * 0.32);
+        for (let sx = x - h; sx < x + w + h; sx += step) {
+          ctx.beginPath();
+          ctx.moveTo(sx, y + h);
+          ctx.lineTo(sx + h, y);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function renderTimetableToCanvas(canvas) {
+        if (!canvas) return;
+        const { w: W, h: H } = getCanvasDims();
+        canvas.width = W;
+        canvas.height = H;
+        const ctx = canvas.getContext('2d');
+        const { isDarkBg } = drawBackground(ctx, W, H);
+
+        const isA4 = state.outputFormat === 'a4';
+        const isIpad = state.outputFormat === 'ipad';
+        const isIphone = state.outputFormat === 'iphone';
+        const isTraditional = state.styleMode === 'traditional';
+
+        const fontScale = state.fontSize === 'xl' ? 1.24 : (state.fontSize === 'large' ? 1.11 : 0.96);
+        const days = getStrictDays();
+
+        // Safe margins & lockscreen clock offset
+        const padX = Math.round(W * (isIphone ? 0.052 : 0.048));
+        const topY = isA4 ? Math.round(H * 0.055) : Math.round(H * (isIphone ? 0.255 : 0.235));
+        const bottomY = Math.round(H * (isIphone ? 0.945 : 0.945));
+        const boardW = W - padX * 2;
+        const boardH = bottomY - topY;
+
+        // Collect unique time slots across the 5 days for Traditional Grid
+        const slotMap = new Map();
+        days.forEach(d => {
+          getDayItems(d).forEach(it => {
+            const key = `${it.start}-${it.end}`;
+            if (!slotMap.has(key)) {
+              slotMap.set(key, { start: it.start, end: it.end, isAutoRecess: !!it.isAutoRecess, label: it.subject });
+            } else if (it.isAutoRecess) {
+              slotMap.get(key).isAutoRecess = true;
+              slotMap.get(key).label = it.subject;
+            }
+          });
+        });
+        const timeSlots = Array.from(slotMap.values()).sort((a, b) => timeToMin(a.start) - timeToMin(b.start));
+
+        // Base unit for typography
+        const baseU = Math.min(W, H);
+        const headerH = Math.round(boardH * (isIphone ? 0.075 : 0.11));
+
+        // Container styling
+        if (isTraditional) {
+          const sub = state.traditionalSub;
+          const isIvory = sub === 'ivory-paper';
+          const isLedger = sub === 'academy-ledger';
+          const cardBg = isIvory
+            ? (isA4 ? '#FAF6EE' : 'rgba(250, 246, 238, 0.96)')
+            : (isDarkBg && !isA4 ? 'rgba(248, 250, 252, 0.95)' : '#FFFFFF');
+          const ink = isIvory ? '#261E18' : '#111827';
+          const inkSub = isIvory ? '#6B5B4E' : '#4B5563';
+          const lineCol = isIvory ? 'rgba(38, 30, 24, 0.26)' : 'rgba(17, 24, 39, 0.24)';
+          const strongLine = isIvory ? '#261E18' : '#111827';
+          const headFill = isLedger ? '#111827' : (isIvory ? '#EDE4D3' : '#F3F4F6');
+          const headInk = isLedger ? '#FFFFFF' : ink;
+
+          // Outer Architectural Sheet
+          ctx.save();
+          if (!isA4) {
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.34)';
+            ctx.shadowBlur = Math.round(baseU * 0.04);
+            ctx.shadowOffsetY = Math.round(baseU * 0.015);
+          }
+          roundRectPath(ctx, padX, topY, boardW, boardH, isA4 ? 10 : Math.round(baseU * 0.024));
+          ctx.fillStyle = cardBg;
+          ctx.fill();
+          ctx.restore();
+
+          // Double architectural border
+          const innerPad = Math.round(baseU * 0.024);
+          const gx = padX + innerPad;
+          const gy = topY + innerPad;
+          const gw = boardW - innerPad * 2;
+          const gh = boardH - innerPad * 2;
+
+          ctx.strokeStyle = strongLine;
+          ctx.lineWidth = Math.max(2, Math.round(baseU * 0.0022));
+          ctx.strokeRect(gx, gy, gw, gh);
+
+          // Header Block (Crest + Title + Subtitle)
+          let titleX = gx + Math.round(baseU * 0.018);
+          const crestSize = Math.round(headerH * 0.62);
+          if (state.showLogoCrest && loadedLogoImg && loadedLogoImg.complete && loadedLogoImg.naturalWidth > 0) {
+            const cy = gy + (headerH - crestSize) / 2;
+            ctx.save();
+            roundRectPath(ctx, titleX, cy, crestSize, crestSize, crestSize * 0.24);
+            ctx.clip();
+            ctx.drawImage(loadedLogoImg, titleX, cy, crestSize, crestSize);
+            ctx.restore();
+            titleX += crestSize + Math.round(baseU * 0.016);
+          }
+
+          ctx.fillStyle = ink;
+          ctx.textBaseline = 'middle';
+          ctx.textAlign = 'left';
+          const titleFs = Math.round(baseU * 0.032 * fontScale);
+          ctx.font = `800 ${titleFs}px ${isIvory ? 'Georgia, serif' : '-apple-system, BlinkMacSystemFont, sans-serif'}`;
+          ctx.fillText(fitText(ctx, (state.title || 'WEEKLY TIMETABLE').toUpperCase(), gw * 0.65), titleX, gy + headerH * 0.38);
+
+          const subFs = Math.round(baseU * 0.018 * fontScale);
+          ctx.fillStyle = inkSub;
+          ctx.font = `600 ${subFs}px -apple-system, BlinkMacSystemFont, sans-serif`;
+          ctx.fillText(fitText(ctx, state.subtitle || '', gw * 0.65), titleX, gy + headerH * 0.72);
+
+          // Week badge on right
+          ctx.textAlign = 'right';
+          ctx.fillStyle = inkSub;
+          ctx.font = `700 ${Math.round(baseU * 0.017 * fontScale)}px -apple-system, BlinkMacSystemFont, sans-serif`;
+          ctx.fillText(state.weekType === 'sun-thu' ? 'SUN – THU' : 'MON – FRI', gx + gw - Math.round(baseU * 0.018), gy + headerH * 0.52);
+
+          // Table Grid Area
+          const tableY = gy + headerH;
+          const tableH = gh - headerH;
+          const timeColW = Math.round(gw * (isIphone ? 0.19 : 0.14));
+          const dayColW = (gw - timeColW) / days.length;
+          const colHeadH = Math.round(tableH * (isIphone ? 0.068 : 0.09));
+
+          // Column Header Background
+          ctx.fillStyle = headFill;
+          ctx.fillRect(gx, tableY, gw, colHeadH);
+
+          // Header divider lines
+          ctx.strokeStyle = strongLine;
+          ctx.lineWidth = Math.max(2, Math.round(baseU * 0.0018));
+          ctx.beginPath();
+          ctx.moveTo(gx, tableY);
+          ctx.lineTo(gx + gw, tableY);
+          ctx.moveTo(gx, tableY + colHeadH);
+          ctx.lineTo(gx + gw, tableY + colHeadH);
+          ctx.stroke();
+
+          // Column Header Labels
+          ctx.fillStyle = headInk;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          const dayHeadFs = Math.round(baseU * 0.022 * fontScale);
+          ctx.font = `800 ${dayHeadFs}px -apple-system, BlinkMacSystemFont, sans-serif`;
+          ctx.fillText('TIME', gx + timeColW / 2, tableY + colHeadH / 2);
+
+          days.forEach((d, idx) => {
+            const cx = gx + timeColW + idx * dayColW + dayColW / 2;
+            ctx.fillText(d.toUpperCase(), cx, tableY + colHeadH / 2);
+          });
+
+          // Rows
+          const rowsY = tableY + colHeadH;
+          const rowsH = tableH - colHeadH;
+          const rowCount = Math.max(1, timeSlots.length);
+          const rowH = rowsH / rowCount;
+
+          timeSlots.forEach((slot, rIdx) => {
+            const ry = rowsY + rIdx * rowH;
+
+            if (slot.isAutoRecess) {
+              // Exclusive Architectural Double-Hairline Editorial Recess Band
+              ctx.fillStyle = isIvory ? 'rgba(38, 30, 24, 0.055)' : 'rgba(17, 24, 39, 0.045)';
+              ctx.fillRect(gx, ry, gw, rowH);
+              drawDiagonalHatch(ctx, gx, ry, gw, rowH, isIvory ? 'rgba(38, 30, 24, 0.08)' : 'rgba(17, 24, 39, 0.07)');
+
+              // Double hairline top & bottom
+              ctx.strokeStyle = strongLine;
+              ctx.lineWidth = Math.max(1.5, baseU * 0.0014);
+              const gap = Math.max(4, rowH * 0.06);
+              ctx.beginPath();
+              ctx.moveTo(gx, ry); ctx.lineTo(gx + gw, ry);
+              ctx.moveTo(gx, ry + gap); ctx.lineTo(gx + gw, ry + gap);
+              ctx.moveTo(gx, ry + rowH - gap); ctx.lineTo(gx + gw, ry + rowH - gap);
+              ctx.moveTo(gx, ry + rowH); ctx.lineTo(gx + gw, ry + rowH);
+              ctx.stroke();
+
+              // Spaced editorial typography
+              const spaced = (slot.label || 'RECESS').toUpperCase().split('').join(' ');
+              const recFs = Math.round(baseU * 0.022 * fontScale);
+              ctx.fillStyle = ink;
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.font = `800 ${recFs}px Georgia, "Times New Roman", serif`;
+              ctx.fillText(`◆  ${spaced}  ◆`, gx + gw / 2, ry + rowH * 0.44);
+
+              ctx.fillStyle = inkSub;
+              ctx.font = `700 ${Math.round(baseU * 0.015 * fontScale)}px -apple-system, BlinkMacSystemFont, sans-serif`;
+              ctx.fillText(`${slot.start} – ${slot.end}`, gx + gw / 2, ry + rowH * 0.72);
+              return;
+            }
+
+            // Zebra tint for readability
+            if (rIdx % 2 === 1) {
+              ctx.fillStyle = isIvory ? 'rgba(38, 30, 24, 0.025)' : 'rgba(17, 24, 39, 0.02)';
+              ctx.fillRect(gx, ry, gw, rowH);
+            }
+
+            // Row bottom border
+            ctx.strokeStyle = lineCol;
+            ctx.lineWidth = Math.max(1, baseU * 0.001);
+            ctx.beginPath();
+            ctx.moveTo(gx, ry + rowH);
+            ctx.lineTo(gx + gw, ry + rowH);
+            ctx.stroke();
+
+            // Time cell
+            ctx.fillStyle = ink;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            const timeFs = Math.round(baseU * 0.018 * fontScale);
+            ctx.font = `800 ${timeFs}px -apple-system, BlinkMacSystemFont, sans-serif`;
+            ctx.fillText(slot.start, gx + timeColW / 2, ry + rowH * 0.40);
+            ctx.fillStyle = inkSub;
+            ctx.font = `600 ${Math.round(baseU * 0.015 * fontScale)}px -apple-system, BlinkMacSystemFont, sans-serif`;
+            ctx.fillText(slot.end, gx + timeColW / 2, ry + rowH * 0.65);
+
+            // Day cells (Pure Monochrome — zero color tags)
+            days.forEach((d, cIdx) => {
+              const cx = gx + timeColW + cIdx * dayColW;
+              const match = state.classes.find(c => c.day === d && c.start === slot.start && c.end === slot.end);
+              if (!match) return;
+
+              const cellPad = Math.round(dayColW * 0.07);
+              const maxTw = dayColW - cellPad * 2;
+              const subjFs = Math.round(baseU * (isIphone ? 0.021 : 0.020) * fontScale);
+              const metaFs = Math.round(baseU * (isIphone ? 0.015 : 0.0145) * fontScale);
+
+              ctx.fillStyle = ink;
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.font = `800 ${subjFs}px -apple-system, BlinkMacSystemFont, sans-serif`;
+              const meta = [match.detail, match.room].filter(Boolean).join(' · ');
+
+              if (meta) {
+                ctx.fillText(fitText(ctx, match.subject, maxTw), cx + dayColW / 2, ry + rowH * 0.41);
+                ctx.fillStyle = inkSub;
+                ctx.font = `600 ${metaFs}px -apple-system, BlinkMacSystemFont, sans-serif`;
+                ctx.fillText(fitText(ctx, meta, maxTw), cx + dayColW / 2, ry + rowH * 0.67);
+              } else {
+                ctx.fillText(fitText(ctx, match.subject, maxTw), cx + dayColW / 2, ry + rowH * 0.5);
+              }
+            });
+          });
+
+          // Vertical grid lines (skip over recess bands cleanly)
+          ctx.strokeStyle = lineCol;
+          ctx.lineWidth = Math.max(1, baseU * 0.001);
+          for (let i = 0; i <= days.length; i++) {
+            const vx = gx + timeColW + i * dayColW;
+            // Header vertical line
+            ctx.beginPath();
+            ctx.moveTo(vx, tableY);
+            ctx.lineTo(vx, tableY + colHeadH);
+            ctx.stroke();
+
+            timeSlots.forEach((slot, rIdx) => {
+              if (slot.isAutoRecess) return;
+              const ry = rowsY + rIdx * rowH;
+              ctx.beginPath();
+              ctx.moveTo(vx, ry);
+              ctx.lineTo(vx, ry + rowH);
+              ctx.stroke();
+            });
+          }
+
+          return;
+        }
+
+        /* ================= MINIMAL MODE (iOS Glass | Pure Minimal | Soft Bento) ================= */
+        const sub = state.minimalSub;
+        const isGlass = sub === 'ios-glass';
+        const isBento = sub === 'soft-bento';
+        const useDarkText = !isDarkBg || isA4;
+        const textMain = useDarkText ? '#0F172A' : '#FFFFFF';
+        const textSub = useDarkText ? '#475569' : 'rgba(255, 255, 255, 0.78)';
+
+        // Outer glass container
+        if (isGlass || isBento) {
+          roundRectPath(ctx, padX, topY, boardW, boardH, Math.round(baseU * 0.032));
+          ctx.fillStyle = useDarkText
+            ? (isBento ? 'rgba(255, 255, 255, 0.84)' : 'rgba(255, 255, 255, 0.68)')
+            : (isBento ? 'rgba(15, 20, 34, 0.62)' : 'rgba(255, 255, 255, 0.13)');
+          ctx.fill();
+          ctx.strokeStyle = useDarkText ? 'rgba(15, 23, 42, 0.09)' : 'rgba(255, 255, 255, 0.22)';
+          ctx.lineWidth = Math.max(1.5, baseU * 0.0015);
+          ctx.stroke();
+        }
+
+        const innerPad = Math.round(baseU * 0.026);
+        const cx0 = padX + innerPad;
+        const cy0 = topY + innerPad;
+        const cw = boardW - innerPad * 2;
+        const ch = boardH - innerPad * 2;
+
+        // Minimal Header
+        let tx = cx0;
+        const crestSz = Math.round(headerH * 0.60);
+        if (state.showLogoCrest && loadedLogoImg && loadedLogoImg.complete && loadedLogoImg.naturalWidth > 0) {
+          ctx.save();
+          roundRectPath(ctx, tx, cy0 + (headerH - crestSz) / 2, crestSz, crestSz, crestSz * 0.26);
+          ctx.clip();
+          ctx.drawImage(loadedLogoImg, tx, cy0 + (headerH - crestSz) / 2, crestSz, crestSz);
+          ctx.restore();
+          tx += crestSz + Math.round(baseU * 0.016);
+        }
+
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = textMain;
+        ctx.font = `800 ${Math.round(baseU * 0.032 * fontScale)}px -apple-system, BlinkMacSystemFont, sans-serif`;
+        ctx.fillText(fitText(ctx, state.title || 'Weekly Timetable', cw * 0.68), tx, cy0 + headerH * 0.36);
+
+        ctx.fillStyle = textSub;
+        ctx.font = `600 ${Math.round(baseU * 0.018 * fontScale)}px -apple-system, BlinkMacSystemFont, sans-serif`;
+        ctx.fillText(fitText(ctx, state.subtitle || '', cw * 0.68), tx, cy0 + headerH * 0.70);
+
+        // Day Columns
+        const gridY = cy0 + headerH + Math.round(baseU * 0.01);
+        const gridH = ch - headerH - Math.round(baseU * 0.01);
+        const colGap = Math.round(baseU * 0.012);
+        const colW = (cw - colGap * (days.length - 1)) / days.length;
+        const dayPillH = Math.round(gridH * (isIphone ? 0.055 : 0.08));
+
+        // Draw Day Headers
+        days.forEach((d, idx) => {
+          const dx = cx0 + idx * (colW + colGap);
+          roundRectPath(ctx, dx, gridY, colW, dayPillH, Math.round(dayPillH * 0.36));
+          ctx.fillStyle = useDarkText ? 'rgba(15, 23, 42, 0.07)' : 'rgba(255, 255, 255, 0.16)';
+          ctx.fill();
+
+          ctx.fillStyle = textMain;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.font = `800 ${Math.round(baseU * 0.021 * fontScale)}px -apple-system, BlinkMacSystemFont, sans-serif`;
+          ctx.fillText(d.toUpperCase(), dx + colW / 2, gridY + dayPillH / 2);
+        });
+
+        // Draw Slots
+        const slotsY = gridY + dayPillH + Math.round(baseU * 0.014);
+        const slotsH = gridH - dayPillH - Math.round(baseU * 0.014);
+        const rowGap = Math.round(baseU * 0.012);
+        const rowCount = Math.max(1, timeSlots.length);
+        const rowH = (slotsH - rowGap * (rowCount - 1)) / rowCount;
+
+        timeSlots.forEach((slot, rIdx) => {
+          const ry = slotsY + rIdx * (rowH + rowGap);
+
+          if (slot.isAutoRecess) {
+            // Exclusive Minimal Frosted Champagne-Trimmed Floating Ribbon
+            roundRectPath(ctx, cx0, ry, cw, rowH, Math.round(rowH * 0.36));
+            ctx.fillStyle = useDarkText ? 'rgba(245, 232, 206, 0.72)' : 'rgba(251, 226, 178, 0.18)';
+            ctx.fill();
+            ctx.strokeStyle = useDarkText ? 'rgba(180, 134, 62, 0.45)' : 'rgba(251, 211, 141, 0.55)';
+            ctx.lineWidth = Math.max(1.5, baseU * 0.0018);
+            ctx.stroke();
+
+            // Minimalist pause icon + label + clean time badge
+            const iconR = Math.round(rowH * 0.24);
+            const midY = ry + rowH / 2;
+            const barW = Math.max(3, iconR * 0.28);
+            const barH = iconR * 1.1;
+            const iconX = cx0 + Math.round(baseU * 0.028);
+
+            ctx.fillStyle = useDarkText ? '#925E18' : '#FDE68A';
+            ctx.fillRect(iconX, midY - barH / 2, barW, barH);
+            ctx.fillRect(iconX + barW * 2, midY - barH / 2, barW, barH);
+
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'middle';
+            ctx.fillStyle = useDarkText ? '#5C3A0B' : '#FEF3C7';
+            ctx.font = `800 ${Math.round(baseU * 0.021 * fontScale)}px -apple-system, BlinkMacSystemFont, sans-serif`;
+            ctx.fillText((slot.label || 'RECESS').toUpperCase(), iconX + barW * 5.2, midY);
+
+            // Right time badge
+            const badgeText = `${slot.start} – ${slot.end}`;
+            ctx.font = `700 ${Math.round(baseU * 0.017 * fontScale)}px -apple-system, BlinkMacSystemFont, sans-serif`;
+            const bw = ctx.measureText(badgeText).width + Math.round(baseU * 0.028);
+            const bh = Math.round(rowH * 0.56);
+            const bx = cx0 + cw - bw - Math.round(baseU * 0.018);
+            roundRectPath(ctx, bx, midY - bh / 2, bw, bh, bh / 2);
+            ctx.fillStyle = useDarkText ? 'rgba(146, 94, 24, 0.14)' : 'rgba(254, 243, 199, 0.16)';
+            ctx.fill();
+            ctx.fillStyle = useDarkText ? '#5C3A0B' : '#FEF3C7';
+            ctx.textAlign = 'center';
+            ctx.fillText(badgeText, bx + bw / 2, midY);
+            return;
+          }
+
+          days.forEach((d, cIdx) => {
+            const dx = cx0 + cIdx * (colW + colGap);
+            const match = state.classes.find(c => c.day === d && c.start === slot.start && c.end === slot.end);
+            if (!match) return;
+
+            const acc = getAccent(match.color);
+            const radius = Math.round(baseU * 0.018);
+
+            roundRectPath(ctx, dx, ry, colW, rowH, radius);
+            if (isBento) {
+              ctx.fillStyle = useDarkText ? acc.soft : 'rgba(255, 255, 255, 0.14)';
+            } else if (isGlass) {
+              ctx.fillStyle = useDarkText ? 'rgba(255, 255, 255, 0.88)' : 'rgba(255, 255, 255, 0.14)';
+            } else {
+              ctx.fillStyle = useDarkText ? 'rgba(255, 255, 255, 0.72)' : 'rgba(255, 255, 255, 0.09)';
+            }
+            ctx.fill();
+
+            // Left accent pill
+            const barW = Math.max(5, Math.round(colW * 0.036));
+            roundRectPath(ctx, dx + barW, ry + rowH * 0.16, barW, rowH * 0.68, barW / 2);
+            ctx.fillStyle = acc.hex;
+            ctx.fill();
+
+            const txInner = dx + barW * 3;
+            const maxW = colW - barW * 4;
+            const subjColor = (isBento && useDarkText) ? acc.ink : textMain;
+            const metaColor = (isBento && useDarkText) ? acc.ink : textSub;
+
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'middle';
+            ctx.fillStyle = subjColor;
+            ctx.font = `800 ${Math.round(baseU * 0.020 * fontScale)}px -apple-system, BlinkMacSystemFont, sans-serif`;
+            ctx.fillText(fitText(ctx, match.subject, maxW), txInner, ry + rowH * 0.30);
+
+            ctx.fillStyle = metaColor;
+            ctx.font = `700 ${Math.round(baseU * 0.0145 * fontScale)}px -apple-system, BlinkMacSystemFont, sans-serif`;
+            ctx.fillText(fitText(ctx, `${match.start}–${match.end}`, maxW), txInner, ry + rowH * 0.56);
+
+            const meta = [match.detail, match.room].filter(Boolean).join(' · ');
+            if (meta) {
+              ctx.font = `600 ${Math.round(baseU * 0.014 * fontScale)}px -apple-system, BlinkMacSystemFont, sans-serif`;
+              ctx.fillText(fitText(ctx, meta, maxW), txInner, ry + rowH * 0.78);
+            }
+          });
+        });
+      }
+
+      function renderAllCanvases(pulse) {
+        const pc = document.getElementById('previewCanvas');
+        renderTimetableToCanvas(pc);
+        if (pulse && pc) {
+          pc.classList.remove('canvas-pulse');
+          void pc.offsetWidth;
+          pc.classList.add('canvas-pulse');
+        }
+        const zm = document.getElementById('zoomModal');
+        if (zm && !zm.classList.contains('hidden')) {
+          renderTimetableToCanvas(document.getElementById('zoomCanvas'));
+        }
+      }
+
+      /* =======================================================================
+         5. LIVE REAL-TIME CLOCK (UPDATES EVERY SECOND)
+      ======================================================================= */
+      function updateLiveClock() {
+        const now = new Date();
+        const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+        const dateStr = now.toLocaleDateString('en-US', {
+          weekday: 'long', month: 'long', day: 'numeric'
+        });
+
+        document.getElementById('statusBarTime').textContent = timeStr;
+        document.getElementById('previewTimeText').textContent = timeStr;
+        document.getElementById('zoomTimeText').textContent = timeStr;
+        document.getElementById('previewDateText').textContent = dateStr;
+        document.getElementById('zoomDateText').textContent = dateStr;
+      }
+
+      /* =======================================================================
+         6. EXPORT HD PNG & PRINT / SAVE AS PDF
+      ======================================================================= */
+      function downloadHdPng() {
+        try {
+          const off = document.createElement('canvas');
+          renderTimetableToCanvas(off);
+          const link = document.createElement('a');
+          link.download = 'Edu-LockScreen-Timetable.png';
+          if (off.toBlob) {
+            off.toBlob((blob) => {
+              if (!blob) {
+                link.href = off.toDataURL('image/png');
+                link.click();
+                showToast('Downloaded HD PNG');
+                return;
+              }
+              const url = URL.createObjectURL(blob);
+              link.href = url;
+              document.body.appendChild(link);
+              link.click();
+              document.body.removeChild(link);
+              setTimeout(() => URL.revokeObjectURL(url), 3000);
+              showToast('Downloaded HD PNG');
+            }, 'image/png', 1.0);
+          } else {
+            link.href = off.toDataURL('image/png');
+            link.click();
+            showToast('Downloaded HD PNG');
+          }
+        } catch (err) {
+          showToast('Export failed', '#FF453A');
+        }
+      }
+
+      function printOrSavePdf() {
+        const off = document.createElement('canvas');
+        renderTimetableToCanvas(off);
+        const img = document.getElementById('printImage');
+        img.onload = () => window.print();
+        img.src = off.toDataURL('image/png', 1.0);
+      }
+
+      /* =======================================================================
+         7. UI SYNCHRONIZATION
+      ======================================================================= */
+      function applyTheme() {
+        const dark = state.theme === 'dark';
+        document.documentElement.classList.toggle('dark', dark);
+        document.getElementById('iconSun').classList.toggle('hidden', !dark);
+        document.getElementById('iconMoon').classList.toggle('hidden', dark);
+        document.getElementById('themeColorMeta').setAttribute('content', dark ? '#0A0D16' : '#F2F5FB');
+      }
+
+      function setStep(idx) {
+        const next = Math.max(0, Math.min(2, Number(idx) || 0));
+        const forward = next >= activeStep;
+        activeStep = next;
+
+        document.getElementById('stepSlidingPill').style.transform = `translateX(${activeStep * 100}%)`;
+        document.querySelectorAll('.step-tab-btn').forEach((btn, i) => {
+          const act = i === activeStep;
+          btn.classList.toggle('active', act);
+          btn.setAttribute('aria-selected', String(act));
+        });
+
+        for (let i = 0; i < 3; i++) {
+          const panel = document.getElementById('stepPanel' + i);
+          panel.classList.remove('step-enter-right', 'step-enter-left');
+          if (i === activeStep) {
+            panel.classList.remove('hidden');
+            void panel.offsetWidth;
+            panel.classList.add(forward ? 'step-enter-right' : 'step-enter-left');
+          } else {
+            panel.classList.add('hidden');
+          }
+        }
+        if (activeStep === 2) syncSummary();
+      }
+
+      function syncRoleUI() {
+        const isTeacher = state.role === 'teacher';
+        document.getElementById('roleTeacherBtn').classList.toggle('active', isTeacher);
+        document.getElementById('roleStudentBtn').classList.toggle('active', !isTeacher);
+        document.getElementById('lblSubject').textContent = isTeacher ? 'Subject' : 'Course';
+        document.getElementById('inputSubject').placeholder = isTeacher ? 'Mathematics' : 'CS201';
+        document.getElementById('lblDetail').textContent = isTeacher ? 'Class' : 'Session';
+        document.getElementById('inputDetail').placeholder = isTeacher ? '4 Amanah' : 'Lecture';
+        document.getElementById('lblRoom').textContent = isTeacher ? 'Room' : 'Venue';
+        document.getElementById('inputRoom').placeholder = isTeacher ? 'B201' : 'Hall A';
+      }
+
+      function syncRecessUI() {
+        const r = state.recess;
+        document.getElementById('recessEnabled').checked = !!r.enabled;
+        document.getElementById('recessLabel').value = r.label || 'RECESS';
+        document.getElementById('recessStart').value = r.start || '10:00';
+        document.getElementById('recessEnd').value = r.end || '10:30';
+        const wrap = document.getElementById('recessFieldsWrap');
+        wrap.style.opacity = r.enabled ? '1' : '0.4';
+        wrap.style.pointerEvents = r.enabled ? 'auto' : 'none';
+
+        document.getElementById('recess2Enabled').checked = !!r.secondEnabled;
+        document.getElementById('recess2Label').value = r.secondLabel || 'LUNCH BREAK';
+        document.getElementById('recess2Start').value = r.secondStart || '13:00';
+        document.getElementById('recess2End').value = r.secondEnd || '13:30';
+        document.getElementById('recess2Fields').classList.toggle('hidden', !r.secondEnabled);
+      }
+
+      function renderColorSwatches() {
+        const wrap = document.getElementById('colorSwatches');
+        wrap.innerHTML = '';
+        ACCENTS.forEach(a => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'color-dot' + (state.selectedColor === a.id ? ' active' : '');
+          btn.style.background = a.hex;
+          btn.setAttribute('aria-label', a.id);
+          btn.addEventListener('click', () => {
+            state.selectedColor = a.id;
+            renderColorSwatches();
+          });
+          wrap.appendChild(btn);
+        });
+      }
+
+      function renderDayPills() {
+        const wrap = document.getElementById('dayPills');
+        wrap.innerHTML = '';
+        const days = getStrictDays();
+        if (!days.includes(state.activeDay)) state.activeDay = days[0];
+
+        document.getElementById('weekMonFriBtn').classList.toggle('active', state.weekType === 'mon-fri');
+        document.getElementById('weekSunThuBtn').classList.toggle('active', state.weekType === 'sun-thu');
+
+        days.forEach(d => {
+          const cnt = state.classes.filter(c => c.day === d).length;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'day-pill' + (state.activeDay === d ? ' active' : '');
+          btn.innerHTML = `<span>${d}</span><span class="cnt">${cnt}</span>`;
+          btn.addEventListener('click', () => {
+            state.activeDay = d;
+            resetForm();
+            renderDayPills();
+            renderClassList();
+          });
+          wrap.appendChild(btn);
+        });
+
+        if (!document.getElementById('editClassId').value) {
+          document.getElementById('formDayHeading').textContent = DAY_FULL[state.activeDay];
+        }
+      }
+
+      function esc(s) {
+        return String(s || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+      }
+
+      function renderClassList() {
+        const list = document.getElementById('dayClassesList');
+        const items = getDayItems(state.activeDay);
+        const isTrad = state.styleMode === 'traditional';
+        list.innerHTML = '';
+
+        if (!items.length) {
+          list.innerHTML = `<div class="apple-subcard" style="padding:16px;text-align:center;font-size:12px;color:var(--text-muted);font-weight:600;">No classes</div>`;
+          return;
+        }
+
+        items.forEach(it => {
+          const row = document.createElement('div');
+          if (it.isAutoRecess) {
+            row.className = 'apple-subcard class-row';
+            row.style.borderStyle = 'dashed';
+            row.innerHTML = `
+              <div style="min-width:0;">
+                <div class="class-name" style="letter-spacing:0.08em;text-transform:uppercase;">◆ ${esc(it.subject)} ◆</div>
+                <div class="class-meta">${esc(it.start)} – ${esc(it.end)}</div>
+              </div>
+              <span style="font-size:10px;font-weight:800;text-transform:uppercase;color:var(--text-muted);">Break</span>
+            `;
+            list.appendChild(row);
+            return;
+          }
+
+          const acc = getAccent(it.color);
+          const meta = [it.detail, it.room].filter(Boolean).join(' · ');
+          row.className = 'apple-subcard class-row ios-card-pop';
+          row.innerHTML = `
+            <div class="class-row-left">
+              ${isTrad ? '' : `<span class="class-bar" style="background:${acc.hex};"></span>`}
+              <div style="min-width:0;">
+                <div class="class-name">${esc(it.subject)}</div>
+                <div class="class-meta">${esc(it.start)} – ${esc(it.end)}${meta ? ' · ' + esc(meta) : ''}</div>
+              </div>
+            </div>
+            <div class="row-actions">
+              <button type="button" class="mini-icon-btn edit-btn" aria-label="Edit">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+              </button>
+              <button type="button" class="mini-icon-btn del del-btn" aria-label="Delete">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+              </button>
+            </div>
+          `;
+          row.querySelector('.edit-btn').addEventListener('click', () => startEdit(it));
+          row.querySelector('.del-btn').addEventListener('click', () => {
+            state.classes = state.classes.filter(c => c.id !== it.id);
+            saveState();
+            renderDayPills();
+            renderClassList();
+            renderAllCanvases();
+            showToast('Removed', '#0A84FF');
+          });
+          list.appendChild(row);
+        });
+      }
+
+      function startEdit(it) {
+        document.getElementById('editClassId').value = it.id;
+        document.getElementById('inputSubject').value = it.subject;
+        document.getElementById('inputDetail').value = it.detail || '';
+        document.getElementById('inputRoom').value = it.room || '';
+        document.getElementById('inputStart').value = it.start;
+        document.getElementById('inputEnd').value = it.end;
+        state.selectedColor = it.color || 'blue';
+        renderColorSwatches();
+        document.getElementById('formDayHeading').textContent = `Edit · ${it.subject}`;
+        document.getElementById('submitClassLabel').textContent = 'Save Changes';
+        document.getElementById('cancelEditBtn').classList.remove('hidden');
+      }
+
+      function resetForm() {
+        document.getElementById('editClassId').value = '';
+        document.getElementById('inputSubject').value = '';
+        document.getElementById('inputDetail').value = '';
+        document.getElementById('inputRoom').value = '';
+        document.getElementById('submitClassLabel').textContent = 'Add Class';
+        document.getElementById('cancelEditBtn').classList.add('hidden');
+        document.getElementById('formDayHeading').textContent = DAY_FULL[state.activeDay];
+      }
+
+      function syncStyleUI() {
+        const isMin = state.styleMode === 'minimal';
+        document.getElementById('styleMinimalBtn').classList.toggle('active', isMin);
+        document.getElementById('styleTraditionalBtn').classList.toggle('active', !isMin);
+
+        // Auto-hide color picker in Traditional mode (no toggle button)
+        document.getElementById('colorPickerWrap').classList.toggle('hidden', !isMin);
+
+        const grid = document.getElementById('subStyleGrid');
+        grid.innerHTML = '';
+        const list = isMin ? SUB_STYLES.minimal : SUB_STYLES.traditional;
+        const curr = isMin ? state.minimalSub : state.traditionalSub;
+        list.forEach(s => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'substyle-btn' + (s.id === curr ? ' active' : '');
+          btn.textContent = s.name;
+          btn.addEventListener('click', () => {
+            if (isMin) state.minimalSub = s.id;
+            else state.traditionalSub = s.id;
+            saveState();
+            syncStyleUI();
+            renderAllCanvases(true);
+          });
+          grid.appendChild(btn);
+        });
+
+        document.querySelectorAll('.fontsize-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.fontsize === state.fontSize);
+        });
+
+        syncSummary();
+        renderClassList();
+      }
+
+      function renderBackgroundGrid() {
+        const grid = document.getElementById('gradientGrid');
+        grid.innerHTML = '';
+
+        if (state.outputFormat === 'a4') {
+          A4_PAPERS.forEach(p => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'grad-btn' + (state.a4PaperId === p.id ? ' active' : '');
+            btn.innerHTML = `<div class="grad-swatch" style="background:${p.css};"></div><div class="grad-name">${p.name}</div>`;
+            btn.addEventListener('click', () => {
+              state.a4PaperId = p.id;
+              saveState();
+              renderBackgroundGrid();
+              renderAllCanvases(true);
+            });
+            grid.appendChild(btn);
+          });
+          return;
+        }
+
+        APPLE_GRADIENTS.forEach(g => {
+          const act = !customPhotoUrl && state.gradientId === g.id;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'grad-btn' + (act ? ' active' : '');
+          btn.innerHTML = `<div class="grad-swatch" style="background:${g.css};"></div><div class="grad-name">${g.name}</div>`;
+          btn.addEventListener('click', () => {
+            state.gradientId = g.id;
+            if (customPhotoUrl) {
+              customPhotoUrl = null;
+              loadedPhotoImg = null;
+              try { localStorage.removeItem(PHOTO_KEY); } catch (e) {}
+              syncPhotoCard();
+            }
+            saveState();
+            renderBackgroundGrid();
+            renderAllCanvases(true);
+          });
+          grid.appendChild(btn);
+        });
+      }
+
+      function syncSummary() {
+        const fmt = state.outputFormat;
+        const fmtLabel = fmt === 'a4'
+          ? `Printed A4 (${state.a4Orientation === 'portrait' ? 'Portrait' : 'Landscape'})`
+          : (fmt === 'ipad' ? 'iPad' : 'iPhone');
+        const { w, h } = getCanvasDims();
+        document.getElementById('summaryBadge').textContent = fmtLabel;
+        document.getElementById('sumFormat').textContent = fmtLabel;
+        document.getElementById('sumRes').textContent = `${w} × ${h}`;
+        document.getElementById('sumStyle').textContent = state.styleMode === 'traditional' ? 'Traditional' : 'Minimal';
+        document.getElementById('sumWeek').textContent = state.weekType === 'sun-thu' ? 'Sun – Thu' : 'Mon – Fri';
+      }
+
+      function syncFormatUI(pulse) {
+        const fmt = state.outputFormat;
+        const isA4 = fmt === 'a4';
+        const isIpad = fmt === 'ipad';
+
+        document.querySelectorAll('.format-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.format === fmt);
+        });
+
+        document.getElementById('a4OrientWrap').classList.toggle('hidden', !isA4);
+        document.getElementById('a4LandscapeBtn').classList.toggle('active', state.a4Orientation === 'landscape');
+        document.getElementById('a4PortraitBtn').classList.toggle('active', state.a4Orientation === 'portrait');
+        document.getElementById('photoUploadSection').classList.toggle('hidden', isA4);
+        document.getElementById('bgSectionTitle').textContent = isA4 ? 'Paper' : 'Background';
+
+        const frameCls = isA4
+          ? (state.a4Orientation === 'portrait' ? 'frame-a4-portrait' : 'frame-a4-landscape')
+          : (isIpad ? 'frame-ipad' : 'frame-iphone');
+
+        const df = document.getElementById('deviceFrame');
+        const zf = document.getElementById('zoomDeviceFrame');
+        df.className = frameCls;
+        zf.className = frameCls;
+        zf.style.maxWidth = isA4
+          ? (state.a4Orientation === 'portrait' ? 'min(460px, 56vh)' : 'min(760px, 88vw)')
+          : (isIpad ? 'min(760px, 88vw)' : 'min(340px, 40vh)');
+
+        document.getElementById('previewClockOverlay').classList.toggle('hidden', isA4);
+        document.getElementById('zoomClockOverlay').classList.toggle('hidden', isA4);
+        document.getElementById('iphoneStatusBar').classList.toggle('hidden', isIpad);
+        document.getElementById('iphoneHomeBar').classList.toggle('hidden', isIpad);
+        document.getElementById('previewTimeText').classList.toggle('ipad-size', isIpad);
+        document.getElementById('zoomFormatBadge').textContent = isA4 ? 'Printed A4' : (isIpad ? 'iPad' : 'iPhone');
+
+        syncSummary();
+        renderBackgroundGrid();
+        syncPhotoCard();
+        renderAllCanvases(pulse);
+      }
+
+      /* =======================================================================
+         8. EVENT BINDINGS
+      ======================================================================= */
+      function bindEvents() {
+        // 3-Segment Tabs & Footer Buttons
+        document.querySelectorAll('.step-tab-btn').forEach(btn => {
+          btn.addEventListener('click', () => setStep(btn.dataset.step));
+        });
+        document.getElementById('nextToDesignBtn').addEventListener('click', () => {
+          setStep(1);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+        document.getElementById('backToClassesBtn').addEventListener('click', () => {
+          setStep(0);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+        document.getElementById('nextToDownloadBtn').addEventListener('click', () => {
+          setStep(2);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+        document.getElementById('backToDesignBtn').addEventListener('click', () => {
+          setStep(1);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        // Mobile Preview Scroll Toggle
+        document.getElementById('mobilePreviewBtn').addEventListener('click', () => {
+          mobilePreviewOpen = !mobilePreviewOpen;
+          document.getElementById('mobilePreviewLabel').textContent = mobilePreviewOpen ? 'Editor' : 'Preview';
+          if (mobilePreviewOpen) {
+            document.getElementById('previewColumn').scrollIntoView({ behavior: 'smooth', block: 'start' });
+          } else {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
+        });
+
+        // Light / Dark Mode
+        document.getElementById('themeToggleBtn').addEventListener('click', () => {
+          state.theme = state.theme === 'dark' ? 'light' : 'dark';
+          applyTheme();
+          saveState();
+        });
+
+        // Role
+        document.getElementById('roleTeacherBtn').addEventListener('click', () => {
+          state.role = 'teacher';
+          state.recess.enabled = true;
+          saveState();
+          syncRoleUI();
+          syncRecessUI();
+          renderClassList();
+          renderAllCanvases();
+        });
+        document.getElementById('roleStudentBtn').addEventListener('click', () => {
+          state.role = 'student';
+          saveState();
+          syncRoleUI();
+        });
+
+        // Strict 5-Day Week
+        document.getElementById('weekMonFriBtn').addEventListener('click', () => {
+          state.weekType = 'mon-fri';
+          state.activeDay = 'Mon';
+          saveState();
+          resetForm();
+          renderDayPills();
+          renderClassList();
+          syncSummary();
+          renderAllCanvases(true);
+        });
+        document.getElementById('weekSunThuBtn').addEventListener('click', () => {
+          state.weekType = 'sun-thu';
+          state.activeDay = 'Sun';
+          saveState();
+          resetForm();
+          renderDayPills();
+          renderClassList();
+          syncSummary();
+          renderAllCanvases(true);
+        });
+
+        // Title & Subtitle
+        document.getElementById('titleInput').addEventListener('input', (e) => {
+          state.title = e.target.value;
+          saveState();
+          renderAllCanvases();
+        });
+        document.getElementById('subtitleInput').addEventListener('input', (e) => {
+          state.subtitle = e.target.value;
+          saveState();
+          renderAllCanvases();
+        });
+
+        // Clear All
+        document.getElementById('clearAllBtn').addEventListener('click', () => {
+          openConfirm('Clear All Classes?', () => {
+            state.classes = [];
+            saveState();
+            resetForm();
+            renderDayPills();
+            renderClassList();
+            renderAllCanvases();
+            showToast('Cleared', '#0A84FF');
+          });
+        });
+        document.getElementById('confirmCancelBtn').addEventListener('click', closeConfirm);
+        document.getElementById('confirmOkBtn').addEventListener('click', () => {
+          if (typeof confirmCallback === 'function') confirmCallback();
+          closeConfirm();
+        });
+
+        // Class Form Submit
+        document.getElementById('classForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const subject = document.getElementById('inputSubject').value.trim();
+          const start = document.getElementById('inputStart').value;
+          const end = document.getElementById('inputEnd').value;
+          if (!subject) return;
+          if (timeToMin(end) <= timeToMin(start)) {
+            showToast('End time must be after start', '#FF9F0A');
+            return;
+          }
+          const payload = {
+            id: document.getElementById('editClassId').value || uid(),
+            day: state.activeDay,
+            subject,
+            detail: document.getElementById('inputDetail').value.trim(),
+            room: document.getElementById('inputRoom').value.trim(),
+            start,
+            end,
+            color: state.selectedColor
+          };
+          const idx = state.classes.findIndex(c => c.id === payload.id);
+          if (idx >= 0) {
+            state.classes[idx] = payload;
+            showToast('Saved');
+          } else {
+            state.classes.push(payload);
+            showToast(`Added ${subject}`);
+          }
+          saveState();
+          resetForm();
+          renderDayPills();
+          renderClassList();
+          renderAllCanvases();
+        });
+        document.getElementById('cancelEditBtn').addEventListener('click', resetForm);
+
+        // Recess Controls
+        document.getElementById('recessEnabled').addEventListener('change', (e) => {
+          state.recess.enabled = e.target.checked;
+          saveState(); syncRecessUI(); renderClassList(); renderAllCanvases();
+        });
+        document.getElementById('recessLabel').addEventListener('input', (e) => {
+          state.recess.label = e.target.value;
+          saveState(); renderClassList(); renderAllCanvases();
+        });
+        document.getElementById('recessStart').addEventListener('change', (e) => {
+          state.recess.start = e.target.value;
+          saveState(); renderClassList(); renderAllCanvases();
+        });
+        document.getElementById('recessEnd').addEventListener('change', (e) => {
+          state.recess.end = e.target.value;
+          saveState(); renderClassList(); renderAllCanvases();
+        });
+        document.getElementById('recess2Enabled').addEventListener('change', (e) => {
+          state.recess.secondEnabled = e.target.checked;
+          saveState(); syncRecessUI(); renderClassList(); renderAllCanvases();
+        });
+        document.getElementById('recess2Label').addEventListener('input', (e) => {
+          state.recess.secondLabel = e.target.value;
+          saveState(); renderClassList(); renderAllCanvases();
+        });
+        document.getElementById('recess2Start').addEventListener('change', (e) => {
+          state.recess.secondStart = e.target.value;
+          saveState(); renderClassList(); renderAllCanvases();
+        });
+        document.getElementById('recess2End').addEventListener('change', (e) => {
+          state.recess.secondEnd = e.target.value;
+          saveState(); renderClassList(); renderAllCanvases();
+        });
+
+        // Format & Orientation
+        document.querySelectorAll('.format-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.outputFormat = btn.dataset.format;
+            saveState();
+            syncFormatUI(true);
+          });
+        });
+        document.getElementById('a4LandscapeBtn').addEventListener('click', () => {
+          state.a4Orientation = 'landscape';
+          saveState();
+          syncFormatUI(true);
+        });
+        document.getElementById('a4PortraitBtn').addEventListener('click', () => {
+          state.a4Orientation = 'portrait';
+          saveState();
+          syncFormatUI(true);
+        });
+
+        // Style Mode
+        document.getElementById('styleMinimalBtn').addEventListener('click', () => {
+          state.styleMode = 'minimal';
+          saveState();
+          syncStyleUI();
+          renderAllCanvases(true);
+        });
+        document.getElementById('styleTraditionalBtn').addEventListener('click', () => {
+          state.styleMode = 'traditional';
+          saveState();
+          syncStyleUI();
+          renderAllCanvases(true);
+        });
+
+        // Font Size
+        document.querySelectorAll('.fontsize-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.fontSize = btn.dataset.fontsize;
+            saveState();
+            syncStyleUI();
+            renderAllCanvases(true);
+          });
+        });
+
+        // Select Your Own Photo
+        document.getElementById('bgPhotoInput').addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          resizeImageFile(file, 2000, 2796, 'image/jpeg', 0.85, (url) => {
+            customPhotoUrl = url;
+            try { localStorage.setItem(PHOTO_KEY, url); } catch (err) {}
+            syncPhotoCard();
+            renderBackgroundGrid();
+            showToast('Photo applied');
+          });
+          e.target.value = '';
+        });
+        document.getElementById('removePhotoBtn').addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          customPhotoUrl = null;
+          loadedPhotoImg = null;
+          try { localStorage.removeItem(PHOTO_KEY); } catch (err) {}
+          syncPhotoCard();
+          renderBackgroundGrid();
+          showToast('Photo removed', '#0A84FF');
+        });
+        document.getElementById('photoDimRange').addEventListener('input', (e) => {
+          state.photoDim = Number(e.target.value);
+          document.getElementById('photoDimVal').textContent = `${state.photoDim}%`;
+          saveState();
+          renderAllCanvases();
+        });
+        document.getElementById('photoBlurToggle').addEventListener('change', (e) => {
+          state.photoBlur = e.target.checked;
+          saveState();
+          renderAllCanvases(true);
+        });
+
+        // Header Crest Logo
+        document.getElementById('logoUploadInput').addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          resizeImageFile(file, 256, 256, 'image/png', 0.95, (url) => {
+            customLogoUrl = url;
+            try { localStorage.setItem(LOGO_KEY, url); } catch (err) {}
+            loadBrandLogo();
+            showToast('Logo updated');
+          });
+          e.target.value = '';
+        });
+        document.getElementById('showLogoCrestToggle').addEventListener('change', (e) => {
+          state.showLogoCrest = e.target.checked;
+          saveState();
+          renderAllCanvases();
+        });
+
+        // Fullscreen Zoom Modal
+        function openZoom() {
+          const m = document.getElementById('zoomModal');
+          const inner = document.getElementById('zoomModalInner');
+          m.classList.remove('hidden');
+          inner.classList.remove('ios-modal-enter');
+          void inner.offsetWidth;
+          inner.classList.add('ios-modal-enter');
+          updateLiveClock();
+          renderTimetableToCanvas(document.getElementById('zoomCanvas'));
+        }
+        function closeZoom() {
+          document.getElementById('zoomModal').classList.add('hidden');
+        }
+        document.getElementById('openZoomBtn').addEventListener('click', openZoom);
+        document.getElementById('zoomCloseBtn').addEventListener('click', closeZoom);
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') { closeZoom(); closeConfirm(); }
+        });
+
+        // Export & Print
+        document.getElementById('downloadPngBtn').addEventListener('click', downloadHdPng);
+        document.getElementById('zoomDownloadBtn').addEventListener('click', downloadHdPng);
+        document.getElementById('printPdfBtn').addEventListener('click', printOrSavePdf);
+        document.getElementById('zoomPrintBtn').addEventListener('click', printOrSavePdf);
+      }
+
+      /* =======================================================================
+         9. BOOTSTRAP
+      ======================================================================= */
+      function init() {
+        loadState();
+        applyTheme();
+        document.getElementById('titleInput').value = state.title || '';
+        document.getElementById('subtitleInput').value = state.subtitle || '';
+        document.getElementById('photoDimRange').value = state.photoDim ?? 35;
+        document.getElementById('photoDimVal').textContent = `${state.photoDim ?? 35}%`;
+        document.getElementById('photoBlurToggle').checked = !!state.photoBlur;
+        document.getElementById('showLogoCrestToggle').checked = !!state.showLogoCrest;
+
+        syncRoleUI();
+        syncRecessUI();
+        renderColorSwatches();
+        renderDayPills();
+        syncStyleUI();
+        bindEvents();
+        loadBrandLogo();
+        syncFormatUI(false);
+        updateLiveClock();
+        setInterval(updateLiveClock, 1000);
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>
