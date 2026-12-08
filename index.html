@@ -1,30 +1,50 @@
 <!DOCTYPE html>
-<html lang="ms" class="dark">
+<html lang="en" class="dark">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
-  <link rel="manifest" href="/manifest.json">
-  <title>LockGrid Pro</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Edu LockScreen</title>
 
+  <!-- iOS Home Screen & PWA Meta Tags -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Edu LockScreen" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" id="metaThemeColor" content="#050508" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/manifest.json" />
+
+  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-<script>
-  tailwind.config = {
-    darkMode: 'class',
-    theme: {
-      extend: {
-        /* ... biarkan kandungan asal di dalam ini ... */
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Display"', '"SF Pro Text"', '"Inter"', '"Helvetica Neue"', 'sans-serif'],
+            display: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Display"', '"Inter"', '"Helvetica Neue"', 'sans-serif'],
+          },
+          colors: {
+            apple: {
+              blue: '#0A84FF',
+              green: '#34C759',
+              indigo: '#5E5CE6',
+              purple: '#BF5AF2',
+              pink: '#FF375F',
+              orange: '#FF9F0A',
+              teal: '#64D2FF',
+              red: '#FF453A',
+            }
+          }
+        }
       }
-    }
-  };
-</script>
+    };
+  </script>
 
   <style>
     :root {
       --ease-apple: cubic-bezier(0.16, 1, 0.3, 1);
-      --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
       --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
@@ -33,41 +53,203 @@
       -moz-osx-font-smoothing: grayscale;
     }
 
+    html {
+      scroll-behavior: smooth;
+    }
+
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "SF Pro Rounded", "Helvetica Neue", sans-serif;
-      transition: background-color 0.4s var(--ease-apple), color 0.4s var(--ease-apple);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", "Helvetica Neue", sans-serif;
+      padding-bottom: env(safe-area-inset-bottom);
       overflow-x: hidden;
+      min-height: 100vh;
+      transition: color 0.4s var(--ease-apple), background-color 0.4s var(--ease-apple);
     }
 
-    .tabular-nums {
-      font-variant-numeric: tabular-nums;
+    /* =====================================================================
+       DYNAMIC APPLE AMBIENT MESH GRADIENTS (LIGHT MODE vs DARK MODE)
+       ===================================================================== */
+    .app-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background-color: #f4f7ff;
+      background-image:
+        radial-gradient(at 12% 10%, rgba(147, 197, 253, 0.48) 0px, transparent 52%),
+        radial-gradient(at 88% 12%, rgba(216, 180, 254, 0.46) 0px, transparent 50%),
+        radial-gradient(at 82% 85%, rgba(254, 205, 211, 0.44) 0px, transparent 52%),
+        radial-gradient(at 15% 88%, rgba(254, 215, 170, 0.36) 0px, transparent 50%),
+        linear-gradient(155deg, #f8faff 0%, #eef2ff 50%, #fdf4f7 100%);
+      transition: opacity 0.45s var(--ease-apple), background 0.45s var(--ease-apple);
     }
 
-    .tracking-display {
-      letter-spacing: -0.035em;
+    html.dark .app-backdrop {
+      background-color: #050508;
+      background-image:
+        radial-gradient(at 14% 12%, rgba(94, 92, 230, 0.28) 0px, transparent 50%),
+        radial-gradient(at 86% 14%, rgba(191, 90, 242, 0.22) 0px, transparent 48%),
+        radial-gradient(at 80% 86%, rgba(10, 132, 255, 0.24) 0px, transparent 52%),
+        radial-gradient(at 18% 84%, rgba(255, 55, 95, 0.14) 0px, transparent 48%),
+        linear-gradient(160deg, #050508 0%, #0b0b16 52%, #060812 100%);
     }
 
-    /* Frosted Glass Apple Surfaces */
-    .apple-glass {
-      backdrop-filter: blur(24px) saturate(180%);
-      -webkit-backdrop-filter: blur(24px) saturate(180%);
+    /* Safe-area aware frosted navigation header */
+    .apple-header {
+      padding-top: env(safe-area-inset-top);
+      backdrop-filter: blur(28px) saturate(190%);
+      -webkit-backdrop-filter: blur(28px) saturate(190%);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.78) 0%, rgba(245, 248, 255, 0.68) 100%);
+      border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+      transition: background 0.35s var(--ease-apple), border-color 0.35s var(--ease-apple);
     }
 
-    /* Custom Scrollbar */
-    ::-webkit-scrollbar {
-      width: 5px;
-      height: 5px;
+    html.dark .apple-header {
+      background: linear-gradient(180deg, rgba(14, 14, 22, 0.80) 0%, rgba(10, 10, 18, 0.72) 100%);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.09);
     }
-    ::-webkit-scrollbar-track {
-      background: transparent;
+
+    /* Frosted Glass Editor Panels with Subtle Ambient Gradient Sheen */
+    .glass-panel {
+      backdrop-filter: blur(28px) saturate(185%);
+      -webkit-backdrop-filter: blur(28px) saturate(185%);
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.84) 0%, rgba(246, 248, 255, 0.72) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      box-shadow:
+        0 10px 30px -10px rgba(30, 41, 59, 0.09),
+        0 1px 0 rgba(255, 255, 255, 0.9) inset;
+      transition: background 0.35s var(--ease-apple), border-color 0.35s var(--ease-apple), box-shadow 0.35s var(--ease-apple);
     }
-    ::-webkit-scrollbar-thumb {
-      background: rgba(142, 142, 147, 0.32);
-      border-radius: 9999px;
+
+    html.dark .glass-panel {
+      background: linear-gradient(145deg, rgba(28, 28, 38, 0.76) 0%, rgba(18, 18, 26, 0.68) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      box-shadow:
+        0 14px 36px -12px rgba(0, 0, 0, 0.55),
+        0 1px 0 rgba(255, 255, 255, 0.07) inset;
     }
-    ::-webkit-scrollbar-thumb:hover {
-      background: rgba(142, 142, 147, 0.55);
+
+    /* Subtle Pastel / Twilight Gradient Header Strip inside Editor Panels */
+    .panel-gradient-header {
+      background: linear-gradient(90deg, rgba(10, 132, 255, 0.09) 0%, rgba(191, 90, 242, 0.09) 55%, rgba(255, 55, 95, 0.06) 100%);
+      border-bottom: 1px solid rgba(15, 23, 42, 0.06);
     }
+
+    html.dark .panel-gradient-header {
+      background: linear-gradient(90deg, rgba(94, 92, 230, 0.18) 0%, rgba(191, 90, 242, 0.14) 55%, rgba(10, 132, 255, 0.12) 100%);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    /* Luminous Gradient Surface for Add / Edit Class Form */
+    .editor-form-surface {
+      backdrop-filter: blur(28px) saturate(190%);
+      -webkit-backdrop-filter: blur(28px) saturate(190%);
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.90) 0%, rgba(238, 244, 255, 0.80) 52%, rgba(248, 240, 255, 0.82) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      box-shadow:
+        0 14px 34px -12px rgba(59, 130, 246, 0.14),
+        0 1px 0 rgba(255, 255, 255, 0.95) inset;
+    }
+
+    html.dark .editor-form-surface {
+      background: linear-gradient(145deg, rgba(30, 28, 48, 0.82) 0%, rgba(20, 20, 34, 0.80) 55%, rgba(16, 24, 42, 0.78) 100%);
+      border: 1px solid rgba(139, 92, 246, 0.24);
+      box-shadow:
+        0 18px 40px -14px rgba(0, 0, 0, 0.65),
+        0 1px 0 rgba(255, 255, 255, 0.09) inset;
+    }
+
+    /* Apple-Style Inputs with Gradient Focus Ring */
+    .apple-input {
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(15, 23, 42, 0.10);
+      color: #0f172a;
+      transition: all 0.22s var(--ease-apple);
+    }
+    .apple-input::placeholder {
+      color: rgba(15, 23, 42, 0.42);
+    }
+    .apple-input:focus {
+      outline: none;
+      background: #ffffff;
+      border-color: #0A84FF;
+      box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.18);
+    }
+
+    html.dark .apple-input {
+      background: rgba(12, 12, 20, 0.58);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #f8fafc;
+    }
+    html.dark .apple-input::placeholder {
+      color: rgba(248, 250, 252, 0.38);
+    }
+    html.dark .apple-input:focus {
+      background: rgba(16, 16, 28, 0.85);
+      border-color: #64D2FF;
+      box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.28), 0 0 18px rgba(94, 92, 230, 0.22);
+    }
+
+    /* Interactive Day Selector Pills */
+    .day-pill {
+      transition: all 0.25s var(--ease-apple);
+      background: rgba(255, 255, 255, 0.62);
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      color: rgba(15, 23, 42, 0.72);
+    }
+    .day-pill:hover {
+      background: rgba(255, 255, 255, 0.9);
+      transform: translateY(-1px);
+    }
+    .day-pill.active {
+      background: linear-gradient(135deg, #0A84FF 0%, #5E5CE6 100%);
+      border-color: transparent;
+      color: #ffffff;
+      box-shadow: 0 6px 16px -4px rgba(10, 132, 255, 0.45);
+    }
+
+    html.dark .day-pill {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      color: rgba(248, 250, 252, 0.70);
+    }
+    html.dark .day-pill:hover {
+      background: rgba(255, 255, 255, 0.12);
+    }
+    html.dark .day-pill.active {
+      background: linear-gradient(135deg, #0A84FF 0%, #5E5CE6 55%, #BF5AF2 100%);
+      border-color: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+      box-shadow: 0 6px 20px -4px rgba(94, 92, 230, 0.62);
+    }
+
+    /* Class Entry Cards inside Timetable Editor */
+    .class-card {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.78) 0%, rgba(244, 247, 255, 0.65) 100%);
+      border: 1px solid rgba(15, 23, 42, 0.07);
+      transition: transform 0.22s var(--ease-apple), box-shadow 0.22s var(--ease-apple), background 0.22s var(--ease-apple);
+    }
+    .class-card:hover {
+      transform: translateY(-1px);
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.96) 0%, rgba(240, 246, 255, 0.90) 100%);
+      box-shadow: 0 8px 20px -8px rgba(30, 41, 59, 0.12);
+    }
+    html.dark .class-card {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.055) 0%, rgba(94, 92, 230, 0.06) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    html.dark .class-card:hover {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.09) 0%, rgba(94, 92, 230, 0.12) 100%);
+      border-color: rgba(255, 255, 255, 0.15);
+    }
+
+    /* Typography Helpers */
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .tracking-display { letter-spacing: -0.03em; }
+
+    /* Minimal Scrollbar */
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(142, 142, 147, 0.35); border-radius: 9999px; }
 
     /* Authentic iOS Segmented Control */
     .ios-segmented {
@@ -83,7 +265,7 @@
       bottom: 3px;
       left: 3px;
       border-radius: 9px;
-      transition: transform 0.38s var(--ease-spring), width 0.38s var(--ease-spring);
+      transition: transform 0.35s var(--ease-spring);
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14), 0 1px 2px rgba(0, 0, 0, 0.08);
       pointer-events: none;
     }
@@ -96,11 +278,7 @@
       height: 28px;
       flex-shrink: 0;
     }
-    .ios-switch input {
-      opacity: 0;
-      width: 0;
-      height: 0;
-    }
+    .ios-switch input { opacity: 0; width: 0; height: 0; }
     .ios-switch-slider {
       position: absolute;
       cursor: pointer;
@@ -119,14 +297,10 @@
       background-color: #ffffff;
       border-radius: 50%;
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
-      transition: transform 0.32s var(--ease-spring);
+      transition: transform 0.3s var(--ease-spring);
     }
-    .ios-switch input:checked + .ios-switch-slider {
-      background-color: #34C759;
-    }
-    .ios-switch input:checked + .ios-switch-slider::before {
-      transform: translateX(18px);
-    }
+    .ios-switch input:checked + .ios-switch-slider { background-color: #34C759; }
+    .ios-switch input:checked + .ios-switch-slider::before { transform: translateX(18px); }
 
     /* Tactile iOS Range Slider */
     input[type="range"].ios-slider {
@@ -135,42 +309,39 @@
       width: 100%;
       height: 5px;
       border-radius: 9999px;
-      background: rgba(120, 120, 128, 0.28);
+      background: rgba(120, 120, 128, 0.3);
       outline: none;
     }
     input[type="range"].ios-slider::-webkit-slider-thumb {
       -webkit-appearance: none;
       appearance: none;
-      width: 22px;
-      height: 22px;
+      width: 20px;
+      height: 20px;
       border-radius: 50%;
       background: #ffffff;
       cursor: pointer;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28), 0 0 0 0.5px rgba(0, 0, 0, 0.08);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
       transition: transform 0.2s var(--ease-spring);
     }
-    input[type="range"].ios-slider::-webkit-slider-thumb:active {
-      transform: scale(1.16);
-    }
+    input[type="range"].ios-slider::-webkit-slider-thumb:active { transform: scale(1.15); }
 
-    /* 3D Titanium iPhone Pro Mockup */
-    .iphone-stage {
-      perspective: 1400px;
+    /* iPhone Pro Titanium Hardware Frame with 3D Tilt */
+    .phone-stage {
+      perspective: 1100px;
     }
     .iphone-titanium {
       position: relative;
       border-radius: 52px;
       padding: 11px;
-      background: linear-gradient(145deg, #4a4a4e 0%, #27272a 30%, #1c1c1e 65%, #525257 100%);
+      background: linear-gradient(145deg, #525257 0%, #27272a 30%, #1c1c1e 65%, #5b5b60 100%);
       box-shadow:
-        0 32px 70px -16px rgba(0, 0, 0, 0.65),
-        0 0 0 1px rgba(255, 255, 255, 0.16) inset,
+        0 30px 70px -18px rgba(0, 0, 0, 0.55),
+        0 0 0 1px rgba(255, 255, 255, 0.18) inset,
         0 0 0 2.5px rgba(0, 0, 0, 0.65) inset;
       transform-style: preserve-3d;
-      transition: transform 0.22s var(--ease-smooth), box-shadow 0.4s var(--ease-apple);
+      transition: transform 0.35s var(--ease-apple);
       will-change: transform;
     }
-    /* Side Titanium Buttons */
     .iphone-btn-left-1 {
       position: absolute; left: -3px; top: 106px; width: 3px; height: 24px;
       background: linear-gradient(to bottom, #636366, #3a3a3c); border-radius: 3px 0 0 3px;
@@ -188,531 +359,369 @@
       background: linear-gradient(to bottom, #636366, #3a3a3c); border-radius: 0 3px 3px 0;
     }
 
-    /* Keynote Opening Hero Reveal */
-    @keyframes keynoteFadeUp {
-      0% { opacity: 0; transform: translateY(24px) scale(0.98); filter: blur(6px); }
-      100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
-    }
-    @keyframes keynoteFloat {
-      0%, 100% { transform: translateY(0px) rotateY(-4deg) rotateX(2deg); }
-      50% { transform: translateY(-12px) rotateY(4deg) rotateX(-2deg); }
-    }
-    @keyframes auraPulse {
-      0%, 100% { opacity: 0.45; transform: scale(1); }
-      50% { opacity: 0.72; transform: scale(1.06); }
-    }
-    .animate-keynote-1 { animation: keynoteFadeUp 0.85s var(--ease-apple) 0.05s both; }
-    .animate-keynote-2 { animation: keynoteFadeUp 0.85s var(--ease-apple) 0.18s both; }
-    .animate-keynote-3 { animation: keynoteFadeUp 0.85s var(--ease-apple) 0.30s both; }
-    .animate-float-phone { animation: keynoteFloat 6.5s ease-in-out infinite; }
-    .animate-aura { animation: auraPulse 7s ease-in-out infinite; }
-
     /* Dynamic Island Toast */
     #dynamicIslandToast {
-      transition:
-        transform 0.45s var(--ease-spring),
-        opacity 0.3s var(--ease-apple),
-        max-width 0.4s var(--ease-spring);
+      transition: transform 0.4s var(--ease-spring), opacity 0.25s var(--ease-apple);
     }
 
-    /* Tab Content Entrance */
+    /* Smooth Tab Entrance */
     .tab-pane-enter {
-      animation: tabFadeIn 0.35s var(--ease-apple) forwards;
+      animation: tabFadeIn 0.32s var(--ease-apple) forwards;
     }
     @keyframes tabFadeIn {
-      from { opacity: 0; transform: translateY(8px); }
+      from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
     }
-
-    /* Keynote Floor Reflection */
-    .keynote-floor-glow {
-      background: radial-gradient(ellipse at center, rgba(10, 132, 255, 0.25) 0%, rgba(191, 90, 242, 0.12) 40%, transparent 72%);
-    }
   </style>
-  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 </head>
 
-<body class="bg-[#F5F5F7] text-[#1D1D1F] dark:bg-[#000000] dark:text-[#F5F5F7] min-h-screen flex flex-col selection:bg-[#0A84FF]/30">
+<body class="text-[#1D1D1F] dark:text-[#F5F5F7] flex flex-col selection:bg-[#0A84FF]/30">
 
-  <!-- ==================== DYNAMIC ISLAND NOTIFICATION PILL ==================== -->
-  <div class="fixed top-3 left-1/2 -translate-x-1/2 z-[70] pointer-events-none">
-    <div id="dynamicIslandToast" class="opacity-0 -translate-y-6 scale-90 flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-black text-white shadow-[0_12px_36px_rgba(0,0,0,0.45)] border border-white/15">
+  <!-- ==================== DYNAMIC APPLE MESH GRADIENT BACKDROP ==================== -->
+  <div class="app-backdrop" aria-hidden="true"></div>
+
+  <!-- ==================== DYNAMIC ISLAND TOAST ==================== -->
+  <div class="fixed top-3 left-1/2 -translate-x-1/2 z-50 pointer-events-none" style="top: calc(12px + env(safe-area-inset-top));">
+    <div id="dynamicIslandToast" class="opacity-0 -translate-y-6 scale-90 flex items-center gap-2.5 px-4 py-2 rounded-full bg-black text-white shadow-[0_14px_38px_rgba(0,0,0,0.48)] border border-white/15">
       <span id="islandIcon" class="w-5 h-5 rounded-full flex items-center justify-center bg-[#34C759]/20 text-[#34C759] shrink-0">
         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
       </span>
-      <span id="islandText" class="text-xs font-semibold tracking-tight whitespace-nowrap pr-1">Disimpan</span>
+      <span id="islandText" class="text-xs font-semibold tracking-tight whitespace-nowrap pr-1">Saved</span>
     </div>
   </div>
 
-  <!-- ==================== OPENING KEYNOTE HERO SPLASH (1.2s AUTO-DISMISS) ==================== -->
-  <div id="keynoteSplash" class="fixed inset-0 z-[60] flex flex-col items-center justify-center bg-black text-white px-6 transition-all duration-700" style="transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);">
-    <div class="absolute inset-0 overflow-hidden pointer-events-none">
-      <div class="animate-aura absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[520px] h-[520px] rounded-full bg-gradient-to-tr from-[#0A84FF]/30 via-[#5E5CE6]/25 to-[#BF5AF2]/30 blur-[110px]"></div>
-    </div>
-    <div class="relative z-10 text-center space-y-3 max-w-md">
-      <div class="animate-keynote-1 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-semibold tracking-wide text-white/85 uppercase">
-        <span class="w-1.5 h-1.5 rounded-full bg-[#0A84FF]"></span>
-        Direka untuk iOS & Android
-      </div>
-      <h1 class="animate-keynote-2 text-4xl sm:text-5xl font-bold tracking-display bg-gradient-to-b from-white to-white/65 bg-clip-text text-transparent">
-        LockGrid Pro
-      </h1>
-      <p class="animate-keynote-3 text-sm sm:text-base text-white/60 font-medium">
-        Jadual peribadi anda. Sempurna di skrin kunci.
-      </p>
-    </div>
-  </div>
-
-  <!-- ==================== FULLSCREEN KEYNOTE SHOWCASE MODAL ==================== -->
-  <div id="keynoteModal" class="fixed inset-0 z-50 hidden flex-col items-center justify-between bg-black/95 text-white p-6 overflow-hidden transition-opacity duration-500">
-    <!-- Ambient Stage Lighting -->
-    <div class="absolute inset-0 pointer-events-none overflow-hidden">
-      <div class="animate-aura absolute top-1/4 left-1/2 -translate-x-1/2 w-[680px] h-[420px] rounded-full bg-gradient-to-r from-[#0A84FF]/25 via-[#5E5CE6]/20 to-[#FF375F]/20 blur-[120px]"></div>
-      <div class="keynote-floor-glow absolute bottom-0 left-1/2 -translate-x-1/2 w-[560px] h-[160px] blur-2xl"></div>
-    </div>
-
-    <!-- Keynote Top Bar -->
-    <div class="relative z-10 w-full max-w-5xl flex items-center justify-between">
-      <div class="flex items-center gap-2.5">
-        <span class="w-2 h-2 rounded-full bg-[#34C759] animate-pulse"></span>
-        <span class="text-xs font-semibold tracking-wide uppercase text-white/70">Mod Keynote — Pratonton Sinematik</span>
-      </div>
-      <button id="btnCloseKeynote" class="px-4 py-2 rounded-full text-xs font-semibold bg-white/10 hover:bg-white/20 border border-white/15 text-white transition active:scale-[0.96]">
-        Tutup (ESC)
-      </button>
-    </div>
-
-    <!-- Center Floating 3D Phone -->
-    <div class="relative z-10 flex flex-col lg:flex-row items-center justify-center gap-10 lg:gap-16 my-auto py-4">
-      <div class="text-center lg:text-left max-w-sm space-y-3">
-        <p class="text-xs font-semibold uppercase tracking-widest text-[#0A84FF]">LockGrid Studio</p>
-        <h2 class="text-3xl sm:text-4xl font-bold tracking-display leading-tight bg-gradient-to-b from-white to-white/65 bg-clip-text text-transparent">
-          Jadual anda, sentiasa dalam pandangan.
-        </h2>
-        <p class="text-sm text-white/60 leading-relaxed">
-          Dirender pada resolusi HD penuh dengan zon selamat jam iOS yang tepat. Sedia untuk dimuat turun dan ditetapkan sebagai wallpaper skrin kunci.
-        </p>
-        <div class="pt-2 flex flex-wrap items-center justify-center lg:justify-start gap-2.5">
-          <button id="btnKeynoteDownload" class="px-5 py-2.5 rounded-full text-xs font-semibold bg-[#0A84FF] hover:bg-[#0077ED] text-white shadow-lg shadow-[#0A84FF]/30 transition active:scale-[0.97]">
-            Muat Turun Wallpaper HD
-          </button>
-        </div>
-      </div>
-
-      <!-- Cloned Showcase Phone -->
-      <div class="iphone-stage">
-        <div class="iphone-titanium animate-float-phone">
-          <div class="iphone-btn-left-1"></div>
-          <div class="iphone-btn-left-2"></div>
-          <div class="iphone-btn-left-3"></div>
-          <div class="iphone-btn-right"></div>
-          <div id="keynotePhoneScreen" class="relative overflow-hidden rounded-[41px] bg-black w-[250px] sm:w-[275px]" style="aspect-ratio: 1290 / 2796;">
-            <canvas id="keynoteCanvas" width="1290" height="2796" class="w-full h-full block object-cover"></canvas>
-            <!-- Authentic iOS Lockscreen Overlay -->
-            <div class="pointer-events-none absolute inset-0 flex flex-col justify-between p-4 text-white select-none">
-              <div>
-                <div class="flex items-center justify-between px-2 pt-0.5 text-[10px] font-semibold tabular-nums">
-                  <span>9:41</span>
-                  <div class="w-[74px] h-[20px] bg-black rounded-full mx-auto"></div>
-                  <div class="flex items-center gap-1">
-                    <span class="text-[9px] font-bold">5G</span>
-                    <svg class="w-4 h-3" viewBox="0 0 24 14" fill="currentColor"><rect x="1" y="2" width="18" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="3" y="4" width="13" height="6" rx="1"/><path d="M21 5v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-                  </div>
-                </div>
-                <div class="text-center mt-5 drop-shadow-[0_2px_12px_rgba(0,0,0,0.4)]">
-                  <div class="text-[12px] font-medium tracking-tight opacity-95">Selasa, 8 Disember</div>
-                  <div class="text-[56px] font-bold leading-none tracking-tight tabular-nums mt-0.5">9:41</div>
-                </div>
-              </div>
-              <div class="pb-1">
-                <div class="flex items-center justify-between px-4 mb-3">
-                  <div class="w-9 h-9 rounded-full bg-black/35 backdrop-blur-md border border-white/15 flex items-center justify-center">
-                    <svg class="w-4 h-4 text-white/90" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M12 2v2M7 7h10l-1 6H8L7 7z"/></svg>
-                  </div>
-                  <div class="w-9 h-9 rounded-full bg-black/35 backdrop-blur-md border border-white/15 flex items-center justify-center">
-                    <svg class="w-4 h-4 text-white/90" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-                  </div>
-                </div>
-                <div class="w-24 h-1 bg-white/85 rounded-full mx-auto"></div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="relative z-10 text-[11px] text-white/40">
-      Tekan ESC atau butang Tutup untuk kembali ke studio
-    </div>
-  </div>
-
-  <!-- ==================== APPLE FROSTED GLASS NAVBAR ==================== -->
-  <header class="sticky top-0 z-30 apple-glass bg-white/75 dark:bg-[#161617]/75 border-b border-black/[0.06] dark:border-white/[0.08]">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+  <!-- ==================== APPLE FROSTED GLASS HEADER ==================== -->
+  <header class="apple-header sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
       <!-- Brand -->
       <div class="flex items-center gap-2.5">
-        <div class="w-8 h-8 rounded-[10px] bg-gradient-to-b from-[#0A84FF] to-[#5E5CE6] flex items-center justify-center text-white shadow-sm">
+        <div class="w-8 h-8 rounded-[10px] bg-gradient-to-br from-[#0A84FF] via-[#5E5CE6] to-[#BF5AF2] flex items-center justify-center text-white shadow-md shadow-[#5E5CE6]/30">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <rect x="6" y="2" width="12" height="20" rx="3"></rect>
             <path d="M9.5 7.5h5M9.5 11.5h5M9.5 15.5h3"></path>
           </svg>
         </div>
-        <div class="flex items-baseline gap-2">
-          <span class="text-[17px] font-semibold tracking-display">LockGrid</span>
-          <span class="hidden sm:inline-block text-[11px] font-medium px-2 py-0.5 rounded-full bg-black/[0.05] dark:bg-white/[0.09] text-black/60 dark:text-white/60">Pro</span>
+        <div>
+          <span class="text-[17px] font-semibold tracking-display block leading-none">Edu LockScreen</span>
+          <span class="text-[10px] font-medium opacity-55 hidden sm:block mt-0.5">Apple-Style Timetable Studio</span>
         </div>
       </div>
 
-      <!-- Right Actions -->
+      <!-- Right Controls -->
       <div class="flex items-center gap-2">
-        <!-- Mod Keynote Button -->
-        <button id="btnOpenKeynote" class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-black/[0.05] hover:bg-black/[0.09] dark:bg-white/[0.09] dark:hover:bg-white/[0.15] transition active:scale-[0.97]">
-          <svg class="w-3.5 h-3.5 text-[#0A84FF]" fill="currentColor" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>
-          Mod Keynote
+        <!-- Keynote Presentation Mode Button -->
+        <button id="btnKeynoteOpen" title="Keynote Presentation Mode" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-black/[0.06] hover:bg-black/[0.11] dark:bg-white/[0.10] dark:hover:bg-white/[0.16] transition active:scale-[0.97]">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+          <span>Keynote</span>
         </button>
 
-        <!-- Light / Dark Segmented Toggle -->
-        <div class="flex items-center p-0.5 rounded-full bg-black/[0.06] dark:bg-white/[0.10] border border-black/[0.04] dark:border-white/[0.06]">
-          <button id="btnModeLight" title="Mod Cerah" class="p-1.5 rounded-full text-black/60 dark:text-white/50 transition">
+        <!-- Tactile iOS Light / Dark Mode Toggle -->
+        <div class="flex items-center p-0.5 rounded-full bg-black/[0.07] dark:bg-white/[0.11] border border-black/[0.05] dark:border-white/[0.08]">
+          <button id="btnModeLight" title="Light Mode" class="p-1.5 rounded-full transition">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
           </button>
-          <button id="btnModeDark" title="Mod Gelap" class="p-1.5 rounded-full bg-white dark:bg-[#3A3A3C] text-black dark:text-white shadow-sm transition">
+          <button id="btnModeDark" title="Dark Mode" class="p-1.5 rounded-full transition">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
           </button>
         </div>
 
-        <!-- Primary Download Pill -->
-        <button id="btnDownloadTop" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#0A84FF] hover:bg-[#0077ED] text-white shadow-sm transition active:scale-[0.97]">
+        <!-- Primary Download Button -->
+        <button id="btnDownloadTop" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-gradient-to-r from-[#0A84FF] to-[#5E5CE6] hover:opacity-95 text-white shadow-md shadow-[#0A84FF]/25 transition active:scale-[0.97]">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          <span class="hidden sm:inline">Muat Turun HD</span>
-          <span class="sm:hidden">Muat Turun</span>
+          <span class="hidden sm:inline">Download HD PNG</span>
+          <span class="sm:hidden">Save PNG</span>
         </button>
       </div>
     </div>
 
-    <!-- Mobile View Switcher (Editor vs Pratonton) -->
+    <!-- Mobile 3-Tab Navigation (Timetable / Style / Preview) -->
     <div class="lg:hidden px-4 pb-2.5 pt-1">
-      <div id="mobileSeg" class="ios-segmented grid-cols-2 bg-black/[0.06] dark:bg-white/[0.10]">
-        <div id="mobileSegThumb" class="ios-segmented-thumb bg-white dark:bg-[#3A3A3C] w-[calc(50%-3px)]"></div>
-        <button data-mobile-view="editor" class="relative z-10 py-1.5 text-xs font-semibold text-center">Editor Jadual</button>
-        <button data-mobile-view="preview" class="relative z-10 py-1.5 text-xs font-semibold text-center opacity-60">Pratonton iPhone</button>
+      <div id="mobileNavSeg" class="ios-segmented grid-cols-3 bg-black/[0.06] dark:bg-white/[0.10]">
+        <div id="mobileNavThumb" class="ios-segmented-thumb bg-white dark:bg-[#3A3A3C] w-[calc(33.333%-2px)]"></div>
+        <button data-mobile-tab="timetable" class="relative z-10 py-1.5 text-xs font-semibold text-center">Timetable</button>
+        <button data-mobile-tab="appearance" class="relative z-10 py-1.5 text-xs font-semibold text-center opacity-60">Style</button>
+        <button data-mobile-tab="preview" class="relative z-10 py-1.5 text-xs font-semibold text-center opacity-60">Preview</button>
       </div>
     </div>
   </header>
 
-  <!-- ==================== MAIN STUDIO LAYOUT ==================== -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
+  <!-- ==================== MAIN WORKSPACE ==================== -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
 
-    <!-- ==================== LEFT PANEL: iOS CONTROLS ==================== -->
-    <section id="panelEditor" class="lg:col-span-7 flex flex-col gap-5">
+    <!-- ==================== LEFT COLUMN: STREAMLINED TIMETABLE & STYLE EDITOR ==================== -->
+    <section id="editorColumn" class="lg:col-span-7 flex flex-col gap-5">
 
-      <!-- Main iOS Segmented Control (Jadual / Gaya & Tema / Latar & Saiz) -->
-      <div id="mainTabSeg" class="ios-segmented grid-cols-3 bg-black/[0.06] dark:bg-[#1C1C1E] border border-black/[0.04] dark:border-white/[0.06]">
-        <div id="mainTabThumb" class="ios-segmented-thumb bg-white dark:bg-[#3A3A3C] w-[calc(33.333%-2px)]"></div>
-        <button data-tab="jadual" class="relative z-10 py-2 text-xs sm:text-[13px] font-semibold text-center transition">Jadual</button>
-        <button data-tab="gaya" class="relative z-10 py-2 text-xs sm:text-[13px] font-semibold text-center opacity-60 transition">Gaya & Tema</button>
-        <button data-tab="latar" class="relative z-10 py-2 text-xs sm:text-[13px] font-semibold text-center opacity-60 transition">Latar & Saiz</button>
+      <!-- Desktop Sub-Tab Switcher (Timetable / Wallpaper & Style) -->
+      <div id="desktopTabSeg" class="hidden lg:grid ios-segmented grid-cols-2 glass-panel p-1">
+        <div id="desktopTabThumb" class="ios-segmented-thumb bg-white dark:bg-[#3A3A3C] w-[calc(50%-4px)]"></div>
+        <button data-desktop-tab="timetable" class="relative z-10 py-2 text-[13px] font-semibold text-center transition">Timetable Editor</button>
+        <button data-desktop-tab="appearance" class="relative z-10 py-2 text-[13px] font-semibold text-center opacity-60 transition">Wallpaper &amp; Style</button>
       </div>
 
-      <!-- ==================== TAB 1: JADUAL ==================== -->
-      <div id="paneJadual" class="tab-pane-enter space-y-5">
+      <!-- ==================== PANEL 1: TIMETABLE EDITOR ==================== -->
+      <div id="paneTimetable" class="tab-pane-enter space-y-5">
 
-        <!-- Inset Grouped Card: Kumpulan Hari & Contoh Pantas -->
-        <div class="rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.05] dark:border-white/[0.07] p-4 sm:p-5 space-y-4 shadow-[0_2px_12px_rgba(0,0,0,0.03)]">
-          <div class="flex items-center justify-between">
-            <h2 class="text-[13px] font-semibold uppercase tracking-wide text-black/45 dark:text-white/45">Kumpulan Hari</h2>
-            <button id="btnClearAll" class="text-xs font-medium text-[#FF453A] hover:opacity-80 transition active:scale-95">Kosongkan Jadual</button>
+        <!-- Role, Workweek & Quick-Start Presets Card -->
+        <div class="glass-panel rounded-2xl overflow-hidden">
+          <div class="panel-gradient-header px-4 sm:px-5 py-3 flex items-center justify-between">
+            <span class="text-[11px] font-semibold uppercase tracking-wider opacity-70">Workspace Profile</span>
+            <span id="roleBadge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#0A84FF]/15 text-[#0A84FF] dark:text-[#64D2FF]">Educator Mode</span>
           </div>
 
-          <!-- iOS Segmented Control for Day Presets -->
-          <div id="dayGroupSeg" class="ios-segmented grid-cols-3 bg-black/[0.05] dark:bg-black/40">
-            <div id="dayGroupThumb" class="ios-segmented-thumb bg-white dark:bg-[#3A3A3C] w-[calc(33.333%-2px)]"></div>
-            <button data-daygroup="mon-fri" class="relative z-10 py-1.5 text-xs font-semibold text-center">Isnin – Jumaat</button>
-            <button data-daygroup="sun-thu" class="relative z-10 py-1.5 text-xs font-semibold text-center opacity-60">Ahad – Khamis</button>
-            <button data-daygroup="mon-sun" class="relative z-10 py-1.5 text-xs font-semibold text-center opacity-60">7 Hari</button>
-          </div>
+          <div class="p-4 sm:p-5 space-y-4">
+            <!-- Role Switcher: Teacher vs University Student -->
+            <div id="roleSeg" class="ios-segmented grid-cols-2 bg-black/[0.05] dark:bg-black/40">
+              <div id="roleThumb" class="ios-segmented-thumb bg-white dark:bg-[#3A3A3C] w-[calc(50%-3px)]"></div>
+              <button data-role="teacher" class="relative z-10 py-2 text-xs sm:text-[13px] font-semibold text-center">Teacher</button>
+              <button data-role="student" class="relative z-10 py-2 text-xs sm:text-[13px] font-semibold text-center opacity-60">University Student</button>
+            </div>
 
-          <!-- Quick Sample Presets -->
-          <div class="pt-1 border-t border-black/[0.06] dark:border-white/[0.07]">
-            <p class="text-[11px] font-medium text-black/45 dark:text-white/45 mb-2">Templat Contoh Pantas</p>
-            <div class="flex flex-wrap gap-2">
-              <button data-preset="uni" class="preset-btn px-3 py-1.5 rounded-full text-xs font-medium bg-black/[0.05] hover:bg-black/[0.09] dark:bg-white/[0.08] dark:hover:bg-white/[0.14] transition active:scale-[0.97]">
-                Jadual Universiti
-              </button>
-              <button data-preset="sekolah" class="preset-btn px-3 py-1.5 rounded-full text-xs font-medium bg-black/[0.05] hover:bg-black/[0.09] dark:bg-white/[0.08] dark:hover:bg-white/[0.14] transition active:scale-[0.97]">
-                Jadual Sekolah
-              </button>
-              <button data-preset="produktif" class="preset-btn px-3 py-1.5 rounded-full text-xs font-medium bg-black/[0.05] hover:bg-black/[0.09] dark:bg-white/[0.08] dark:hover:bg-white/[0.14] transition active:scale-[0.97]">
-                Rutin Produktif
-              </button>
+            <!-- Workweek & Quick-Start Presets -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
+              <div>
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="text-[11px] font-semibold uppercase tracking-wide opacity-55">Workweek</span>
+                  <button id="btnClearAll" class="text-[11px] font-semibold text-[#FF453A] hover:opacity-80 transition">Clear All</button>
+                </div>
+                <div id="weekSeg" class="ios-segmented grid-cols-2 bg-black/[0.05] dark:bg-black/40">
+                  <div id="weekThumb" class="ios-segmented-thumb bg-white dark:bg-[#3A3A3C] w-[calc(50%-3px)]"></div>
+                  <button data-week="mon-fri" class="relative z-10 py-1.5 text-xs font-semibold text-center">Mon – Fri</button>
+                  <button data-week="sun-thu" class="relative z-10 py-1.5 text-xs font-semibold text-center opacity-60">Sun – Thu</button>
+                </div>
+              </div>
+
+              <div>
+                <span class="block text-[11px] font-semibold uppercase tracking-wide opacity-55 mb-1.5">Header Subtitle</span>
+                <input type="text" id="inputHeaderTitle" maxlength="34" placeholder="e.g., Semester 1 • 2026" class="apple-input w-full px-3 py-1.5 rounded-xl text-xs font-medium" />
+              </div>
+            </div>
+
+            <!-- 4 One-Click Quick-Start Presets -->
+            <div class="pt-3 border-t border-black/[0.06] dark:border-white/[0.07]">
+              <p class="text-[11px] font-semibold uppercase tracking-wide opacity-55 mb-2">Quick-Start Presets</p>
+              <div class="grid grid-cols-2 gap-2">
+                <button data-template="teacher-mf" class="template-btn px-3 py-2 rounded-xl text-xs font-medium text-left bg-white/60 hover:bg-white/95 dark:bg-white/[0.06] dark:hover:bg-white/[0.12] border border-black/[0.06] dark:border-white/[0.08] transition active:scale-[0.98]">
+                  Teacher (Mon–Fri)
+                </button>
+                <button data-template="teacher-st" class="template-btn px-3 py-2 rounded-xl text-xs font-medium text-left bg-white/60 hover:bg-white/95 dark:bg-white/[0.06] dark:hover:bg-white/[0.12] border border-black/[0.06] dark:border-white/[0.08] transition active:scale-[0.98]">
+                  Teacher (Sun–Thu)
+                </button>
+                <button data-template="student-mf" class="template-btn px-3 py-2 rounded-xl text-xs font-medium text-left bg-white/60 hover:bg-white/95 dark:bg-white/[0.06] dark:hover:bg-white/[0.12] border border-black/[0.06] dark:border-white/[0.08] transition active:scale-[0.98]">
+                  Uni Student (Mon–Fri)
+                </button>
+                <button data-template="student-st" class="template-btn px-3 py-2 rounded-xl text-xs font-medium text-left bg-white/60 hover:bg-white/95 dark:bg-white/[0.06] dark:hover:bg-white/[0.12] border border-black/[0.06] dark:border-white/[0.08] transition active:scale-[0.98]">
+                  Uni Student (Sun–Thu)
+                </button>
+              </div>
             </div>
           </div>
         </div>
 
-        <!-- Inset Grouped Card: Tambah / Sunting Aktiviti -->
-        <div class="rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.05] dark:border-white/[0.07] p-4 sm:p-5 shadow-[0_2px_12px_rgba(0,0,0,0.03)]">
-          <div class="flex items-center justify-between mb-4">
-            <h2 id="formHeading" class="text-[13px] font-semibold uppercase tracking-wide text-black/45 dark:text-white/45">Tambah Aktiviti</h2>
-            <button id="btnCancelEdit" class="hidden text-xs font-medium text-[#0A84FF] hover:opacity-80">Batal Suntingan</button>
+        <!-- Luminous Gradient Add / Edit Class Form -->
+        <div class="editor-form-surface rounded-2xl overflow-hidden">
+          <div class="panel-gradient-header px-4 sm:px-5 py-3 flex items-center justify-between">
+            <h2 id="formHeading" class="text-[11px] font-semibold uppercase tracking-wider opacity-75">Add Class / Session</h2>
+            <button id="btnCancelEdit" class="hidden text-xs font-semibold text-[#0A84FF] dark:text-[#64D2FF] hover:opacity-80">Cancel Edit</button>
           </div>
 
-          <form id="slotForm" class="space-y-3.5">
-            <input type="hidden" id="editSlotId" value="" />
+          <form id="entryForm" class="p-4 sm:p-5 space-y-4">
+            <input type="hidden" id="editEntryId" value="" />
+
+            <!-- Interactive Gradient Day Selector Pills -->
+            <div>
+              <label class="block text-[11px] font-semibold uppercase tracking-wide opacity-55 mb-2">Select Day</label>
+              <div id="dayPillContainer" class="flex flex-wrap gap-1.5"></div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[11px] font-medium opacity-65 mb-1">Start Time</label>
+                <input type="time" id="entryStart" required value="08:30" class="apple-input w-full px-3 py-2.5 rounded-xl text-sm tabular-nums" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium opacity-65 mb-1">End Time</label>
+                <input type="time" id="entryEnd" required value="10:00" class="apple-input w-full px-3 py-2.5 rounded-xl text-sm tabular-nums" />
+              </div>
+            </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
-                <label class="block text-[11px] font-medium text-black/50 dark:text-white/50 mb-1">Hari</label>
-                <select id="slotDay" required class="w-full px-3 py-2.5 rounded-xl text-sm bg-black/[0.04] dark:bg-[#2C2C2E] border border-transparent focus:border-[#0A84FF] outline-none transition"></select>
+                <label id="lblTitle" class="block text-[11px] font-medium opacity-65 mb-1">Subject</label>
+                <input type="text" id="entryTitle" required maxlength="42" placeholder="e.g., Physics" class="apple-input w-full px-3 py-2.5 rounded-xl text-sm" />
               </div>
               <div>
-                <label class="block text-[11px] font-medium text-black/50 dark:text-white/50 mb-1">Masa Mula</label>
-                <input type="time" id="slotStart" required value="08:30" class="w-full px-3 py-2.5 rounded-xl text-sm tabular-nums bg-black/[0.04] dark:bg-[#2C2C2E] border border-transparent focus:border-[#0A84FF] outline-none transition" />
+                <label id="lblDetail" class="block text-[11px] font-medium opacity-65 mb-1">Class / Grade</label>
+                <input type="text" id="entryDetail" maxlength="36" placeholder="e.g., 5 Science 1" class="apple-input w-full px-3 py-2.5 rounded-xl text-sm" />
               </div>
               <div>
-                <label class="block text-[11px] font-medium text-black/50 dark:text-white/50 mb-1">Masa Tamat</label>
-                <input type="time" id="slotEnd" required value="10:00" class="w-full px-3 py-2.5 rounded-xl text-sm tabular-nums bg-black/[0.04] dark:bg-[#2C2C2E] border border-transparent focus:border-[#0A84FF] outline-none transition" />
+                <label id="lblLocation" class="block text-[11px] font-medium opacity-65 mb-1">Room</label>
+                <input type="text" id="entryLocation" maxlength="32" placeholder="e.g., Lab 2" class="apple-input w-full px-3 py-2.5 rounded-xl text-sm" />
               </div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label class="block text-[11px] font-medium text-black/50 dark:text-white/50 mb-1">Nama Subjek / Aktiviti</label>
-                <input type="text" id="slotTitle" required maxlength="45" placeholder="cth: Reka Bentuk Interaksi" class="w-full px-3 py-2.5 rounded-xl text-sm bg-black/[0.04] dark:bg-[#2C2C2E] border border-transparent focus:border-[#0A84FF] outline-none transition" />
-              </div>
-              <div>
-                <label class="block text-[11px] font-medium text-black/50 dark:text-white/50 mb-1">Lokasi / Bilik <span class="opacity-60">(pilihan)</span></label>
-                <input type="text" id="slotLocation" maxlength="35" placeholder="cth: Dewan Kuliah 3" class="w-full px-3 py-2.5 rounded-xl text-sm bg-black/[0.04] dark:bg-[#2C2C2E] border border-transparent focus:border-[#0A84FF] outline-none transition" />
-              </div>
-            </div>
-
-            <!-- iOS System Accent Colors -->
+            <!-- Accent Color Tag Picker -->
             <div>
-              <label class="block text-[11px] font-medium text-black/50 dark:text-white/50 mb-2">Warna Tag iOS</label>
+              <label class="block text-[11px] font-medium opacity-65 mb-2">Color Tag</label>
               <div id="colorPicker" class="flex flex-wrap items-center gap-2.5"></div>
             </div>
 
-            <button type="submit" id="btnSubmitSlot" class="w-full py-2.5 px-4 rounded-xl text-sm font-semibold bg-[#0A84FF] hover:bg-[#0077ED] text-white transition active:scale-[0.98] shadow-sm">
-              Tambah ke Jadual
+            <button type="submit" id="btnSubmitEntry" class="w-full py-2.5 px-4 rounded-xl text-sm font-semibold bg-gradient-to-r from-[#0A84FF] via-[#5E5CE6] to-[#0A84FF] bg-[length:200%_100%] hover:bg-right text-white transition-all duration-300 active:scale-[0.98] shadow-md shadow-[#0A84FF]/25">
+              Add to Timetable
             </button>
           </form>
         </div>
 
-        <!-- Inset Grouped List: Senarai Aktiviti -->
-        <div class="rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.05] dark:border-white/[0.07] p-4 sm:p-5 shadow-[0_2px_12px_rgba(0,0,0,0.03)]">
-          <div class="flex items-center justify-between mb-3">
-            <h2 class="text-[13px] font-semibold uppercase tracking-wide text-black/45 dark:text-white/45">Senarai Aktiviti</h2>
-            <span id="slotCountPill" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold tabular-nums bg-black/[0.05] dark:bg-white/[0.09] text-black/60 dark:text-white/60">0 slot</span>
+        <!-- Scheduled Classes List -->
+        <div class="glass-panel rounded-2xl overflow-hidden">
+          <div class="panel-gradient-header px-4 sm:px-5 py-3 flex items-center justify-between">
+            <h2 class="text-[11px] font-semibold uppercase tracking-wider opacity-70">Scheduled Classes</h2>
+            <span id="entryCountPill" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold tabular-nums bg-black/[0.06] dark:bg-white/[0.10]">0 classes</span>
           </div>
-          <div id="slotList" class="space-y-4 max-h-[420px] overflow-y-auto pr-1"></div>
-        </div>
-
-        <!-- Sandaran JSON -->
-        <div class="flex items-center gap-2.5">
-          <button id="btnExportJson" class="flex-1 py-2.5 rounded-xl text-xs font-semibold bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] hover:bg-black/[0.02] dark:hover:bg-white/[0.04] transition active:scale-[0.98]">
-            Eksport Sandaran JSON
-          </button>
-          <label class="flex-1 py-2.5 rounded-xl text-xs font-semibold text-center cursor-pointer bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] hover:bg-black/[0.02] dark:hover:bg-white/[0.04] transition active:scale-[0.98]">
-            Import JSON
-            <input type="file" id="inputImportJson" accept=".json" class="hidden" />
-          </label>
+          <div id="entryList" class="p-4 sm:p-5 space-y-4 max-h-[420px] overflow-y-auto"></div>
         </div>
       </div>
 
-      <!-- ==================== TAB 2: GAYA & TEMA ==================== -->
-      <div id="paneGaya" class="hidden tab-pane-enter space-y-5">
+      <!-- ==================== PANEL 2: WALLPAPER & STYLE ==================== -->
+      <div id="paneAppearance" class="hidden tab-pane-enter space-y-5">
 
-        <!-- 7 Apple-Curated Themes -->
-        <div class="rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.05] dark:border-white/[0.07] p-4 sm:p-5 space-y-3.5">
-          <h2 class="text-[13px] font-semibold uppercase tracking-wide text-black/45 dark:text-white/45">Tema Wallpaper Pilihan Apple</h2>
-          <div id="themeGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+        <!-- 8 Apple Gradient Wallpaper Presets -->
+        <div class="glass-panel rounded-2xl overflow-hidden">
+          <div class="panel-gradient-header px-4 sm:px-5 py-3 flex items-center justify-between">
+            <h2 class="text-[11px] font-semibold uppercase tracking-wider opacity-70">Apple Gradient Wallpapers</h2>
+            <span class="text-[11px] opacity-55">8 Presets</span>
+          </div>
+          <div id="themeGrid" class="p-4 sm:p-5 grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
         </div>
 
-        <!-- Gaya Susun Atur & Kepadatan -->
-        <div class="rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.05] dark:border-white/[0.07] p-4 sm:p-5 space-y-4">
-          <div>
-            <h2 class="text-[13px] font-semibold uppercase tracking-wide text-black/45 dark:text-white/45 mb-2.5">Gaya Jadual Lockscreen</h2>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-              <button data-style="glass" class="style-btn p-3 rounded-xl border text-left transition active:scale-[0.98]">
-                <div class="text-xs font-semibold">Kad Kaca iOS</div>
-                <div class="text-[11px] opacity-60 mt-0.5">Frosted glass moden</div>
-              </button>
-              <button data-style="minimal" class="style-btn p-3 rounded-xl border text-left transition active:scale-[0.98]">
-                <div class="text-xs font-semibold">Minimalis Garis</div>
-                <div class="text-[11px] opacity-60 mt-0.5">Bersih & ringan</div>
-              </button>
-              <button data-style="grid" class="style-btn p-3 rounded-xl border text-left transition active:scale-[0.98]">
-                <div class="text-xs font-semibold">Grid Moden</div>
-                <div class="text-[11px] opacity-60 mt-0.5">Blok masa mingguan</div>
-              </button>
-            </div>
-          </div>
-
-          <div class="pt-3 border-t border-black/[0.06] dark:border-white/[0.07]">
-            <div class="flex items-center justify-between mb-2">
-              <span class="text-xs font-medium">Kepadatan Susun Atur</span>
-            </div>
-            <div class="grid grid-cols-3 gap-2">
-              <button data-density="compact" class="density-btn py-2 rounded-xl text-xs font-semibold border transition">Kompak</button>
-              <button data-density="balanced" class="density-btn py-2 rounded-xl text-xs font-semibold border transition">Seimbang</button>
-              <button data-density="spacious" class="density-btn py-2 rounded-xl text-xs font-semibold border transition">Luas</button>
-            </div>
-          </div>
-
-          <div class="pt-3 border-t border-black/[0.06] dark:border-white/[0.07] space-y-3.5">
-            <div>
-              <div class="flex justify-between text-xs mb-1.5">
-                <span class="font-medium">Saiz Tipografi SF Pro</span>
-                <span id="valFontScale" class="tabular-nums opacity-60 font-semibold">100%</span>
-              </div>
-              <input type="range" id="rangeFontScale" min="80" max="125" step="5" value="100" class="ios-slider" />
-            </div>
-            <div>
-              <div class="flex justify-between text-xs mb-1.5">
-                <span class="font-medium">Kelegapan Kad Kaca</span>
-                <span id="valCardOpacity" class="tabular-nums opacity-60 font-semibold">72%</span>
-              </div>
-              <input type="range" id="rangeCardOpacity" min="20" max="95" value="72" class="ios-slider" />
-            </div>
-          </div>
-        </div>
-
-        <!-- Tajuk & Motto Peribadi -->
-        <div class="rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.05] dark:border-white/[0.07] p-4 sm:p-5 space-y-3">
-          <h2 class="text-[13px] font-semibold uppercase tracking-wide text-black/45 dark:text-white/45">Tajuk & Nota Peribadi</h2>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="block text-[11px] font-medium text-black/50 dark:text-white/50 mb-1">Tajuk Atas</label>
-              <input type="text" id="inputHeaderTitle" maxlength="32" placeholder="Semester 2 • 2026" class="w-full px-3 py-2.5 rounded-xl text-sm bg-black/[0.04] dark:bg-[#2C2C2E] border border-transparent focus:border-[#0A84FF] outline-none" />
-            </div>
-            <div>
-              <label class="block text-[11px] font-medium text-black/50 dark:text-white/50 mb-1">Motto / Nota Kaki</label>
-              <input type="text" id="inputFooterQuote" maxlength="50" placeholder="Fokus hari ini, kejayaan esok." class="w-full px-3 py-2.5 rounded-xl text-sm bg-black/[0.04] dark:bg-[#2C2C2E] border border-transparent focus:border-[#0A84FF] outline-none" />
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- ==================== TAB 3: LATAR & SAIZ ==================== -->
-      <div id="paneLatar" class="hidden tab-pane-enter space-y-5">
-
-        <!-- Resolusi Eksport -->
-        <div class="rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.05] dark:border-white/[0.07] p-4 sm:p-5 space-y-3">
-          <h2 class="text-[13px] font-semibold uppercase tracking-wide text-black/45 dark:text-white/45">Resolusi Skrin (PNG HD)</h2>
-          <select id="selectResolution" class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-black/[0.04] dark:bg-[#2C2C2E] border border-transparent focus:border-[#0A84FF] outline-none">
-            <option value="1290x2796">iPhone Pro Max (1290 × 2796 px)</option>
-            <option value="1179x2556">iPhone Pro (1179 × 2556 px)</option>
-            <option value="1080x2400">Android FHD+ (1080 × 2400 px)</option>
-          </select>
-        </div>
-
-        <!-- Gambar Latar Tersuai (Drag & Drop) -->
-        <div class="rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.05] dark:border-white/[0.07] p-4 sm:p-5 space-y-4">
+        <!-- Custom Background Image with Blur & Dim Controls -->
+        <div class="glass-panel rounded-2xl p-4 sm:p-5 space-y-3.5">
           <div class="flex items-center justify-between">
             <div>
-              <h2 class="text-[13px] font-semibold uppercase tracking-wide text-black/45 dark:text-white/45">Foto Latar Sendiri</h2>
-              <p class="text-[11px] opacity-55 mt-0.5">Seret & lepas gambar atau pilih dari peranti</p>
+              <h2 class="text-[11px] font-semibold uppercase tracking-wider opacity-70">Custom Background Image</h2>
+              <p class="text-[11px] opacity-55 mt-0.5">Upload your own photo with adjustable blur &amp; dim</p>
             </div>
-            <button id="btnRemoveBg" class="hidden text-xs font-semibold text-[#FF453A] hover:opacity-80">Buang Foto</button>
+            <button id="btnRemoveBg" class="hidden text-xs font-semibold text-[#FF453A] hover:opacity-80">Remove</button>
           </div>
 
-          <label id="dropZone" class="flex flex-col items-center justify-center gap-1.5 py-6 px-4 rounded-2xl border-2 border-dashed border-black/15 dark:border-white/15 hover:border-[#0A84FF] cursor-pointer transition text-center">
-            <svg class="w-6 h-6 text-[#0A84FF]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-            <span id="bgFileLabel" class="text-xs font-semibold">Pilih atau Seret Foto (JPG / PNG)</span>
+          <label class="flex items-center justify-center gap-2 py-4 px-4 rounded-xl border border-dashed border-black/20 dark:border-white/20 hover:border-[#0A84FF] cursor-pointer transition text-center bg-white/40 dark:bg-white/[0.03]">
+            <svg class="w-4 h-4 text-[#0A84FF]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            <span id="bgFileLabel" class="text-xs font-medium">Upload Background Photo (JPG / PNG)</span>
             <input type="file" id="inputBgImage" accept="image/*" class="hidden" />
           </label>
 
-          <div id="bgSliders" class="hidden space-y-3.5 pt-1">
+          <div id="bgControlsWrapper" class="hidden space-y-3 pt-1">
             <div>
               <div class="flex justify-between text-xs mb-1.5">
-                <span class="font-medium">Kabur Latar (Blur)</span>
-                <span id="valBgBlur" class="tabular-nums opacity-60 font-semibold">10px</span>
+                <span class="font-medium">Background Dim Overlay</span>
+                <span id="valBgDim" class="tabular-nums opacity-65 font-semibold">45%</span>
               </div>
-              <input type="range" id="rangeBgBlur" min="0" max="30" value="10" class="ios-slider" />
+              <input type="range" id="rangeBgDim" min="0" max="85" value="45" class="ios-slider" />
             </div>
             <div>
               <div class="flex justify-between text-xs mb-1.5">
-                <span class="font-medium">Kegelapan Latar (Dimming)</span>
-                <span id="valBgDim" class="tabular-nums opacity-60 font-semibold">40%</span>
+                <span class="font-medium">Background Blur</span>
+                <span id="valBgBlur" class="tabular-nums opacity-65 font-semibold">0 px</span>
               </div>
-              <input type="range" id="rangeBgDim" min="0" max="85" value="40" class="ios-slider" />
+              <input type="range" id="rangeBgBlur" min="0" max="40" value="0" class="ios-slider" />
             </div>
           </div>
         </div>
 
-        <!-- Zon Selamat Lockscreen -->
-        <div class="rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.05] dark:border-white/[0.07] p-4 sm:p-5 space-y-4">
+        <!-- Timetable Layout Styles & Spacing Options -->
+        <div class="glass-panel rounded-2xl p-4 sm:p-5 space-y-4">
           <div>
-            <h2 class="text-[13px] font-semibold uppercase tracking-wide text-black/45 dark:text-white/45">Zon Selamat Lockscreen</h2>
-            <p class="text-[11px] opacity-55 mt-0.5">Laraskan kedudukan menegak supaya tidak bertindih dengan jam & widget iOS</p>
+            <h2 class="text-[11px] font-semibold uppercase tracking-wider opacity-70 mb-2.5">Lockscreen Timetable Style</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <button data-style="glass" class="style-btn p-3 rounded-xl border text-left transition active:scale-[0.98]">
+                <div class="text-xs font-semibold">iOS Glass Cards</div>
+                <div class="text-[11px] opacity-60 mt-0.5">Frosted rounded cards</div>
+              </button>
+              <button data-style="minimal" class="style-btn p-3 rounded-xl border text-left transition active:scale-[0.98]">
+                <div class="text-xs font-semibold">Minimalist Lines</div>
+                <div class="text-[11px] opacity-60 mt-0.5">Clean borderless dividers</div>
+              </button>
+              <button data-style="grid" class="style-btn p-3 rounded-xl border text-left transition active:scale-[0.98]">
+                <div class="text-xs font-semibold">Modern Grid</div>
+                <div class="text-[11px] opacity-60 mt-0.5">2-column tile cards</div>
+              </button>
+            </div>
           </div>
 
-          <div>
-            <div class="flex justify-between text-xs mb-1.5">
-              <span class="font-medium">Jarak Atas (Zon Jam & Widget)</span>
-              <span id="valSafeTop" class="tabular-nums opacity-60 font-semibold">30%</span>
+          <div class="pt-3 border-t border-black/[0.06] dark:border-white/[0.08] space-y-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <div class="text-xs font-medium">Show Weekend (7 Days)</div>
+                <div class="text-[10px] opacity-55">Include Saturday &amp; Sunday in schedule</div>
+              </div>
+              <label class="ios-switch">
+                <input type="checkbox" id="toggleWeekend" />
+                <span class="ios-switch-slider"></span>
+              </label>
             </div>
-            <input type="range" id="rangeSafeTop" min="20" max="46" value="30" class="ios-slider" />
-          </div>
 
-          <div>
-            <div class="flex justify-between text-xs mb-1.5">
-              <span class="font-medium">Jarak Bawah (Zon Lampu Suluh & Kamera)</span>
-              <span id="valSafeBottom" class="tabular-nums opacity-60 font-semibold">13%</span>
+            <div class="flex items-center justify-between">
+              <div>
+                <div class="text-xs font-medium">Compact Mode Spacing</div>
+                <div class="text-[10px] opacity-55">Tighter rows for busy schedules</div>
+              </div>
+              <label class="ios-switch">
+                <input type="checkbox" id="toggleCompact" />
+                <span class="ios-switch-slider"></span>
+              </label>
             </div>
-            <input type="range" id="rangeSafeBottom" min="8" max="24" value="13" class="ios-slider" />
+
+            <div class="pt-2 border-t border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between gap-3">
+              <span class="text-xs font-medium">Time Format</span>
+              <div id="timeFormatSeg" class="ios-segmented grid-cols-2 w-44 bg-black/[0.06] dark:bg-black/40">
+                <div id="timeFormatThumb" class="ios-segmented-thumb bg-white dark:bg-[#3A3A3C] w-[calc(50%-3px)]"></div>
+                <button data-timefmt="12h" class="relative z-10 py-1 text-[11px] font-semibold text-center">12-Hour</button>
+                <button data-timefmt="24h" class="relative z-10 py-1 text-[11px] font-semibold text-center opacity-60">24-Hour</button>
+              </div>
+            </div>
           </div>
         </div>
       </div>
-
     </section>
 
-    <!-- ==================== RIGHT PANEL: STICKY KEYNOTE STAGE ==================== -->
-    <section id="panelPreview" class="hidden lg:flex lg:col-span-5 flex-col items-center lg:sticky lg:top-20 space-y-4">
+    <!-- ==================== RIGHT COLUMN: STICKY LIVE iPHONE PRO TITANIUM 3D PREVIEW ==================== -->
+    <section id="previewColumn" class="hidden lg:flex lg:col-span-5 flex-col items-center lg:sticky lg:top-20 space-y-4">
 
-      <!-- iOS Switch Controls Bar -->
-      <div class="w-full max-w-[330px] rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.05] dark:border-white/[0.07] px-4 py-3 space-y-2.5 shadow-sm">
+      <!-- Lockscreen Safe-Zone & Clock Toggles -->
+      <div class="glass-panel w-full max-w-[330px] rounded-2xl px-4 py-3 space-y-2.5">
         <div class="flex items-center justify-between">
-          <span class="text-xs font-medium">Pratonton Jam iOS</span>
+          <div>
+            <div class="text-xs font-medium">Lockscreen Clock Safe Zone</div>
+            <div class="text-[10px] opacity-55">Keeps top 30% clear for iOS clock &amp; widgets</div>
+          </div>
+          <label class="ios-switch">
+            <input type="checkbox" id="toggleSafeZone" checked />
+            <span class="ios-switch-slider"></span>
+          </label>
+        </div>
+        <div class="flex items-center justify-between pt-2 border-t border-black/[0.06] dark:border-white/[0.08]">
+          <span class="text-xs font-medium">Preview iOS Clock Overlay</span>
           <label class="ios-switch">
             <input type="checkbox" id="toggleClockOverlay" checked />
             <span class="ios-switch-slider"></span>
           </label>
         </div>
-        <div class="flex items-center justify-between pt-2 border-t border-black/[0.05] dark:border-white/[0.06]">
-          <span class="text-xs font-medium">Panduan Zon Selamat</span>
-          <label class="ios-switch">
-            <input type="checkbox" id="toggleSafeGuide" />
-            <span class="ios-switch-slider"></span>
-          </label>
-        </div>
       </div>
 
-      <!-- Interactive 3D Titanium iPhone Pro -->
-      <div id="tiltStage" class="iphone-stage py-1">
-        <div id="titaniumPhone" class="iphone-titanium">
+      <!-- Interactive 3D iPhone Pro Titanium Frame -->
+      <div id="phoneStage" class="phone-stage">
+        <div id="phoneTiltFrame" class="iphone-titanium">
           <div class="iphone-btn-left-1"></div>
           <div class="iphone-btn-left-2"></div>
           <div class="iphone-btn-left-3"></div>
           <div class="iphone-btn-right"></div>
 
-          <div id="phoneScreen" class="relative overflow-hidden rounded-[41px] bg-black w-[274px] sm:w-[294px]" style="aspect-ratio: 1290 / 2796;">
-            <!-- Real High-DPI Canvas -->
+          <div class="relative overflow-hidden rounded-[41px] bg-black w-[274px] sm:w-[294px]" style="aspect-ratio: 1290 / 2796;">
+            <!-- High-Resolution 1290x2796 Canvas -->
             <canvas id="wallpaperCanvas" width="1290" height="2796" class="w-full h-full block object-cover"></canvas>
 
-            <!-- Safe Zone Visual Guide (Preview Only) -->
-            <div id="safeGuideOverlay" class="pointer-events-none absolute inset-0 hidden">
-              <div id="safeTopBox" class="absolute top-0 left-0 right-0 bg-[#FF453A]/20 border-b border-dashed border-[#FF453A]/80 flex items-end justify-center pb-1">
-                <span class="text-[9px] font-semibold text-white bg-[#FF453A]/80 px-2 py-0.5 rounded-full">Zon Jam iOS</span>
-              </div>
-              <div id="safeBottomBox" class="absolute bottom-0 left-0 right-0 bg-[#FF453A]/20 border-t border-dashed border-[#FF453A]/80 flex items-start justify-center pt-1">
-                <span class="text-[9px] font-semibold text-white bg-[#FF453A]/80 px-2 py-0.5 rounded-full">Zon Ikon Bawah</span>
-              </div>
-            </div>
-
-            <!-- Authentic iOS Lockscreen Overlay (Preview Only) -->
+            <!-- Realistic iOS Lockscreen Overlay (Preview Only, Excluded from PNG) -->
             <div id="lockOverlay" class="pointer-events-none absolute inset-0 flex flex-col justify-between p-4 text-white select-none transition-opacity duration-300">
               <div>
-                <!-- Status Bar & Dynamic Island -->
                 <div class="flex items-center justify-between px-2 pt-0.5 text-[10px] font-semibold tabular-nums drop-shadow">
                   <span>9:41</span>
                   <div class="w-[78px] h-[21px] bg-black rounded-full mx-auto shadow-inner"></div>
@@ -722,14 +731,12 @@
                   </div>
                 </div>
 
-                <!-- iOS Date & Large SF Pro Clock -->
-                <div class="text-center mt-5 drop-shadow-[0_2px_12px_rgba(0,0,0,0.42)]">
-                  <div class="text-[12px] font-medium tracking-tight opacity-95">Selasa, 8 Disember</div>
+                <div class="text-center mt-5 drop-shadow-[0_2px_12px_rgba(0,0,0,0.45)]">
+                  <div class="text-[12px] font-medium tracking-tight opacity-95">Tuesday, December 8</div>
                   <div class="text-[58px] font-bold leading-none tracking-tight tabular-nums mt-0.5">9:41</div>
                 </div>
               </div>
 
-              <!-- Flashlight, Camera & Home Indicator -->
               <div class="pb-1">
                 <div class="flex items-center justify-between px-4 mb-3">
                   <div class="w-9 h-9 rounded-full bg-black/35 backdrop-blur-md border border-white/15 flex items-center justify-center">
@@ -746,198 +753,237 @@
         </div>
       </div>
 
-      <!-- Download & Keynote CTA -->
-      <div class="w-full max-w-[330px] space-y-2">
-        <button id="btnDownloadMain" class="w-full py-3.5 px-5 rounded-full text-sm font-semibold bg-[#0A84FF] hover:bg-[#0077ED] text-white shadow-lg shadow-[#0A84FF]/25 transition active:scale-[0.97] flex items-center justify-center gap-2">
+      <!-- Download & Keynote Actions -->
+      <div class="w-full max-w-[330px] space-y-2.5">
+        <button id="btnDownloadMain" class="w-full py-3.5 px-5 rounded-full text-sm font-semibold bg-gradient-to-r from-[#0A84FF] to-[#5E5CE6] hover:opacity-95 text-white shadow-lg shadow-[#0A84FF]/25 transition active:scale-[0.97] flex items-center justify-center gap-2">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          Muat Turun Wallpaper HD
+          Download HD Wallpaper (PNG)
         </button>
-        <p class="text-[11px] text-center opacity-50">
-          Jam, Dynamic Island & ikon hanya pratonton dan tidak disertakan dalam PNG.
+        <p class="text-[11px] text-center opacity-55">
+          Exports clean 1290 × 2796 px PNG without phone bezel.
         </p>
       </div>
     </section>
   </main>
 
-  <!-- ==================== iOS CONFIRMATION SHEET ==================== -->
+  <!-- ==================== FULL-SCREEN KEYNOTE PRESENTATION OVERLAY ==================== -->
+  <div id="keynoteModal" class="fixed inset-0 z-50 hidden flex-col items-center justify-center bg-[#050508]/95 backdrop-blur-2xl p-6 text-white">
+    <button id="btnKeynoteClose" class="absolute top-6 right-6 px-4 py-2 rounded-full text-xs font-semibold bg-white/10 hover:bg-white/20 border border-white/15 transition">
+      Exit Keynote
+    </button>
+    <div class="text-center mb-5">
+      <div class="text-xs font-semibold uppercase tracking-[0.2em] text-[#64D2FF]">Edu LockScreen</div>
+      <h2 class="text-2xl sm:text-3xl font-bold tracking-display mt-1">Designed for Focus. Built for iPhone.</h2>
+    </div>
+    <div class="iphone-titanium scale-95 sm:scale-100">
+      <div class="relative overflow-hidden rounded-[41px] bg-black w-[260px] sm:w-[290px]" style="aspect-ratio: 1290 / 2796;">
+        <img id="keynotePreviewImg" alt="Lockscreen Preview" class="w-full h-full object-cover" />
+      </div>
+    </div>
+    <button id="btnKeynoteDownload" class="mt-6 px-6 py-3 rounded-full text-sm font-semibold bg-white text-black hover:bg-white/90 transition active:scale-[0.97]">
+      Download HD Wallpaper (1290 × 2796)
+    </button>
+  </div>
+
+  <!-- ==================== iOS CONFIRMATION MODAL ==================== -->
   <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/55 backdrop-blur-sm p-4">
-    <div class="w-full max-w-[300px] rounded-2xl bg-white/95 dark:bg-[#2C2C2E]/95 apple-glass border border-black/10 dark:border-white/10 overflow-hidden shadow-2xl text-center">
+    <div class="w-full max-w-[300px] rounded-2xl bg-white/95 dark:bg-[#2C2C2E]/95 backdrop-blur-2xl border border-black/10 dark:border-white/10 overflow-hidden shadow-2xl text-center">
       <div class="p-5 space-y-1.5">
-        <h3 id="confirmTitle" class="text-[15px] font-semibold">Sahkan Tindakan</h3>
-        <p id="confirmMsg" class="text-xs opacity-70 leading-relaxed">Adakah anda pasti?</p>
+        <h3 id="confirmTitle" class="text-[15px] font-semibold">Confirm Action</h3>
+        <p id="confirmMsg" class="text-xs opacity-70 leading-relaxed">Are you sure you want to proceed?</p>
       </div>
       <div class="grid grid-cols-2 border-t border-black/10 dark:border-white/10 text-sm">
-        <button id="confirmCancel" class="py-3 font-medium text-[#0A84FF] hover:bg-black/5 dark:hover:bg-white/5 transition border-r border-black/10 dark:border-white/10">Batal</button>
-        <button id="confirmOk" class="py-3 font-semibold text-[#FF453A] hover:bg-black/5 dark:hover:bg-white/5 transition">Teruskan</button>
+        <button id="confirmCancel" class="py-3 font-medium text-[#0A84FF] hover:bg-black/5 dark:hover:bg-white/5 transition border-r border-black/10 dark:border-white/10">Cancel</button>
+        <button id="confirmOk" class="py-3 font-semibold text-[#FF453A] hover:bg-black/5 dark:hover:bg-white/5 transition">Continue</button>
       </div>
     </div>
   </div>
 
-  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <!-- ==================== APPLICATION LOGIC ==================== -->
   <script>
     (() => {
-      const STORAGE_KEY = 'lockgrid_apple_pro_v2';
+      const STORAGE_KEY = 'edu_lockscreen_v2';
 
-      const DAY_GROUPS = {
-        'mon-fri': ['Isnin', 'Selasa', 'Rabu', 'Khamis', 'Jumaat'],
-        'sun-thu': ['Ahad', 'Isnin', 'Selasa', 'Rabu', 'Khamis'],
-        'mon-sun': ['Isnin', 'Selasa', 'Rabu', 'Khamis', 'Jumaat', 'Sabtu', 'Ahad']
+      const WEEK_DAYS = {
+        'mon-fri': ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+        'sun-thu': ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday'],
+        'mon-sun': ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+        'sun-sat': ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
       };
 
       const DAY_SHORT = {
-        'Isnin': 'ISN', 'Selasa': 'SEL', 'Rabu': 'RAB',
-        'Khamis': 'KHA', 'Jumaat': 'JUM', 'Sabtu': 'SAB', 'Ahad': 'AHA'
+        'Monday': 'MON', 'Tuesday': 'TUE', 'Wednesday': 'WED',
+        'Thursday': 'THU', 'Friday': 'FRI', 'Saturday': 'SAT', 'Sunday': 'SUN'
       };
 
-      // iOS System Accent Colors
-      const IOS_COLORS = [
-        { name: 'Biru', hex: '#0A84FF' },
+      const ACCENT_COLORS = [
+        { name: 'Blue', hex: '#0A84FF' },
+        { name: 'Green', hex: '#34C759' },
         { name: 'Indigo', hex: '#5E5CE6' },
-        { name: 'Ungu', hex: '#BF5AF2' },
-        { name: 'Merah Jambu', hex: '#FF375F' },
-        { name: 'Jingga', hex: '#FF9F0A' },
-        { name: 'Hijau', hex: '#30D158' },
-        { name: 'Teal', hex: '#64D2FF' },
-        { name: 'Merah', hex: '#FF453A' }
+        { name: 'Purple', hex: '#BF5AF2' },
+        { name: 'Pink', hex: '#FF375F' },
+        { name: 'Orange', hex: '#FF9F0A' },
+        { name: 'Teal', hex: '#64D2FF' }
       ];
 
-      // 7 Apple-Curated Wallpaper Themes
-      const THEMES = {
-        titaniumMidnight: {
-          name: 'Titanium Midnight',
-          bg: ['#000000', '#0D111A', '#1A1F2E'],
-          glow1: '#0A84FF', glow2: '#5E5CE6',
+      // 8 Apple Gradient Wallpaper Presets
+      const WALLPAPERS = {
+        appleIntelligence: {
+          name: 'Apple Intelligence',
+          bg: ['#06050E', '#120C29', '#090914'],
+          orbs: [
+            { x: 0.2, y: 0.18, r: 0.75, color: '#BF5AF2', alpha: 0.34 },
+            { x: 0.85, y: 0.25, r: 0.7, color: '#FF375F', alpha: 0.30 },
+            { x: 0.25, y: 0.82, r: 0.75, color: '#0A84FF', alpha: 0.32 },
+            { x: 0.82, y: 0.78, r: 0.65, color: '#FF9F0A', alpha: 0.24 }
+          ],
           isLight: false,
-          swatch: 'linear-gradient(135deg, #090d16, #1e293b)'
+          swatch: 'linear-gradient(135deg, #BF5AF2, #FF375F 45%, #0A84FF 80%, #FF9F0A)'
         },
-        sequoiaAurora: {
-          name: 'Sequoia Aurora',
-          bg: ['#041C1A', '#0A3330', '#10243E'],
-          glow1: '#30D158', glow2: '#64D2FF',
+        ios18Dusk: {
+          name: 'iOS 18 Dusk',
+          bg: ['#0A0B26', '#1E1B5E', '#4C1D57'],
+          orbs: [
+            { x: 0.85, y: 0.15, r: 0.75, color: '#5E5CE6', alpha: 0.32 },
+            { x: 0.15, y: 0.85, r: 0.75, color: '#FF375F', alpha: 0.28 }
+          ],
           isLight: false,
-          swatch: 'linear-gradient(135deg, #064e3b, #0e7490)'
+          swatch: 'linear-gradient(135deg, #1E1B5E, #5E5CE6 50%, #FF375F)'
         },
-        sonomaDusk: {
-          name: 'Sonoma Dusk',
-          bg: ['#1C0F24', '#381A3A', '#5E273E'],
-          glow1: '#FF375F', glow2: '#FF9F0A',
+        macosSequoia: {
+          name: 'macOS Sequoia',
+          bg: ['#051B18', '#0D3B38', '#153243'],
+          orbs: [
+            { x: 0.2, y: 0.2, r: 0.7, color: '#34C759', alpha: 0.28 },
+            { x: 0.85, y: 0.3, r: 0.65, color: '#64D2FF', alpha: 0.24 },
+            { x: 0.5, y: 0.9, r: 0.7, color: '#FF9F0A', alpha: 0.20 }
+          ],
           isLight: false,
-          swatch: 'linear-gradient(135deg, #4c1d95, #be185d)'
+          swatch: 'linear-gradient(135deg, #064E3B, #0E7490 60%, #D97706)'
         },
-        keynoteObsidian: {
-          name: 'Keynote Obsidian',
-          bg: ['#000000', '#0A0A0C', '#161618'],
-          glow1: '#BF5AF2', glow2: '#0A84FF',
+        midnightTitanium: {
+          name: 'Midnight Titanium',
+          bg: ['#000000', '#121215', '#242429'],
+          orbs: [
+            { x: 0.8, y: 0.15, r: 0.65, color: '#8E8E93', alpha: 0.16 },
+            { x: 0.2, y: 0.85, r: 0.65, color: '#48484A', alpha: 0.18 }
+          ],
           isLight: false,
-          swatch: 'linear-gradient(135deg, #000000, #27272a)'
+          swatch: 'linear-gradient(135deg, #000000, #2C2C2E)'
         },
-        liquidSilver: {
-          name: 'Liquid Silver',
-          bg: ['#F5F5F7', '#EAEAEF', '#DCDCE3'],
-          glow1: '#0A84FF', glow2: '#5E5CE6',
+        desertTitanium: {
+          name: 'Desert Titanium',
+          bg: ['#1C1612', '#3B2E25', '#5C4738'],
+          orbs: [
+            { x: 0.8, y: 0.2, r: 0.75, color: '#D4AF87', alpha: 0.28 },
+            { x: 0.2, y: 0.85, r: 0.7, color: '#FF9F0A', alpha: 0.20 }
+          ],
+          isLight: false,
+          swatch: 'linear-gradient(135deg, #3B2E25, #B59272)'
+        },
+        sierraBlue: {
+          name: 'Sierra Blue',
+          bg: ['#061A2E', '#0F3D68', '#1E6091'],
+          orbs: [
+            { x: 0.8, y: 0.18, r: 0.75, color: '#64D2FF', alpha: 0.32 },
+            { x: 0.2, y: 0.82, r: 0.7, color: '#0A84FF', alpha: 0.28 }
+          ],
+          isLight: false,
+          swatch: 'linear-gradient(135deg, #0F3D68, #64D2FF)'
+        },
+        solarGlow: {
+          name: 'Solar Glow',
+          bg: ['#240D08', '#591D14', '#8A3319'],
+          orbs: [
+            { x: 0.8, y: 0.2, r: 0.75, color: '#FF9F0A', alpha: 0.34 },
+            { x: 0.2, y: 0.8, r: 0.75, color: '#FF375F', alpha: 0.30 }
+          ],
+          isLight: false,
+          swatch: 'linear-gradient(135deg, #FF375F, #FF9F0A)'
+        },
+        ceramicLight: {
+          name: 'Ceramic Light',
+          bg: ['#F5F5F7', '#ECECEF', '#FFFFFF'],
+          orbs: [
+            { x: 0.85, y: 0.15, r: 0.7, color: '#0A84FF', alpha: 0.12 },
+            { x: 0.15, y: 0.85, r: 0.7, color: '#BF5AF2', alpha: 0.10 }
+          ],
           isLight: true,
-          swatch: 'linear-gradient(135deg, #ffffff, #d1d5db)'
-        },
-        deepOcean: {
-          name: 'Deep Ocean Mesh',
-          bg: ['#021324', '#062B4D', '#0A4369'],
-          glow1: '#64D2FF', glow2: '#0A84FF',
-          isLight: false,
-          swatch: 'linear-gradient(135deg, #082f49, #0284c7)'
-        },
-        sunsetTitanium: {
-          name: 'Sunset Titanium',
-          bg: ['#1F1512', '#3B231B', '#663422'],
-          glow1: '#FF9F0A', glow2: '#FF453A',
-          isLight: false,
-          swatch: 'linear-gradient(135deg, #451a03, #c2410c)'
+          swatch: 'linear-gradient(135deg, #F5F5F7, #D1D1D6)'
         }
       };
 
-      // 3 Sample Presets
-      function buildPreset(type, group) {
-        const d = DAY_GROUPS[group];
-        if (type === 'sekolah') {
+      function buildTemplate(key) {
+        if (key === 'teacher-mf' || key === 'teacher-st') {
+          const d = key === 'teacher-mf' ? WEEK_DAYS['mon-fri'] : WEEK_DAYS['sun-thu'];
           return [
-            { id: 'sc1', day: d[0], start: '07:40', end: '09:00', title: 'Bahasa Melayu', location: 'Kelas 5 Amanah', color: '#0A84FF' },
-            { id: 'sc2', day: d[0], start: '09:00', end: '10:20', title: 'Matematik Tambahan', location: 'Kelas 5 Amanah', color: '#FF375F' },
-            { id: 'sc3', day: d[0], start: '11:00', end: '12:20', title: 'Fizik', location: 'Makmal Fizik', color: '#5E5CE6' },
-            { id: 'sc4', day: d[1], start: '07:40', end: '09:00', title: 'Bahasa Inggeris', location: 'Kelas 5 Amanah', color: '#30D158' },
-            { id: 'sc5', day: d[1], start: '09:30', end: '11:00', title: 'Kimia', location: 'Makmal Kimia', color: '#FF9F0A' },
-            { id: 'sc6', day: d[2], start: '07:40', end: '09:00', title: 'Sejarah', location: 'Kelas 5 Amanah', color: '#BF5AF2' },
-            { id: 'sc7', day: d[2], start: '10:30', end: '12:00', title: 'Sains Komputer', location: 'Makmal ICT', color: '#64D2FF' },
-            { id: 'sc8', day: d[3], start: '08:00', end: '09:30', title: 'Matematik', location: 'Kelas 5 Amanah', color: '#0A84FF' },
-            { id: 'sc9', day: d[4], start: '08:00', end: '09:30', title: 'Pendidikan Islam', location: 'Surau / Kelas', color: '#30D158' },
+            { id: 't1', day: d[0], start: '08:00', end: '09:30', title: 'Physics', detail: '5 Science 1', location: 'Lab 2', color: '#0A84FF' },
+            { id: 't2', day: d[0], start: '10:30', end: '12:00', title: 'Additional Math', detail: '5 STEM A', location: 'Room 301', color: '#5E5CE6' },
+            { id: 't3', day: d[1], start: '08:00', end: '09:30', title: 'English', detail: '4 Science 2', location: 'Room 204', color: '#34C759' },
+            { id: 't4', day: d[1], start: '11:00', end: '12:30', title: 'Physics Practical', detail: '5 Science 1', location: 'Physics Lab 1', color: '#FF9F0A' },
+            { id: 't5', day: d[2], start: '08:30', end: '10:00', title: 'Mathematics', detail: '4 STEM B', location: 'Room 108', color: '#BF5AF2' },
+            { id: 't6', day: d[2], start: '14:00', end: '15:30', title: 'Department Sync', detail: 'STEM Faculty', location: 'Staff Room B', color: '#FF375F' },
+            { id: 't7', day: d[3], start: '08:00', end: '09:30', title: 'Physics', detail: '5 Science 2', location: 'Lab 2', color: '#0A84FF' },
+            { id: 't8', day: d[4], start: '09:00', end: '10:30', title: 'Robotics Club', detail: 'Co-Curricular', location: 'Maker Lab', color: '#64D2FF' }
           ];
         }
-        if (type === 'produktif') {
-          return [
-            { id: 'pr1', day: d[0], start: '06:30', end: '07:30', title: 'Larian Pagi & Regangan', location: 'Taman Tasik', color: '#30D158' },
-            { id: 'pr2', day: d[0], start: '09:00', end: '11:30', title: 'Kerja Fokus Mendalam', location: 'Meja Kerja', color: '#0A84FF' },
-            { id: 'pr3', day: d[0], start: '14:30', end: '16:00', title: 'Semakan Projek & Emel', location: 'Pejabat', color: '#FF9F0A' },
-            { id: 'pr4', day: d[1], start: '09:00', end: '11:00', title: 'Sesi Reka Bentuk UI', location: 'Studio', color: '#BF5AF2' },
-            { id: 'pr5', day: d[1], start: '18:00', end: '19:00', title: 'Gimnasium', location: 'Pusat Kecergasan', color: '#FF375F' },
-            { id: 'pr6', day: d[2], start: '09:00', end: '11:30', title: 'Pembangunan Produk', location: 'Meja Kerja', color: '#5E5CE6' },
-            { id: 'pr7', day: d[3], start: '10:00', end: '11:30', title: 'Mesyuarat Mingguan', location: 'Bilik Mesyuarat', color: '#64D2FF' },
-            { id: 'pr8', day: d[4], start: '09:00', end: '11:00', title: 'Perancangan Minggu Depan', location: 'Kafe', color: '#30D158' },
-          ];
-        }
-        // Default: Jadual Universiti
+        const d = key === 'student-mf' ? WEEK_DAYS['mon-fri'] : WEEK_DAYS['sun-thu'];
         return [
-          { id: 'u1', day: d[0], start: '08:30', end: '10:00', title: 'Pengaturcaraan Web', location: 'Makmal Komputer 2', color: '#0A84FF' },
-          { id: 'u2', day: d[0], start: '11:00', end: '12:30', title: 'Pangkalan Data', location: 'Dewan Kuliah A', color: '#64D2FF' },
-          { id: 'u3', day: d[1], start: '09:00', end: '10:30', title: 'Reka Bentuk Interaksi', location: 'Studio Kreatif', color: '#BF5AF2' },
-          { id: 'u4', day: d[1], start: '14:00', end: '16:00', title: 'Makmal Rangkaian', location: 'Makmal Cisco', color: '#5E5CE6' },
-          { id: 'u5', day: d[2], start: '08:30', end: '10:30', title: 'Kecerdasan Buatan', location: 'Dewan Kuliah B', color: '#FF375F' },
-          { id: 'u6', day: d[2], start: '14:30', end: '16:00', title: 'Perbincangan Projek', location: 'Perpustakaan', color: '#FF9F0A' },
-          { id: 'u7', day: d[3], start: '09:00', end: '11:00', title: 'Kejuruteraan Perisian', location: 'Bilik Seminar 1', color: '#30D158' },
-          { id: 'u8', day: d[4], start: '08:30', end: '10:30', title: 'Etika Profesional', location: 'Dewan Kuliah C', color: '#0A84FF' },
+          { id: 's1', day: d[0], start: '09:00', end: '10:30', title: 'CS204 Data Structures', detail: 'Lecture', location: 'Lecture Hall A', color: '#0A84FF' },
+          { id: 's2', day: d[0], start: '14:00', end: '16:00', title: 'CS204 Data Structures', detail: 'Lab', location: 'Comp Lab 3', color: '#64D2FF' },
+          { id: 's3', day: d[1], start: '10:00', end: '11:30', title: 'MATH210 Linear Algebra', detail: 'Lecture', location: 'Auditorium 1', color: '#5E5CE6' },
+          { id: 's4', day: d[1], start: '15:00', end: '16:30', title: 'HCI301 Interaction Design', detail: 'Tutorial', location: 'Design Studio', color: '#BF5AF2' },
+          { id: 's5', day: d[2], start: '09:00', end: '11:00', title: 'AI320 Machine Learning', detail: 'Lecture', location: 'Lecture Hall B', color: '#FF375F' },
+          { id: 's6', day: d[2], start: '14:00', end: '15:00', title: 'MATH210 Linear Algebra', detail: 'Tutorial', location: 'Room T5', color: '#FF9F0A' },
+          { id: 's7', day: d[3], start: '10:00', end: '12:00', title: 'SE250 Software Eng.', detail: 'Lab', location: 'Seminar Room 2', color: '#34C759' },
+          { id: 's8', day: d[4], start: '09:30', end: '11:00', title: 'Capstone Project Sync', detail: 'Tutorial', location: 'Library Pod 4', color: '#0A84FF' }
         ];
       }
 
-      // ==================== STATE ====================
+      // ==================== APPLICATION STATE ====================
       let state = {
-        dayGroup: 'mon-fri',
-        slots: buildPreset('uni', 'mon-fri'),
-        selectedColor: IOS_COLORS[0].hex,
-        theme: 'titaniumMidnight',
-        style: 'glass', // 'glass' | 'minimal' | 'grid'
-        density: 'balanced', // 'compact' | 'balanced' | 'spacious'
-        fontScale: 100,
-        cardOpacity: 72,
-        headerTitle: 'Semester 2 • 2026',
-        footerQuote: 'Fokus hari ini, kejayaan esok.',
-        resolution: '1290x2796',
-        safeTop: 30,
-        safeBottom: 13,
-        bgBlur: 10,
-        bgDim: 40,
+        uiMode: 'dark', // 'dark' | 'light'
+        role: 'teacher', // 'teacher' | 'student'
+        weekType: 'mon-fri', // 'mon-fri' | 'sun-thu'
+        showWeekend: false,
+        compactMode: false,
+        selectedDay: 'Monday',
+        entries: buildTemplate('teacher-mf'),
+        selectedColor: ACCENT_COLORS[0].hex,
+        wallpaper: 'appleIntelligence',
+        cardStyle: 'glass', // 'glass' | 'minimal' | 'grid'
+        headerTitle: 'Term 2 Schedule',
+        timeFormat: '12h',
+        safeZone: true,
+        bgDim: 45,
+        bgBlur: 0
       };
 
       let customBgImage = null;
-      let confirmAction = null;
+      let confirmCallback = null;
       let toastTimer = null;
 
-      // ==================== DOM ELEMENTS ====================
       const $ = id => document.getElementById(id);
       const canvas = $('wallpaperCanvas');
       const ctx = canvas.getContext('2d');
-      const keynoteCanvas = $('keynoteCanvas');
-      const keynoteCtx = keynoteCanvas.getContext('2d');
+
+      function getActiveDays() {
+        if (state.showWeekend) {
+          return state.weekType === 'sun-thu' ? WEEK_DAYS['sun-sat'] : WEEK_DAYS['mon-sun'];
+        }
+        return WEEK_DAYS[state.weekType] || WEEK_DAYS['mon-fri'];
+      }
 
       // ==================== DYNAMIC ISLAND TOAST ====================
-      function showIslandToast(text, type = 'success') {
+      function showToast(message, type = 'success') {
         const pill = $('dynamicIslandToast');
         const icon = $('islandIcon');
-        const label = $('islandText');
+        const text = $('islandText');
+        text.textContent = message;
 
-        label.textContent = text;
         if (type === 'error') {
           icon.className = 'w-5 h-5 rounded-full flex items-center justify-center bg-[#FF453A]/20 text-[#FF453A] shrink-0';
           icon.innerHTML = '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
-        } else if (type === 'info') {
-          icon.className = 'w-5 h-5 rounded-full flex items-center justify-center bg-[#0A84FF]/20 text-[#0A84FF] shrink-0';
-          icon.innerHTML = '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>';
         } else {
           icon.className = 'w-5 h-5 rounded-full flex items-center justify-center bg-[#34C759]/20 text-[#34C759] shrink-0';
           icon.innerHTML = '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>';
@@ -950,36 +996,36 @@
         toastTimer = setTimeout(() => {
           pill.classList.add('opacity-0', '-translate-y-6', 'scale-90');
           pill.classList.remove('opacity-100', 'translate-y-0', 'scale-100');
-        }, 2400);
+        }, 2300);
       }
 
-      // ==================== CONFIRMATION SHEET ====================
-      function askConfirm(title, msg, cb) {
+      // ==================== iOS CONFIRMATION MODAL ====================
+      function askConfirm(title, msg, onConfirm) {
         $('confirmTitle').textContent = title;
         $('confirmMsg').textContent = msg;
-        confirmAction = cb;
+        confirmCallback = onConfirm;
         $('confirmModal').classList.remove('hidden');
         $('confirmModal').classList.add('flex');
       }
       function closeConfirm() {
         $('confirmModal').classList.add('hidden');
         $('confirmModal').classList.remove('flex');
-        confirmAction = null;
+        confirmCallback = null;
       }
       $('confirmCancel').addEventListener('click', closeConfirm);
       $('confirmOk').addEventListener('click', () => {
-        if (confirmAction) confirmAction();
+        if (confirmCallback) confirmCallback();
         closeConfirm();
       });
 
-      // ==================== PERSISTENCE ====================
+      // ==================== LOCALSTORAGE PERSISTENCE ====================
       function saveState() {
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
       }
       function loadState() {
         try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (raw) state = { ...state, ...JSON.parse(raw) };
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (saved) state = { ...state, ...JSON.parse(saved) };
         } catch (e) {}
       }
 
@@ -988,261 +1034,356 @@
         const [h, m] = (t || '00:00').split(':').map(Number);
         return (h || 0) * 60 + (m || 0);
       }
-      function hexToRgba(hex, a) {
-        const c = hex.replace('#', '');
-        const n = parseInt(c, 16);
-        return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${a})`;
+      function formatTime(t) {
+        if (state.timeFormat === '24h') return t;
+        const [hStr, mStr] = (t || '00:00').split(':');
+        let h = parseInt(hStr, 10);
+        const ampm = h >= 12 ? 'PM' : 'AM';
+        h = h % 12 || 12;
+        return `${h}:${mStr} ${ampm}`;
       }
-      function esc(str) {
+      function hexToRgba(hex, alpha) {
+        const clean = hex.replace('#', '');
+        const num = parseInt(clean, 16);
+        return `rgba(${(num >> 16) & 255}, ${(num >> 8) & 255}, ${num & 255}, ${alpha})`;
+      }
+      function escapeHtml(str) {
         return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
       }
-
-      // ==================== SEGMENTED CONTROLS ANIMATION ====================
-      function moveThumb(thumbId, index, total) {
+      function slideThumb(thumbId, index) {
         const thumb = $(thumbId);
-        if (!thumb) return;
-        thumb.style.transform = `translateX(${index * 100}%)`;
+        if (thumb) thumb.style.transform = `translateX(${index * 100}%)`;
       }
 
-      // Main Tabs
-      const mainTabBtns = document.querySelectorAll('#mainTabSeg button');
-      const panes = { jadual: $('paneJadual'), gaya: $('paneGaya'), latar: $('paneLatar') };
-      mainTabBtns.forEach((btn, idx) => {
+      // ==================== UI THEME (DARK / LIGHT MODE) ====================
+      function applyUiMode(mode, persist = true) {
+        state.uiMode = mode;
+        const isDark = mode === 'dark';
+        document.documentElement.classList.toggle('dark', isDark);
+
+        // Dynamically update PWA status bar theme-color
+        const metaTheme = $('metaThemeColor');
+        if (metaTheme) metaTheme.setAttribute('content', isDark ? '#050508' : '#eef2ff');
+
+        $('btnModeDark').className = isDark
+          ? 'p-1.5 rounded-full bg-gradient-to-br from-[#0A84FF] to-[#5E5CE6] text-white shadow-sm transition'
+          : 'p-1.5 rounded-full text-black/55 dark:text-white/55 hover:opacity-80 transition';
+        $('btnModeLight').className = !isDark
+          ? 'p-1.5 rounded-full bg-white text-[#FF9F0A] shadow-sm transition'
+          : 'p-1.5 rounded-full text-black/55 dark:text-white/55 hover:opacity-80 transition';
+
+        if (persist) saveState();
+      }
+      $('btnModeDark').addEventListener('click', () => applyUiMode('dark'));
+      $('btnModeLight').addEventListener('click', () => applyUiMode('light'));
+
+      // ==================== DESKTOP & MOBILE TABS ====================
+      const desktopBtns = document.querySelectorAll('#desktopTabSeg button');
+      desktopBtns.forEach((btn, idx) => {
         btn.addEventListener('click', () => {
-          moveThumb('mainTabThumb', idx, 3);
-          mainTabBtns.forEach((b, i) => b.classList.toggle('opacity-60', i !== idx));
-          Object.entries(panes).forEach(([k, el]) => el.classList.toggle('hidden', k !== btn.dataset.tab));
+          slideThumb('desktopTabThumb', idx);
+          desktopBtns.forEach((b, i) => b.classList.toggle('opacity-60', i !== idx));
+          const isTimetable = btn.dataset.desktopTab === 'timetable';
+          $('paneTimetable').classList.toggle('hidden', !isTimetable);
+          $('paneAppearance').classList.toggle('hidden', isTimetable);
         });
       });
 
-      // Mobile View Segmented Control
-      const mobileBtns = document.querySelectorAll('#mobileSeg button');
+      const mobileBtns = document.querySelectorAll('#mobileNavSeg button');
       mobileBtns.forEach((btn, idx) => {
         btn.addEventListener('click', () => {
-          moveThumb('mobileSegThumb', idx, 2);
+          slideThumb('mobileNavThumb', idx);
           mobileBtns.forEach((b, i) => b.classList.toggle('opacity-60', i !== idx));
-          const isEditor = btn.dataset.mobileView === 'editor';
-          $('panelEditor').classList.toggle('hidden', !isEditor);
-          $('panelPreview').classList.toggle('hidden', isEditor);
-          $('panelPreview').classList.toggle('flex', !isEditor);
-          if (!isEditor) renderAllCanvases();
+          const tab = btn.dataset.mobileTab;
+          if (tab === 'preview') {
+            $('editorColumn').classList.add('hidden');
+            $('previewColumn').classList.remove('hidden');
+            $('previewColumn').classList.add('flex');
+            renderCanvas();
+          } else {
+            $('editorColumn').classList.remove('hidden');
+            $('previewColumn').classList.add('hidden');
+            $('previewColumn').classList.remove('flex');
+            $('paneTimetable').classList.toggle('hidden', tab !== 'timetable');
+            $('paneAppearance').classList.toggle('hidden', tab !== 'appearance');
+          }
         });
       });
 
-      // Day Group Segmented Control
-      const dayGroupOrder = ['mon-fri', 'sun-thu', 'mon-sun'];
-      const dayGroupBtns = document.querySelectorAll('#dayGroupSeg button');
-      function updateDayGroupUI() {
-        const idx = dayGroupOrder.indexOf(state.dayGroup);
-        moveThumb('dayGroupThumb', Math.max(0, idx), 3);
-        dayGroupBtns.forEach((b, i) => b.classList.toggle('opacity-60', i !== idx));
+      // ==================== ROLE & WORKWEEK CONTROLS ====================
+      const roleBtns = document.querySelectorAll('#roleSeg button');
+      function updateRoleUI() {
+        const isTeacher = state.role === 'teacher';
+        slideThumb('roleThumb', isTeacher ? 0 : 1);
+        roleBtns.forEach((b, i) => b.classList.toggle('opacity-60', (isTeacher && i !== 0) || (!isTeacher && i !== 1)));
 
-        const days = DAY_GROUPS[state.dayGroup];
-        const cur = $('slotDay').value;
-        $('slotDay').innerHTML = days.map(d => `<option value="${d}">${d}</option>`).join('');
-        if (days.includes(cur)) $('slotDay').value = cur;
+        $('roleBadge').textContent = isTeacher ? 'Educator Mode' : 'Student Mode';
+        $('lblTitle').textContent = isTeacher ? 'Subject' : 'Course Code & Name';
+        $('entryTitle').placeholder = isTeacher ? 'e.g., Physics, English' : 'e.g., CS204 Data Structures';
+        $('lblDetail').textContent = isTeacher ? 'Class / Grade' : 'Session Type';
+        $('entryDetail').placeholder = isTeacher ? 'e.g., 5 Science 1' : 'Lecture / Tutorial / Lab';
+        $('lblLocation').textContent = isTeacher ? 'Room' : 'Venue';
+        $('entryLocation').placeholder = isTeacher ? 'e.g., Lab 2' : 'e.g., Lecture Hall A';
       }
-      dayGroupBtns.forEach(btn => {
+
+      roleBtns.forEach(btn => {
         btn.addEventListener('click', () => {
-          state.dayGroup = btn.dataset.daygroup;
+          state.role = btn.dataset.role;
+          if (state.headerTitle === 'Term 2 Schedule' && state.role === 'student') {
+            state.headerTitle = 'Semester 1 • 2026';
+            $('inputHeaderTitle').value = state.headerTitle;
+          } else if (state.headerTitle === 'Semester 1 • 2026' && state.role === 'teacher') {
+            state.headerTitle = 'Term 2 Schedule';
+            $('inputHeaderTitle').value = state.headerTitle;
+          }
           saveState();
-          updateDayGroupUI();
-          renderSlotList();
-          renderAllCanvases();
+          updateRoleUI();
+          renderCanvas();
         });
       });
 
-      // ==================== RENDER EDITOR CONTROLS ====================
+      const weekBtns = document.querySelectorAll('#weekSeg button');
+      function updateWeekUI() {
+        const isMonFri = state.weekType === 'mon-fri';
+        slideThumb('weekThumb', isMonFri ? 0 : 1);
+        weekBtns.forEach((b, i) => b.classList.toggle('opacity-60', (isMonFri && i !== 0) || (!isMonFri && i !== 1)));
+        const activeDays = getActiveDays();
+        if (!activeDays.includes(state.selectedDay)) state.selectedDay = activeDays[0];
+        renderDayPills();
+      }
+
+      weekBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.weekType = btn.dataset.week;
+          saveState();
+          updateWeekUI();
+          renderEntryList();
+          renderCanvas();
+        });
+      });
+
+      function renderDayPills() {
+        const days = getActiveDays();
+        $('dayPillContainer').innerHTML = days.map(day => {
+          const active = state.selectedDay === day;
+          return `<button type="button" data-day="${day}" class="day-pill ${active ? 'active' : ''} px-3 py-1.5 rounded-full text-xs font-semibold">
+            ${DAY_SHORT[day]}
+          </button>`;
+        }).join('');
+        $('dayPillContainer').querySelectorAll('button').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.selectedDay = btn.dataset.day;
+            renderDayPills();
+          });
+        });
+      }
+
+      // Time Format Segmented Control
+      const timeFmtBtns = document.querySelectorAll('#timeFormatSeg button');
+      function updateTimeFmtUI() {
+        const is12 = state.timeFormat === '12h';
+        slideThumb('timeFormatThumb', is12 ? 0 : 1);
+        timeFmtBtns.forEach((b, i) => b.classList.toggle('opacity-60', (is12 && i !== 0) || (!is12 && i !== 1)));
+      }
+      timeFmtBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.timeFormat = btn.dataset.timefmt;
+          saveState();
+          updateTimeFmtUI();
+          renderEntryList();
+          renderCanvas();
+        });
+      });
+
+      // ==================== RENDER PICKERS & ENTRY LIST ====================
       function renderColorPicker() {
-        $('colorPicker').innerHTML = IOS_COLORS.map(c => {
+        $('colorPicker').innerHTML = ACCENT_COLORS.map(c => {
           const active = state.selectedColor === c.hex;
           return `<button type="button" data-color="${c.hex}" title="${c.name}"
-            class="w-7 h-7 rounded-full transition transform ${active ? 'scale-110 ring-2 ring-offset-2 ring-[#0A84FF] dark:ring-offset-[#1C1C1E]' : 'opacity-80 hover:opacity-100 hover:scale-105'}"
+            class="w-7 h-7 rounded-full transition transform ${active ? 'scale-110 ring-2 ring-offset-2 ring-[#0A84FF] dark:ring-offset-[#1C1C28]' : 'opacity-80 hover:opacity-100 hover:scale-105'}"
             style="background:${c.hex};"></button>`;
         }).join('');
-        $('colorPicker').querySelectorAll('button').forEach(b => {
-          b.addEventListener('click', () => {
-            state.selectedColor = b.dataset.color;
+        $('colorPicker').querySelectorAll('button').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.selectedColor = btn.dataset.color;
             renderColorPicker();
           });
         });
       }
 
       function renderThemeGrid() {
-        $('themeGrid').innerHTML = Object.entries(THEMES).map(([key, t]) => {
-          const active = state.theme === key;
+        $('themeGrid').innerHTML = Object.entries(WALLPAPERS).map(([key, wp]) => {
+          const active = state.wallpaper === key && !customBgImage;
           return `
-            <button type="button" data-theme="${key}" class="flex items-center gap-2.5 p-2.5 rounded-xl border text-left transition active:scale-[0.98] ${
+            <button type="button" data-wp="${key}" class="flex flex-col items-start gap-2 p-2.5 rounded-xl border text-left transition active:scale-[0.98] ${
               active
-                ? 'border-[#0A84FF] bg-[#0A84FF]/10 ring-1 ring-[#0A84FF]'
-                : 'border-black/[0.06] dark:border-white/[0.08] bg-black/[0.02] dark:bg-white/[0.03] hover:bg-black/[0.05] dark:hover:bg-white/[0.06]'
+                ? 'border-[#0A84FF] bg-[#0A84FF]/12 ring-1 ring-[#0A84FF]'
+                : 'border-black/[0.07] dark:border-white/[0.08] bg-white/50 dark:bg-white/[0.04] hover:bg-white/80 dark:hover:bg-white/[0.08]'
             }">
-              <span class="w-6 h-6 rounded-lg shrink-0 border border-black/15 shadow-inner" style="background:${t.swatch};"></span>
-              <span class="text-xs font-medium truncate">${t.name}</span>
+              <span class="w-full h-11 rounded-lg border border-black/15 shadow-inner" style="background:${wp.swatch};"></span>
+              <span class="text-[11px] font-semibold leading-tight truncate w-full">${wp.name}</span>
             </button>
           `;
         }).join('');
-        $('themeGrid').querySelectorAll('button').forEach(b => {
-          b.addEventListener('click', () => {
-            state.theme = b.dataset.theme;
+
+        $('themeGrid').querySelectorAll('button').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.wallpaper = btn.dataset.wp;
+            if (customBgImage) {
+              customBgImage = null;
+              $('inputBgImage').value = '';
+              $('bgFileLabel').textContent = 'Upload Background Photo (JPG / PNG)';
+              $('btnRemoveBg').classList.add('hidden');
+              $('bgControlsWrapper').classList.add('hidden');
+            }
             saveState();
             renderThemeGrid();
-            renderAllCanvases();
+            renderCanvas();
           });
         });
       }
 
-      function renderStyleAndDensity() {
-        document.querySelectorAll('.style-btn').forEach(b => {
-          const active = b.dataset.style === state.style;
-          b.className = active
-            ? 'style-btn p-3 rounded-xl border border-[#0A84FF] bg-[#0A84FF]/10 ring-1 ring-[#0A84FF] text-left transition active:scale-[0.98]'
-            : 'style-btn p-3 rounded-xl border border-black/[0.06] dark:border-white/[0.08] bg-black/[0.02] dark:bg-white/[0.03] text-left transition active:scale-[0.98]';
-        });
-        document.querySelectorAll('.density-btn').forEach(b => {
-          const active = b.dataset.density === state.density;
-          b.className = active
-            ? 'density-btn py-2 rounded-xl text-xs font-semibold border border-[#0A84FF] bg-[#0A84FF]/10 text-[#0A84FF] transition'
-            : 'density-btn py-2 rounded-xl text-xs font-semibold border border-black/[0.06] dark:border-white/[0.08] opacity-70 hover:opacity-100 transition';
+      function renderStyleButtons() {
+        document.querySelectorAll('.style-btn').forEach(btn => {
+          const active = btn.dataset.style === state.cardStyle;
+          btn.className = active
+            ? 'style-btn p-3 rounded-xl border border-[#0A84FF] bg-[#0A84FF]/12 ring-1 ring-[#0A84FF] text-left transition active:scale-[0.98]'
+            : 'style-btn p-3 rounded-xl border border-black/[0.07] dark:border-white/[0.08] bg-white/50 dark:bg-white/[0.04] text-left transition active:scale-[0.98]';
         });
       }
 
-      function renderSlotList() {
-        const activeDays = DAY_GROUPS[state.dayGroup];
-        const visible = state.slots.filter(s => activeDays.includes(s.day));
-        $('slotCountPill').textContent = `${visible.length} slot`;
+      function renderEntryList() {
+        const activeDays = getActiveDays();
+        const visible = state.entries.filter(e => activeDays.includes(e.day));
+        $('entryCountPill').textContent = `${visible.length} ${visible.length === 1 ? 'class' : 'classes'}`;
 
         if (visible.length === 0) {
-          $('slotList').innerHTML = `
-            <div class="text-center py-8 rounded-xl border border-dashed border-black/10 dark:border-white/10">
-              <p class="text-xs font-medium opacity-60">Tiada aktiviti dijadualkan.</p>
-              <p class="text-[11px] opacity-40 mt-1">Tambah slot di atas atau pilih templat pantas.</p>
+          $('entryList').innerHTML = `
+            <div class="text-center py-8 rounded-xl border border-dashed border-black/15 dark:border-white/15">
+              <p class="text-xs font-medium opacity-65">No classes scheduled yet.</p>
+              <p class="text-[11px] opacity-45 mt-1">Add a class above or load a Quick-Start Preset.</p>
             </div>`;
           return;
         }
 
         let html = '';
         activeDays.forEach(day => {
-          const list = visible.filter(s => s.day === day).sort((a, b) => timeToMin(a.start) - timeToMin(b.start));
-          if (!list.length) return;
+          const dayItems = visible.filter(e => e.day === day).sort((a, b) => timeToMin(a.start) - timeToMin(b.start));
+          if (!dayItems.length) return;
+
           html += `
             <div>
-              <div class="text-[11px] font-semibold uppercase tracking-wider opacity-45 mb-1.5 px-1">${day}</div>
-              <div class="rounded-xl overflow-hidden border border-black/[0.05] dark:border-white/[0.07] divide-y divide-black/[0.05] dark:divide-white/[0.06]">
-                ${list.map(s => `
-                  <div class="flex items-center justify-between gap-2.5 px-3 py-2.5 bg-black/[0.015] dark:bg-white/[0.025] hover:bg-black/[0.03] dark:hover:bg-white/[0.045] transition">
-                    <div class="flex items-center gap-3 min-w-0">
-                      <span class="w-1 h-8 rounded-full shrink-0" style="background:${s.color};"></span>
-                      <div class="min-w-0">
-                        <div class="text-[13px] font-semibold truncate">${esc(s.title)}</div>
-                        <div class="text-[11px] opacity-55 flex items-center gap-1.5 truncate tabular-nums">
-                          <span>${s.start} – ${s.end}</span>
-                          ${s.location ? `<span>•</span><span class="truncate">${esc(s.location)}</span>` : ''}
+              <div class="text-[11px] font-semibold uppercase tracking-wider opacity-50 mb-1.5 px-1">${day}</div>
+              <div class="space-y-1.5">
+                ${dayItems.map(item => {
+                  const meta = [item.detail, item.location].filter(Boolean).join(' • ');
+                  return `
+                    <div class="class-card flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl">
+                      <div class="flex items-center gap-3 min-w-0">
+                        <span class="w-1.5 h-9 rounded-full shrink-0" style="background:${item.color};"></span>
+                        <div class="min-w-0">
+                          <div class="text-[13px] font-semibold truncate">${escapeHtml(item.title)}</div>
+                          <div class="text-[11px] opacity-65 truncate tabular-nums">
+                            ${formatTime(item.start)} – ${formatTime(item.end)}${meta ? ` · ${escapeHtml(meta)}` : ''}
+                          </div>
                         </div>
                       </div>
+                      <div class="flex items-center gap-1 shrink-0">
+                        <button type="button" data-edit="${item.id}" title="Edit" class="p-1.5 rounded-lg opacity-60 hover:opacity-100 hover:text-[#0A84FF] hover:bg-[#0A84FF]/10 transition">
+                          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                        </button>
+                        <button type="button" data-del="${item.id}" title="Delete" class="p-1.5 rounded-lg opacity-60 hover:opacity-100 hover:text-[#FF453A] hover:bg-[#FF453A]/10 transition">
+                          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+                        </button>
+                      </div>
                     </div>
-                    <div class="flex items-center gap-0.5 shrink-0">
-                      <button type="button" data-dup="${s.id}" title="Salin (Duplicate)" class="p-1.5 rounded-lg opacity-50 hover:opacity-100 hover:bg-black/5 dark:hover:bg-white/10 transition">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-                      </button>
-                      <button type="button" data-edit="${s.id}" title="Sunting" class="p-1.5 rounded-lg opacity-50 hover:opacity-100 hover:text-[#0A84FF] hover:bg-[#0A84FF]/10 transition">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-                      </button>
-                      <button type="button" data-del="${s.id}" title="Padam" class="p-1.5 rounded-lg opacity-50 hover:opacity-100 hover:text-[#FF453A] hover:bg-[#FF453A]/10 transition">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
-                      </button>
-                    </div>
-                  </div>
-                `).join('')}
+                  `;
+                }).join('')}
               </div>
             </div>
           `;
         });
-        $('slotList').innerHTML = html;
+        $('entryList').innerHTML = html;
 
-        $('slotList').querySelectorAll('[data-edit]').forEach(b => b.addEventListener('click', () => startEdit(b.dataset.edit)));
-        $('slotList').querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => deleteSlot(b.dataset.del)));
-        $('slotList').querySelectorAll('[data-dup]').forEach(b => b.addEventListener('click', () => duplicateSlot(b.dataset.dup)));
+        $('entryList').querySelectorAll('[data-edit]').forEach(b => b.addEventListener('click', () => startEdit(b.dataset.edit)));
+        $('entryList').querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => deleteEntry(b.dataset.del)));
       }
 
-      // ==================== CRUD ACTIONS ====================
+      // ==================== CRUD OPERATIONS ====================
       function startEdit(id) {
-        const s = state.slots.find(x => x.id === id);
-        if (!s) return;
-        $('editSlotId').value = s.id;
-        $('slotDay').value = s.day;
-        $('slotStart').value = s.start;
-        $('slotEnd').value = s.end;
-        $('slotTitle').value = s.title;
-        $('slotLocation').value = s.location || '';
-        state.selectedColor = s.color;
+        const item = state.entries.find(e => e.id === id);
+        if (!item) return;
+        $('editEntryId').value = item.id;
+        state.selectedDay = item.day;
+        renderDayPills();
+        $('entryStart').value = item.start;
+        $('entryEnd').value = item.end;
+        $('entryTitle').value = item.title;
+        $('entryDetail').value = item.detail || '';
+        $('entryLocation').value = item.location || '';
+        state.selectedColor = item.color;
         renderColorPicker();
-        $('formHeading').textContent = 'Sunting Aktiviti';
+        $('formHeading').textContent = 'Edit Class / Session';
         $('btnCancelEdit').classList.remove('hidden');
-        $('btnSubmitSlot').textContent = 'Simpan Perubahan';
-        $('slotTitle').focus();
+        $('btnSubmitEntry').textContent = 'Save Changes';
+        $('entryTitle').focus();
       }
 
       function resetForm() {
-        $('editSlotId').value = '';
-        $('slotTitle').value = '';
-        $('slotLocation').value = '';
-        $('formHeading').textContent = 'Tambah Aktiviti';
+        $('editEntryId').value = '';
+        $('entryTitle').value = '';
+        $('entryDetail').value = '';
+        $('entryLocation').value = '';
+        $('formHeading').textContent = 'Add Class / Session';
         $('btnCancelEdit').classList.add('hidden');
-        $('btnSubmitSlot').textContent = 'Tambah ke Jadual';
+        $('btnSubmitEntry').textContent = 'Add to Timetable';
       }
 
-      function deleteSlot(id) {
-        state.slots = state.slots.filter(s => s.id !== id);
-        if ($('editSlotId').value === id) resetForm();
+      function deleteEntry(id) {
+        state.entries = state.entries.filter(e => e.id !== id);
+        if ($('editEntryId').value === id) resetForm();
         saveState();
-        renderSlotList();
-        renderAllCanvases();
-        showIslandToast('Aktiviti dipadam', 'info');
+        renderEntryList();
+        renderCanvas();
+        showToast('Class removed');
       }
 
-      function duplicateSlot(id) {
-        const orig = state.slots.find(s => s.id === id);
-        if (!orig) return;
-        const copy = { ...orig, id: 's_' + Date.now() + Math.random().toString(36).slice(2, 5) };
-        state.slots.push(copy);
-        saveState();
-        renderSlotList();
-        renderAllCanvases();
-        showIslandToast('Aktiviti disalin');
-      }
-
-      $('slotForm').addEventListener('submit', e => {
+      $('entryForm').addEventListener('submit', e => {
         e.preventDefault();
-        const start = $('slotStart').value;
-        const end = $('slotEnd').value;
+        const start = $('entryStart').value;
+        const end = $('entryEnd').value;
         if (timeToMin(end) <= timeToMin(start)) {
-          showIslandToast('Masa tamat mesti selepas masa mula', 'error');
+          showToast('End time must be after start time', 'error');
           return;
         }
-        const item = {
-          id: $('editSlotId').value || 's_' + Date.now() + Math.random().toString(36).slice(2, 5),
-          day: $('slotDay').value,
-          start, end,
-          title: $('slotTitle').value.trim(),
-          location: $('slotLocation').value.trim(),
+        const entry = {
+          id: $('editEntryId').value || 'cls_' + Date.now() + Math.random().toString(36).slice(2, 5),
+          day: state.selectedDay,
+          start,
+          end,
+          title: $('entryTitle').value.trim(),
+          detail: $('entryDetail').value.trim(),
+          location: $('entryLocation').value.trim(),
           color: state.selectedColor
         };
-        if ($('editSlotId').value) {
-          state.slots = state.slots.map(s => s.id === item.id ? item : s);
-          showIslandToast('Perubahan disimpan');
+
+        if ($('editEntryId').value) {
+          state.entries = state.entries.map(x => x.id === entry.id ? entry : x);
+          showToast('Changes saved');
         } else {
-          state.slots.push(item);
-          showIslandToast('Ditambah ke jadual');
+          state.entries.push(entry);
+          showToast('Added to timetable');
         }
+
         resetForm();
         saveState();
-        renderSlotList();
-        renderAllCanvases();
+        renderEntryList();
+        renderCanvas();
       });
+
       $('btnCancelEdit').addEventListener('click', resetForm);
 
-      // ==================== CANVAS RENDERER (HD) ====================
+      // ==================== HTML5 HD CANVAS RENDERER (1290 x 2796) ====================
       function roundRect(c, x, y, w, h, r) {
         const rad = Math.min(r, w / 2, h / 2);
         c.beginPath();
@@ -1254,539 +1395,454 @@
         c.closePath();
       }
 
-      function trunc(c, text, maxW) {
+      function truncateText(c, text, maxW) {
         if (c.measureText(text).width <= maxW) return text;
         let t = text;
         while (t.length > 0 && c.measureText(t + '…').width > maxW) t = t.slice(0, -1);
         return t + '…';
       }
 
-      function wrapText(c, text, x, y, maxW, lh, maxLines) {
-        if (!text || maxLines <= 0) return 0;
-        const words = text.split(/\s+/);
-        const lines = [];
-        let cur = '';
-        for (const w of words) {
-          const test = cur ? cur + ' ' + w : w;
-          if (c.measureText(test).width <= maxW) cur = test;
-          else {
-            if (cur) { lines.push(cur); cur = w; }
-            else { lines.push(trunc(c, w, maxW)); cur = ''; }
-          }
-          if (lines.length === maxLines) break;
-        }
-        if (cur && lines.length < maxLines) lines.push(cur);
-        if (lines.length === maxLines) lines[maxLines - 1] = trunc(c, lines[maxLines - 1], maxW);
-        lines.forEach((l, i) => c.fillText(l, x, y + i * lh));
-        return lines.length * lh;
-      }
-
-      function drawWallpaperTo(targetCanvas, targetCtx) {
-        const W = targetCanvas.width;
-        const H = targetCanvas.height;
-        const theme = THEMES[state.theme] || THEMES.titaniumMidnight;
+      function renderCanvas() {
+        const W = canvas.width;  // 1290
+        const H = canvas.height; // 2796
+        const wp = WALLPAPERS[state.wallpaper] || WALLPAPERS.appleIntelligence;
         const font = '-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", sans-serif';
-        const scale = state.fontScale / 100;
-        const isLight = !customBgImage && theme.isLight;
+        const isLight = !customBgImage && wp.isLight;
 
         const textPrimary = isLight ? '#1D1D1F' : '#F5F5F7';
-        const textSecondary = isLight ? 'rgba(29,29,31,0.58)' : 'rgba(245,245,247,0.62)';
-        const panelAlpha = state.cardOpacity / 100;
-        const panelBg = isLight
-          ? `rgba(255, 255, 255, ${Math.min(0.95, panelAlpha + 0.1)})`
-          : `rgba(28, 28, 30, ${panelAlpha})`;
-        const panelBorder = isLight ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.14)';
+        const textSecondary = isLight ? 'rgba(29, 29, 31, 0.62)' : 'rgba(245, 245, 247, 0.66)';
+        const cardFill = isLight ? 'rgba(255, 255, 255, 0.82)' : 'rgba(28, 28, 30, 0.72)';
+        const cardStroke = isLight ? 'rgba(0, 0, 0, 0.08)' : 'rgba(255, 255, 255, 0.14)';
 
-        targetCtx.clearRect(0, 0, W, H);
+        ctx.clearRect(0, 0, W, H);
 
         // 1. Background
         if (customBgImage) {
-          targetCtx.save();
-          if (state.bgBlur > 0) targetCtx.filter = `blur(${state.bgBlur * 2.2}px)`;
+          ctx.save();
+          if (state.bgBlur > 0) ctx.filter = `blur(${state.bgBlur}px)`;
           const ir = customBgImage.width / customBgImage.height;
           const cr = W / H;
           let dw, dh;
-          if (ir > cr) { dh = H + state.bgBlur * 10; dw = dh * ir; }
-          else { dw = W + state.bgBlur * 10; dh = dw / ir; }
-          targetCtx.drawImage(customBgImage, (W - dw) / 2, (H - dh) / 2, dw, dh);
-          targetCtx.restore();
+          if (ir > cr) { dh = H + 80; dw = dh * ir; }
+          else { dw = W + 80; dh = dw / ir; }
+          ctx.drawImage(customBgImage, (W - dw) / 2, (H - dh) / 2, dw, dh);
+          ctx.restore();
 
           if (state.bgDim > 0) {
-            targetCtx.fillStyle = `rgba(0,0,0,${state.bgDim / 100})`;
-            targetCtx.fillRect(0, 0, W, H);
+            ctx.fillStyle = `rgba(0, 0, 0, ${state.bgDim / 100})`;
+            ctx.fillRect(0, 0, W, H);
           }
         } else {
-          const g = targetCtx.createLinearGradient(0, 0, W * 0.35, H);
-          g.addColorStop(0, theme.bg[0]);
-          g.addColorStop(0.5, theme.bg[1]);
-          g.addColorStop(1, theme.bg[2]);
-          targetCtx.fillStyle = g;
-          targetCtx.fillRect(0, 0, W, H);
+          const grad = ctx.createLinearGradient(0, 0, W * 0.4, H);
+          grad.addColorStop(0, wp.bg[0]);
+          grad.addColorStop(0.5, wp.bg[1]);
+          grad.addColorStop(1, wp.bg[2]);
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, W, H);
 
-          // Apple Mesh Aura
-          const a1 = targetCtx.createRadialGradient(W * 0.85, H * 0.16, 30, W * 0.85, H * 0.16, W * 0.72);
-          a1.addColorStop(0, hexToRgba(theme.glow1, isLight ? 0.18 : 0.24));
-          a1.addColorStop(1, 'rgba(0,0,0,0)');
-          targetCtx.fillStyle = a1;
-          targetCtx.fillRect(0, 0, W, H);
-
-          const a2 = targetCtx.createRadialGradient(W * 0.15, H * 0.84, 30, W * 0.15, H * 0.84, W * 0.68);
-          a2.addColorStop(0, hexToRgba(theme.glow2, isLight ? 0.14 : 0.20));
-          a2.addColorStop(1, 'rgba(0,0,0,0)');
-          targetCtx.fillStyle = a2;
-          targetCtx.fillRect(0, 0, W, H);
+          wp.orbs.forEach(orb => {
+            const rg = ctx.createRadialGradient(W * orb.x, H * orb.y, 20, W * orb.x, H * orb.y, W * orb.r);
+            rg.addColorStop(0, hexToRgba(orb.color, orb.alpha));
+            rg.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = rg;
+            ctx.fillRect(0, 0, W, H);
+          });
         }
 
         // 2. Safe Zones
         const padX = Math.round(W * 0.052);
-        const topY = Math.round(H * (state.safeTop / 100));
-        const bottomLimit = Math.round(H * (1 - state.safeBottom / 100));
+        const topY = Math.round(H * (state.safeZone ? 0.305 : 0.08));
+        const bottomLimit = Math.round(H * 0.885);
         const contentW = W - padX * 2;
         let curY = topY;
 
-        // Header Title
-        const hText = (state.headerTitle || '').trim();
-        if (hText) {
-          targetCtx.save();
-          targetCtx.font = `600 ${Math.round(30 * scale)}px ${font}`;
-          targetCtx.fillStyle = textPrimary;
-          targetCtx.textAlign = 'center';
-          targetCtx.textBaseline = 'top';
-          targetCtx.fillText(trunc(targetCtx, hText, contentW), W / 2, curY);
-          targetCtx.restore();
-          curY += Math.round(52 * scale);
+        // Optional Header Subtitle
+        const headerText = (state.headerTitle || '').trim();
+        if (headerText) {
+          ctx.save();
+          ctx.font = `600 28px ${font}`;
+          ctx.fillStyle = textSecondary;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'top';
+          ctx.fillText(truncateText(ctx, headerText.toUpperCase(), contentW), W / 2, curY);
+          ctx.restore();
+          curY += 52;
         }
 
-        const fText = (state.footerQuote || '').trim();
-        const fSpace = fText ? Math.round(52 * scale) : 0;
-        const areaH = Math.max(240, bottomLimit - curY - fSpace);
+        const areaH = Math.max(260, bottomLimit - curY);
+        const activeDays = getActiveDays();
+        const visibleEntries = state.entries.filter(e => activeDays.includes(e.day));
+        const daysWithClasses = activeDays.filter(d => visibleEntries.some(e => e.day === d));
+        const displayDays = daysWithClasses.length ? daysWithClasses : activeDays;
 
-        const activeDays = DAY_GROUPS[state.dayGroup];
-        const activeSlots = state.slots.filter(s => activeDays.includes(s.day));
+        const isCompact = state.compactMode;
 
-        if (state.style === 'grid') {
-          drawModernGrid(targetCtx, padX, curY, contentW, areaH, activeDays, activeSlots, { font, scale, textPrimary, textSecondary, panelBg, panelBorder, isLight });
-        } else {
-          drawCardOrMinimal(targetCtx, padX, curY, contentW, areaH, activeDays, activeSlots, { font, scale, textPrimary, textSecondary, panelBg, panelBorder, isLight, minimal: state.style === 'minimal' });
-        }
+        // Layout 3: Modern Grid (2-Column Tiles)
+        if (state.cardStyle === 'grid') {
+          const cols = 2;
+          const rows = Math.ceil(displayDays.length / cols);
+          const gap = isCompact ? 16 : 22;
+          const tileW = (contentW - gap) / cols;
+          const tileH = (areaH - gap * (rows - 1)) / rows;
 
-        // Footer Quote
-        if (fText) {
-          targetCtx.save();
-          targetCtx.font = `500 ${Math.round(24 * scale)}px ${font}`;
-          targetCtx.fillStyle = textSecondary;
-          targetCtx.textAlign = 'center';
-          targetCtx.textBaseline = 'bottom';
-          targetCtx.fillText(trunc(targetCtx, fText, contentW), W / 2, bottomLimit - 4);
-          targetCtx.restore();
-        }
-      }
+          displayDays.forEach((day, idx) => {
+            const cIdx = idx % cols;
+            const rIdx = Math.floor(idx / cols);
+            const tx = padX + cIdx * (tileW + gap);
+            const ty = curY + rIdx * (tileH + gap);
+            const dayItems = visibleEntries.filter(e => e.day === day).sort((a, b) => timeToMin(a.start) - timeToMin(b.start));
 
-      function drawCardOrMinimal(c, x, y, w, h, days, slots, opt) {
-        const withSlots = days.filter(d => slots.some(s => s.day === d));
-        const listDays = withSlots.length ? withSlots : days;
-        const gap = state.density === 'compact' ? 14 : state.density === 'spacious' ? 26 : 18;
-        const cardH = (h - gap * (listDays.length - 1)) / listDays.length;
+            ctx.save();
+            roundRect(ctx, tx, ty, tileW, tileH, 30);
+            ctx.fillStyle = cardFill;
+            ctx.fill();
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = cardStroke;
+            ctx.stroke();
+            roundRect(ctx, tx, ty, tileW, tileH, 30);
+            ctx.clip();
 
-        listDays.forEach((day, idx) => {
-          const cy = y + idx * (cardH + gap);
-          const dSlots = slots.filter(s => s.day === day).sort((a, b) => timeToMin(a.start) - timeToMin(b.start));
+            // Tile Header
+            ctx.fillStyle = textPrimary;
+            ctx.font = `700 ${isCompact ? 24 : 27}px ${font}`;
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'top';
+            ctx.fillText(day.toUpperCase(), tx + 24, ty + 20);
 
-          c.save();
-          if (!opt.minimal) {
-            roundRect(c, x, cy, w, cardH, 32);
-            c.fillStyle = opt.panelBg;
-            c.fill();
-            c.lineWidth = 2;
-            c.strokeStyle = opt.panelBorder;
-            c.stroke();
-            roundRect(c, x, cy, w, cardH, 32);
-            c.clip();
-          } else {
-            // Minimalis Garis: subtle bottom divider
-            if (idx < listDays.length - 1) {
-              c.strokeStyle = opt.panelBorder;
-              c.lineWidth = 2;
-              c.beginPath();
-              c.moveTo(x, cy + cardH + gap / 2);
-              c.lineTo(x + w, cy + cardH + gap / 2);
-              c.stroke();
+            ctx.fillStyle = textSecondary;
+            ctx.font = `500 18px ${font}`;
+            ctx.textAlign = 'right';
+            ctx.fillText(`${dayItems.length}`, tx + tileW - 24, ty + 24);
+
+            // Tile Items
+            const startY = ty + 66;
+            const availH = tileH - 82;
+            if (dayItems.length === 0) {
+              ctx.fillStyle = textSecondary;
+              ctx.font = `500 20px ${font}`;
+              ctx.textAlign = 'left';
+              ctx.fillText('No classes', tx + 24, startY + 12);
+            } else {
+              const rowH = Math.min(isCompact ? 54 : 68, availH / dayItems.length);
+              dayItems.forEach((item, ri) => {
+                const ry = startY + ri * rowH;
+                if (ry + 28 > ty + tileH) return;
+                roundRect(ctx, tx + 24, ry + 4, 6, Math.min(36, rowH - 12), 3);
+                ctx.fillStyle = item.color;
+                ctx.fill();
+
+                ctx.fillStyle = textPrimary;
+                ctx.font = `600 ${isCompact ? 19 : 21}px ${font}`;
+                ctx.textAlign = 'left';
+                ctx.fillText(truncateText(ctx, item.title, tileW - 60), tx + 40, ry + 2);
+
+                ctx.fillStyle = textSecondary;
+                ctx.font = `500 ${isCompact ? 16 : 17}px ${font}`;
+                const sub = `${formatTime(item.start)}${item.location ? ' · ' + item.location : ''}`;
+                ctx.fillText(truncateText(ctx, sub, tileW - 60), tx + 40, ry + 26);
+              });
             }
+            ctx.restore();
+          });
+          return;
+        }
+
+        // Layout 1 (iOS Glass Cards) & Layout 2 (Minimalist Lines)
+        const isMinimal = state.cardStyle === 'minimal';
+        const cardGap = isCompact ? 12 : 18;
+        const cardH = (areaH - cardGap * (displayDays.length - 1)) / displayDays.length;
+
+        displayDays.forEach((day, idx) => {
+          const cy = curY + idx * (cardH + cardGap);
+          const dayItems = visibleEntries
+            .filter(e => e.day === day)
+            .sort((a, b) => timeToMin(a.start) - timeToMin(b.start));
+
+          ctx.save();
+
+          if (!isMinimal) {
+            roundRect(ctx, padX, cy, contentW, cardH, isCompact ? 24 : 32);
+            ctx.fillStyle = cardFill;
+            ctx.fill();
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = cardStroke;
+            ctx.stroke();
+
+            roundRect(ctx, padX, cy, contentW, cardH, isCompact ? 24 : 32);
+            ctx.clip();
+          } else if (idx < displayDays.length - 1) {
+            ctx.strokeStyle = cardStroke;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(padX, cy + cardH + cardGap / 2);
+            ctx.lineTo(padX + contentW, cy + cardH + cardGap / 2);
+            ctx.stroke();
           }
 
-          const badgeW = Math.round(145 * Math.min(opt.scale, 1.1));
-          if (!opt.minimal) {
-            c.fillStyle = opt.isLight ? 'rgba(0,0,0,0.035)' : 'rgba(255,255,255,0.045)';
-            c.fillRect(x, cy, badgeW, cardH);
+          // Left Day Badge
+          const badgeW = isCompact ? 126 : 144;
+          if (!isMinimal) {
+            ctx.fillStyle = isLight ? 'rgba(0,0,0,0.035)' : 'rgba(255,255,255,0.045)';
+            ctx.fillRect(padX, cy, badgeW, cardH);
           }
 
-          c.fillStyle = opt.textPrimary;
-          c.font = `700 ${Math.round(28 * opt.scale)}px ${opt.font}`;
-          c.textAlign = 'center';
-          c.textBaseline = 'middle';
-          c.fillText(DAY_SHORT[day] || day.slice(0, 3).toUpperCase(), x + badgeW / 2, cy + cardH / 2 - 12);
+          ctx.fillStyle = textPrimary;
+          ctx.font = `700 ${isCompact ? 25 : 28}px ${font}`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(DAY_SHORT[day] || day.slice(0, 3).toUpperCase(), padX + badgeW / 2, cy + cardH / 2 - 12);
 
-          c.fillStyle = opt.textSecondary;
-          c.font = `500 ${Math.round(18 * opt.scale)}px ${opt.font}`;
-          c.fillText(`${dSlots.length} slot`, x + badgeW / 2, cy + cardH / 2 + 18);
+          ctx.fillStyle = textSecondary;
+          ctx.font = `500 ${isCompact ? 16 : 18}px ${font}`;
+          ctx.fillText(`${dayItems.length} ${dayItems.length === 1 ? 'class' : 'classes'}`, padX + badgeW / 2, cy + cardH / 2 + 18);
 
-          const lx = x + badgeW + 24;
-          const lw = w - badgeW - 42;
+          // Class Rows
+          const listX = padX + badgeW + 24;
+          const listW = contentW - badgeW - 42;
 
-          if (!dSlots.length) {
-            c.fillStyle = opt.textSecondary;
-            c.font = `500 ${Math.round(22 * opt.scale)}px ${opt.font}`;
-            c.textAlign = 'left';
-            c.fillText('Tiada aktiviti', lx, cy + cardH / 2);
+          if (dayItems.length === 0) {
+            ctx.fillStyle = textSecondary;
+            ctx.font = `500 22px ${font}`;
+            ctx.textAlign = 'left';
+            ctx.fillText('No scheduled classes', listX, cy + cardH / 2);
           } else {
-            const minRow = (state.density === 'compact' ? 40 : state.density === 'spacious' ? 58 : 48) * opt.scale;
-            const maxShow = Math.max(1, Math.floor((cardH - 22) / minRow));
-            const shown = dSlots.slice(0, maxShow);
-            const rowH = (cardH - 22) / shown.length;
+            const minRowH = isCompact ? 38 : 52;
+            const maxVisible = Math.max(1, Math.floor((cardH - 20) / minRowH));
+            const shownItems = dayItems.slice(0, maxVisible);
+            const rowH = (cardH - 20) / shownItems.length;
 
-            shown.forEach((s, si) => {
-              const midY = cy + 11 + si * rowH + rowH / 2;
-              // Accent Pill Bar
-              roundRect(c, lx, midY - 12, 7, 24, 4);
-              c.fillStyle = s.color;
-              c.fill();
+            shownItems.forEach((item, ri) => {
+              const midY = cy + 10 + ri * rowH + rowH / 2;
 
-              const timeW = Math.round(168 * opt.scale);
-              c.fillStyle = opt.textSecondary;
-              c.font = `600 ${Math.round(21 * opt.scale)}px ${opt.font}`;
-              c.textAlign = 'left';
-              c.textBaseline = 'middle';
-              c.fillText(`${s.start}–${s.end}`, lx + 20, midY);
+              const pillH = isCompact ? 20 : 28;
+              roundRect(ctx, listX, midY - pillH / 2, 7, pillH, 4);
+              ctx.fillStyle = item.color;
+              ctx.fill();
 
-              const tx = lx + 20 + timeW;
-              const tw = Math.max(40, lw - 20 - timeW);
-              const label = s.location ? `${s.title}  ·  ${s.location}` : s.title;
-              c.fillStyle = opt.textPrimary;
-              c.font = `600 ${Math.round(23 * opt.scale)}px ${opt.font}`;
-              c.fillText(trunc(c, label, tw), tx, midY);
+              const timeStr = state.timeFormat === '12h'
+                ? `${formatTime(item.start)}`
+                : `${item.start}–${item.end}`;
+              const timeColW = state.timeFormat === '12h' ? 148 : 165;
+
+              ctx.fillStyle = textSecondary;
+              ctx.font = `600 ${isCompact ? 19 : 21}px ${font}`;
+              ctx.textAlign = 'left';
+              ctx.textBaseline = 'middle';
+              ctx.fillText(timeStr, listX + 20, midY);
+
+              const textX = listX + 20 + timeColW;
+              const textMaxW = Math.max(50, listW - 20 - timeColW);
+              const subParts = [item.detail, item.location].filter(Boolean).join(' • ');
+
+              if (!isCompact && rowH >= 56 && subParts) {
+                ctx.fillStyle = textPrimary;
+                ctx.font = `600 23px ${font}`;
+                ctx.fillText(truncateText(ctx, item.title, textMaxW), textX, midY - 12);
+
+                ctx.fillStyle = textSecondary;
+                ctx.font = `500 18px ${font}`;
+                ctx.fillText(truncateText(ctx, subParts, textMaxW), textX, midY + 14);
+              } else {
+                const inlineLabel = subParts ? `${item.title}  ·  ${subParts}` : item.title;
+                ctx.fillStyle = textPrimary;
+                ctx.font = `600 ${isCompact ? 20 : 22}px ${font}`;
+                ctx.fillText(truncateText(ctx, inlineLabel, textMaxW), textX, midY);
+              }
             });
           }
-          c.restore();
+
+          ctx.restore();
         });
       }
 
-      function drawModernGrid(c, x, y, w, h, days, slots, opt) {
-        c.save();
-        roundRect(c, x, y, w, h, 36);
-        c.fillStyle = opt.panelBg;
-        c.fill();
-        c.lineWidth = 2;
-        c.strokeStyle = opt.panelBorder;
-        c.stroke();
-        c.restore();
-
-        const pad = 24;
-        const gx = x + pad, gy = y + pad, gw = w - pad * 2, gh = h - pad * 2;
-        const timeW = Math.round(82 * Math.min(opt.scale, 1.1));
-        const headH = Math.round(52 * opt.scale);
-        const ax = gx + timeW, ay = gy + headH, aw = gw - timeW, ah = gh - headH;
-
-        let minM = 8 * 60, maxM = 17 * 60;
-        if (slots.length) {
-          minM = Math.floor(Math.min(...slots.map(s => timeToMin(s.start))) / 60) * 60;
-          maxM = Math.ceil(Math.max(...slots.map(s => timeToMin(s.end))) / 60) * 60;
-          if (maxM - minM < 360) maxM = minM + 360;
-        }
-        const span = maxM - minM;
-        const colW = aw / days.length;
-
-        c.save();
-        c.font = `700 ${Math.round(24 * opt.scale)}px ${opt.font}`;
-        c.fillStyle = opt.textPrimary;
-        c.textAlign = 'center';
-        c.textBaseline = 'middle';
-        days.forEach((d, i) => c.fillText(DAY_SHORT[d] || d.slice(0, 3).toUpperCase(), ax + i * colW + colW / 2, gy + headH / 2));
-
-        c.font = `500 ${Math.round(19 * opt.scale)}px ${opt.font}`;
-        c.fillStyle = opt.textSecondary;
-        c.textAlign = 'right';
-        c.strokeStyle = opt.panelBorder;
-        c.lineWidth = 1.5;
-
-        const sh = Math.floor(minM / 60), eh = Math.ceil(maxM / 60);
-        const step = (eh - sh) > 12 ? 2 : 1;
-        for (let hr = sh; hr <= eh; hr += step) {
-          const ly = ay + ((hr * 60 - minM) / span) * ah;
-          c.beginPath(); c.moveTo(ax, ly); c.lineTo(ax + aw, ly); c.stroke();
-          c.fillText(`${String(hr).padStart(2, '0')}:00`, ax - 12, ly);
-        }
-        for (let i = 0; i <= days.length; i++) {
-          const lx = ax + i * colW;
-          c.beginPath(); c.moveTo(lx, ay); c.lineTo(lx, ay + ah); c.stroke();
-        }
-        c.restore();
-
-        const bGap = days.length > 5 ? 4 : 7;
-        slots.forEach(s => {
-          const di = days.indexOf(s.day);
-          if (di === -1) return;
-          const bx = ax + di * colW + bGap;
-          const by = ay + ((timeToMin(s.start) - minM) / span) * ah + 2;
-          const bw = colW - bGap * 2;
-          const bh = Math.max(40, ((timeToMin(s.end) - timeToMin(s.start)) / span) * ah - 4);
-
-          c.save();
-          roundRect(c, bx, by, bw, bh, 16);
-          c.fillStyle = hexToRgba(s.color, opt.isLight ? 0.16 : 0.25);
-          c.fill();
-          c.lineWidth = 2;
-          c.strokeStyle = hexToRgba(s.color, 0.72);
-          c.stroke();
-
-          roundRect(c, bx, by, bw, bh, 16);
-          c.clip();
-          c.fillStyle = s.color;
-          c.fillRect(bx, by, 7, bh);
-
-          const ts = Math.round((days.length > 5 ? 17 : 20) * opt.scale);
-          const ms = Math.round((days.length > 5 ? 14 : 16) * opt.scale);
-          let ty = by + 10;
-          c.fillStyle = opt.textPrimary;
-          c.font = `600 ${ts}px ${opt.font}`;
-          c.textAlign = 'left';
-          c.textBaseline = 'top';
-          const used = wrapText(c, s.title, bx + 14, ty, bw - 22, ts * 1.2, bh > 120 ? 3 : bh > 75 ? 2 : 1);
-          ty += used + 4;
-          if (ty + ms < by + bh - 6) {
-            c.fillStyle = opt.textSecondary;
-            c.font = `500 ${ms}px ${opt.font}`;
-            c.fillText(trunc(c, s.start, bw - 22), bx + 14, ty);
-          }
-          c.restore();
-        });
-      }
-
-      function renderAllCanvases() {
-        drawWallpaperTo(canvas, ctx);
-        if (!$('keynoteModal').classList.contains('hidden')) {
-          drawWallpaperTo(keynoteCanvas, keynoteCtx);
-        }
-        updateSafeGuideBoxes();
-      }
-
-      function updateResolution() {
-        const [w, h] = state.resolution.split('x').map(Number);
-        canvas.width = w; canvas.height = h;
-        keynoteCanvas.width = w; keynoteCanvas.height = h;
-        $('phoneScreen').style.aspectRatio = `${w} / ${h}`;
-        $('keynotePhoneScreen').style.aspectRatio = `${w} / ${h}`;
-      }
-
-      function updateSafeGuideBoxes() {
-        $('safeTopBox').style.height = `${state.safeTop}%`;
-        $('safeBottomBox').style.height = `${state.safeBottom}%`;
-      }
-
-      // ==================== EXPORT PNG HD ====================
-      function downloadPNG() {
+      // ==================== EXPORT HD PNG ====================
+      function downloadWallpaper() {
         try {
-          drawWallpaperTo(canvas, ctx);
-          const a = document.createElement('a');
-          a.download = `LockGrid-Pro-${state.resolution}-${new Date().toISOString().slice(0, 10)}.png`;
-          a.href = canvas.toDataURL('image/png', 1.0);
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
-          showIslandToast('Wallpaper HD dimuat turun');
+          renderCanvas();
+          const link = document.createElement('a');
+          link.download = 'Edu-LockScreen-Timetable.png';
+          link.href = canvas.toDataURL('image/png', 1.0);
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          showToast('HD Wallpaper downloaded');
         } catch (err) {
-          showIslandToast('Gagal memuat turun PNG', 'error');
+          showToast('Failed to generate PNG', 'error');
         }
       }
 
-      // ==================== 3D MOUSE PARALLAX ON IPHONE ====================
-      const tiltStage = $('tiltStage');
-      const titaniumPhone = $('titaniumPhone');
-      tiltStage.addEventListener('mousemove', e => {
-        const rect = tiltStage.getBoundingClientRect();
-        const x = (e.clientX - rect.left) / rect.width - 0.5;
-        const y = (e.clientY - rect.top) / rect.height - 0.5;
-        titaniumPhone.style.transform = `rotateY(${x * 14}deg) rotateX(${-y * 12}deg)`;
-      });
-      tiltStage.addEventListener('mouseleave', () => {
-        titaniumPhone.style.transform = 'rotateY(0deg) rotateX(0deg)';
-      });
-
-      // ==================== KEYNOTE SHOWCASE MODAL ====================
-      function openKeynote() {
-        const modal = $('keynoteModal');
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-        drawWallpaperTo(keynoteCanvas, keynoteCtx);
+      // ==================== SUBTLE 3D TILT ON iPHONE PREVIEW ====================
+      const phoneStage = $('phoneStage');
+      const phoneFrame = $('phoneTiltFrame');
+      if (phoneStage && phoneFrame) {
+        phoneStage.addEventListener('mousemove', e => {
+          const rect = phoneStage.getBoundingClientRect();
+          const x = (e.clientX - rect.left) / rect.width - 0.5;
+          const y = (e.clientY - rect.top) / rect.height - 0.5;
+          phoneFrame.style.transform = `rotateY(${x * 10}deg) rotateX(${-y * 10}deg)`;
+        });
+        phoneStage.addEventListener('mouseleave', () => {
+          phoneFrame.style.transform = 'rotateY(0deg) rotateX(0deg)';
+        });
       }
-      function closeKeynote() {
+
+      // ==================== KEYNOTE PRESENTATION MODE ====================
+      $('btnKeynoteOpen').addEventListener('click', () => {
+        renderCanvas();
+        $('keynotePreviewImg').src = canvas.toDataURL('image/png', 1.0);
+        $('keynoteModal').classList.remove('hidden');
+        $('keynoteModal').classList.add('flex');
+      });
+      $('btnKeynoteClose').addEventListener('click', () => {
         $('keynoteModal').classList.add('hidden');
         $('keynoteModal').classList.remove('flex');
-      }
-      $('btnOpenKeynote').addEventListener('click', openKeynote);
-      $('btnCloseKeynote').addEventListener('click', closeKeynote);
-      $('btnKeynoteDownload').addEventListener('click', downloadPNG);
-      document.addEventListener('keydown', e => { if (e.key === 'Escape') closeKeynote(); });
+      });
+      $('btnKeynoteDownload').addEventListener('click', downloadWallpaper);
 
-      // ==================== LIGHT / DARK MODE ====================
-      function setDarkMode(isDark) {
-        document.documentElement.classList.toggle('dark', isDark);
-        $('btnModeDark').className = isDark
-          ? 'p-1.5 rounded-full bg-white dark:bg-[#3A3A3C] text-black dark:text-white shadow-sm transition'
-          : 'p-1.5 rounded-full text-black/50 dark:text-white/50 transition';
-        $('btnModeLight').className = !isDark
-          ? 'p-1.5 rounded-full bg-white text-black shadow-sm transition'
-          : 'p-1.5 rounded-full text-black/50 dark:text-white/50 transition';
-      }
-      $('btnModeDark').addEventListener('click', () => setDarkMode(true));
-      $('btnModeLight').addEventListener('click', () => setDarkMode(false));
-
-      // ==================== EVENT BINDINGS ====================
-      document.querySelectorAll('.preset-btn').forEach(b => {
-        b.addEventListener('click', () => {
-          askConfirm('Muat Templat Contoh?', 'Jadual semasa akan digantikan dengan templat pilihan ini.', () => {
-            state.slots = buildPreset(b.dataset.preset, state.dayGroup);
-            saveState(); renderSlotList(); renderAllCanvases();
-            showIslandToast('Templat berjaya dimuatkan');
+      // ==================== OTHER EVENT LISTENERS ====================
+      document.querySelectorAll('.template-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const tpl = btn.dataset.template;
+          askConfirm('Load Quick-Start Preset?', 'Your current classes will be replaced with this preset.', () => {
+            state.role = tpl.startsWith('teacher') ? 'teacher' : 'student';
+            state.weekType = tpl.endsWith('mf') ? 'mon-fri' : 'sun-thu';
+            state.headerTitle = state.role === 'teacher' ? 'Term 2 Schedule' : 'Semester 1 • 2026';
+            $('inputHeaderTitle').value = state.headerTitle;
+            state.entries = buildTemplate(tpl);
+            resetForm();
+            saveState();
+            updateRoleUI();
+            updateWeekUI();
+            renderEntryList();
+            renderCanvas();
+            showToast('Preset loaded');
           });
         });
       });
 
       $('btnClearAll').addEventListener('click', () => {
-        askConfirm('Kosongkan Jadual?', 'Semua slot aktiviti akan dipadam secara kekal.', () => {
-          state.slots = []; resetForm(); saveState(); renderSlotList(); renderAllCanvases();
-          showIslandToast('Jadual dikosongkan', 'info');
+        askConfirm('Clear All Classes?', 'This will permanently remove all scheduled entries.', () => {
+          state.entries = [];
+          resetForm();
+          saveState();
+          renderEntryList();
+          renderCanvas();
+          showToast('Timetable cleared');
         });
       });
 
-      document.querySelectorAll('.style-btn').forEach(b => {
-        b.addEventListener('click', () => {
-          state.style = b.dataset.style; saveState(); renderStyleAndDensity(); renderAllCanvases();
+      document.querySelectorAll('.style-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.cardStyle = btn.dataset.style;
+          saveState();
+          renderStyleButtons();
+          renderCanvas();
         });
       });
-      document.querySelectorAll('.density-btn').forEach(b => {
-        b.addEventListener('click', () => {
-          state.density = b.dataset.density; saveState(); renderStyleAndDensity(); renderAllCanvases();
-        });
+
+      $('inputHeaderTitle').addEventListener('input', e => {
+        state.headerTitle = e.target.value;
+        saveState();
+        renderCanvas();
       });
 
-      $('rangeFontScale').addEventListener('input', e => {
-        state.fontScale = +e.target.value; $('valFontScale').textContent = `${state.fontScale}%`;
-        saveState(); renderAllCanvases();
+      $('toggleWeekend').addEventListener('change', e => {
+        state.showWeekend = e.target.checked;
+        saveState();
+        updateWeekUI();
+        renderEntryList();
+        renderCanvas();
       });
-      $('rangeCardOpacity').addEventListener('input', e => {
-        state.cardOpacity = +e.target.value; $('valCardOpacity').textContent = `${state.cardOpacity}%`;
-        saveState(); renderAllCanvases();
+
+      $('toggleCompact').addEventListener('change', e => {
+        state.compactMode = e.target.checked;
+        saveState();
+        renderCanvas();
       });
-      $('inputHeaderTitle').addEventListener('input', e => { state.headerTitle = e.target.value; saveState(); renderAllCanvases(); });
-      $('inputFooterQuote').addEventListener('input', e => { state.footerQuote = e.target.value; saveState(); renderAllCanvases(); });
-      $('selectResolution').addEventListener('change', e => { state.resolution = e.target.value; updateResolution(); saveState(); renderAllCanvases(); });
-      $('rangeSafeTop').addEventListener('input', e => { state.safeTop = +e.target.value; $('valSafeTop').textContent = `${state.safeTop}%`; saveState(); renderAllCanvases(); });
-      $('rangeSafeBottom').addEventListener('input', e => { state.safeBottom = +e.target.value; $('valSafeBottom').textContent = `${state.safeBottom}%`; saveState(); renderAllCanvases(); });
-      $('rangeBgBlur').addEventListener('input', e => { state.bgBlur = +e.target.value; $('valBgBlur').textContent = `${state.bgBlur}px`; saveState(); renderAllCanvases(); });
-      $('rangeBgDim').addEventListener('input', e => { state.bgDim = +e.target.value; $('valBgDim').textContent = `${state.bgDim}%`; saveState(); renderAllCanvases(); });
 
-      $('toggleClockOverlay').addEventListener('change', e => { $('lockOverlay').style.opacity = e.target.checked ? '1' : '0'; });
-      $('toggleSafeGuide').addEventListener('change', e => { $('safeGuideOverlay').classList.toggle('hidden', !e.target.checked); });
+      $('toggleSafeZone').addEventListener('change', e => {
+        state.safeZone = e.target.checked;
+        saveState();
+        renderCanvas();
+      });
 
-      // Custom Background Upload + Drag & Drop
-      function loadBgFile(file) {
+      $('toggleClockOverlay').addEventListener('change', e => {
+        $('lockOverlay').style.opacity = e.target.checked ? '1' : '0';
+      });
+
+      $('inputBgImage').addEventListener('change', e => {
+        const file = e.target.files[0];
         if (!file || !file.type.startsWith('image/')) return;
-        const r = new FileReader();
-        r.onload = ev => {
+        const reader = new FileReader();
+        reader.onload = ev => {
           const img = new Image();
           img.onload = () => {
             customBgImage = img;
             $('bgFileLabel').textContent = file.name;
             $('btnRemoveBg').classList.remove('hidden');
-            $('bgSliders').classList.remove('hidden');
-            renderAllCanvases();
-            showIslandToast('Foto latar digunakan');
+            $('bgControlsWrapper').classList.remove('hidden');
+            renderThemeGrid();
+            renderCanvas();
+            showToast('Background photo applied');
           };
           img.src = ev.target.result;
         };
-        r.readAsDataURL(file);
-      }
-      $('inputBgImage').addEventListener('change', e => loadBgFile(e.target.files[0]));
-      $('dropZone').addEventListener('dragover', e => { e.preventDefault(); $('dropZone').classList.add('border-[#0A84FF]'); });
-      $('dropZone').addEventListener('dragleave', () => $('dropZone').classList.remove('border-[#0A84FF]'));
-      $('dropZone').addEventListener('drop', e => {
-        e.preventDefault(); $('dropZone').classList.remove('border-[#0A84FF]');
-        loadBgFile(e.dataTransfer.files[0]);
+        reader.readAsDataURL(file);
       });
+
       $('btnRemoveBg').addEventListener('click', () => {
-        customBgImage = null; $('inputBgImage').value = '';
-        $('bgFileLabel').textContent = 'Pilih atau Seret Foto (JPG / PNG)';
-        $('btnRemoveBg').classList.add('hidden'); $('bgSliders').classList.add('hidden');
-        renderAllCanvases(); showIslandToast('Foto latar dibuang', 'info');
+        customBgImage = null;
+        $('inputBgImage').value = '';
+        $('bgFileLabel').textContent = 'Upload Background Photo (JPG / PNG)';
+        $('btnRemoveBg').classList.add('hidden');
+        $('bgControlsWrapper').classList.add('hidden');
+        renderThemeGrid();
+        renderCanvas();
+        showToast('Photo removed');
       });
 
-      // JSON Export & Import
-      $('btnExportJson').addEventListener('click', () => {
-        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a'); a.href = url; a.download = `lockgrid-pro-${new Date().toISOString().slice(0,10)}.json`; a.click();
-        URL.revokeObjectURL(url); showIslandToast('Sandaran JSON dieksport');
-      });
-      $('inputImportJson').addEventListener('change', e => {
-        const f = e.target.files[0]; if (!f) return;
-        const r = new FileReader();
-        r.onload = ev => {
-          try {
-            const data = JSON.parse(ev.target.result);
-            if (!Array.isArray(data.slots)) throw new Error();
-            state = { ...state, ...data }; saveState(); init();
-            showIslandToast('Jadual berjaya diimport');
-          } catch { showIslandToast('Fail JSON tidak sah', 'error'); }
-        };
-        r.readAsText(f);
+      $('rangeBgDim').addEventListener('input', e => {
+        state.bgDim = +e.target.value;
+        $('valBgDim').textContent = `${state.bgDim}%`;
+        saveState();
+        renderCanvas();
       });
 
-      $('btnDownloadTop').addEventListener('click', downloadPNG);
-      $('btnDownloadMain').addEventListener('click', downloadPNG);
+      $('rangeBgBlur').addEventListener('input', e => {
+        state.bgBlur = +e.target.value;
+        $('valBgBlur').textContent = `${state.bgBlur} px`;
+        saveState();
+        renderCanvas();
+      });
 
-      // ==================== INIT & KEYNOTE SPLASH ====================
-      function syncInputs() {
-        $('selectResolution').value = state.resolution;
-        $('rangeFontScale').value = state.fontScale; $('valFontScale').textContent = `${state.fontScale}%`;
-        $('rangeCardOpacity').value = state.cardOpacity; $('valCardOpacity').textContent = `${state.cardOpacity}%`;
-        $('inputHeaderTitle').value = state.headerTitle;
-        $('inputFooterQuote').value = state.footerQuote;
-        $('rangeSafeTop').value = state.safeTop; $('valSafeTop').textContent = `${state.safeTop}%`;
-        $('rangeSafeBottom').value = state.safeBottom; $('valSafeBottom').textContent = `${state.safeBottom}%`;
-        $('rangeBgBlur').value = state.bgBlur; $('valBgBlur').textContent = `${state.bgBlur}px`;
-        $('rangeBgDim').value = state.bgDim; $('valBgDim').textContent = `${state.bgDim}%`;
-      }
+      $('btnDownloadTop').addEventListener('click', downloadWallpaper);
+      $('btnDownloadMain').addEventListener('click', downloadWallpaper);
 
+      // ==================== INITIALIZE ====================
       function init() {
-        updateDayGroupUI();
+        loadState();
+        applyUiMode(state.uiMode || 'dark', false);
+        $('inputHeaderTitle').value = state.headerTitle;
+        $('toggleSafeZone').checked = state.safeZone;
+        $('toggleWeekend').checked = state.showWeekend;
+        $('toggleCompact').checked = state.compactMode;
+        $('rangeBgDim').value = state.bgDim;
+        $('valBgDim').textContent = `${state.bgDim}%`;
+        $('rangeBgBlur').value = state.bgBlur;
+        $('valBgBlur').textContent = `${state.bgBlur} px`;
+
+        updateRoleUI();
+        updateWeekUI();
+        updateTimeFmtUI();
         renderColorPicker();
         renderThemeGrid();
-        renderStyleAndDensity();
-        renderSlotList();
-        syncInputs();
-        updateResolution();
-        renderAllCanvases();
+        renderStyleButtons();
+        renderEntryList();
+        renderCanvas();
       }
 
-      loadState();
       init();
-
-      // Dismiss Opening Keynote Splash smoothly after 1.15s
-      setTimeout(() => {
-        const splash = $('keynoteSplash');
-        splash.style.opacity = '0';
-        splash.style.transform = 'scale(1.04)';
-        splash.style.pointerEvents = 'none';
-        setTimeout(() => splash.remove(), 700);
-      }, 1150);
     })();
   </script>
-  <script>
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('/sw.js');
-    });
-  }
-</script>
 </body>
 </html>
