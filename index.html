@@ -394,9 +394,18 @@
     ========================================================================= */
     .studio-grid {
       display: grid;
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
       gap: 24px;
       align-items: start;
+      width: 100%;
+    }
+
+    .studio-grid > main,
+    .studio-grid > aside,
+    section,
+    .glass-card {
+      min-width: 0;
+      max-width: 100%;
     }
 
     #desktopStageCol {
@@ -425,7 +434,7 @@
     .stepper-bar {
       position: relative;
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       padding: 4px;
       border-radius: 18px;
       background: var(--glass-card);
@@ -434,19 +443,20 @@
       backdrop-filter: blur(28px) saturate(185%);
       -webkit-backdrop-filter: blur(28px) saturate(185%);
       margin-bottom: 16px;
+      width: 100%;
     }
 
     .stepper-pill {
       position: absolute;
       top: 4px;
-      bottom: 4px;
       left: 4px;
+      bottom: 4px;
       width: calc((100% - 8px) / 3);
       border-radius: 14px;
       background: var(--pill-active-bg);
       box-shadow: var(--pill-active-shadow);
-      transition: transform 0.42s var(--spring-ios);
-      z-index: 0;
+      transition: transform 0.38s var(--spring-ios);
+      pointer-events: none;
     }
 
     .stepper-btn {
@@ -454,93 +464,118 @@
       z-index: 1;
       border: none;
       background: transparent;
-      color: var(--text-muted);
-      padding: 9px 4px;
+      padding: 8px 4px;
       border-radius: 14px;
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: -0.01em;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       gap: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--text-secondary);
       min-width: 0;
-      text-align: center;
     }
 
     .stepper-btn svg {
-      width: 18px;
-      height: 18px;
+      width: 17px;
+      height: 17px;
       flex-shrink: 0;
-      transition: transform 0.32s var(--spring-bounce), color 0.2s;
+      transition: transform 0.28s var(--spring-bounce), color 0.2s;
+    }
+
+    .stepper-btn span {
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .stepper-btn.active {
-      color: var(--text-primary);
+      color: var(--accent);
+      font-weight: 700;
     }
 
     .stepper-btn.active svg {
-      color: var(--accent);
-      transform: scale(1.1);
-    }
-
-    @media (min-width: 520px) {
-      .stepper-btn {
-        flex-direction: row;
-        font-size: 13px;
-        padding: 11px 8px;
-        gap: 7px;
-      }
+      transform: scale(1.08);
     }
 
     /* =========================================================================
-       7. FROSTED GLASS CARDS & iOS SETTINGS INSET GROUPS
+       7. FROSTED GLASS CARDS, INSET ROWS & iOS CONTROLS
     ========================================================================= */
     .glass-card {
+      padding: 16px;
+      margin-bottom: 14px;
+      border-radius: 24px;
       background: var(--glass-card);
       border: 1px solid var(--glass-border);
-      border-radius: 24px;
-      padding: 16px;
       box-shadow: var(--glass-shadow), var(--glass-specular), 0 0 0 1px var(--glass-outer-ring);
       backdrop-filter: blur(28px) saturate(185%);
       -webkit-backdrop-filter: blur(28px) saturate(185%);
-      margin-bottom: 14px;
-    }
-
-    @media (min-width: 520px) {
-      .glass-card { padding: 18px 20px; }
     }
 
     .card-title {
       font-size: 12px;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--text-muted);
-      margin: 0 0 10px 2px;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
     }
 
     .row-between {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
     }
 
     .grid-2 {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px;
+      width: 100%;
     }
 
     .grid-3 {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 10px;
+      gap: 8px;
+      width: 100%;
     }
 
-    /* iOS Inset Grouped Box */
+    .ios-seg {
+      display: flex;
+      padding: 3px;
+      border-radius: 12px;
+      background: var(--track-bg);
+      gap: 2px;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .ios-seg-btn {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      background: transparent;
+      padding: 7px 6px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .ios-seg-btn.active {
+      background: var(--pill-active-bg);
+      color: var(--text-primary);
+      box-shadow: var(--pill-active-shadow);
+    }
+
     .inset-group {
       border-radius: 16px;
       background: var(--inset-bg);
@@ -552,9 +587,9 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
       padding: 11px 14px;
-      min-height: 46px;
+      min-height: 44px;
     }
 
     .inset-row + .inset-row {
@@ -563,7 +598,7 @@
 
     .inset-label {
       font-size: 14px;
-      font-weight: 500;
+      font-weight: 600;
       color: var(--text-primary);
       flex-shrink: 0;
     }
@@ -571,6 +606,7 @@
     .inset-input {
       flex: 1;
       min-width: 0;
+      max-width: 100%;
       border: none;
       background: transparent;
       text-align: right;
@@ -578,6 +614,19 @@
       font-weight: 500;
       color: var(--text-primary);
       outline: none;
+    }
+
+    .inset-input[type="time"] {
+      -webkit-appearance: none;
+      appearance: none;
+      flex: 0 0 auto;
+      width: auto;
+      min-width: 96px;
+      max-width: 132px;
+      text-align: center;
+      padding: 6px 10px;
+      border-radius: 10px;
+      background: var(--track-bg);
     }
 
     .inset-input::placeholder {
@@ -589,6 +638,7 @@
       flex-direction: column;
       gap: 6px;
       min-width: 0;
+      max-width: 100%;
     }
 
     .field-lbl {
@@ -599,10 +649,14 @@
     }
 
     .apple-input {
+      -webkit-appearance: none;
+      appearance: none;
+      display: block;
       width: 100%;
       min-width: 0;
+      max-width: 100%;
       height: 40px;
-      padding: 0 12px;
+      padding: 0 10px;
       border-radius: 12px;
       border: 1px solid var(--inset-border);
       background: var(--inset-bg);
@@ -618,86 +672,42 @@
       box-shadow: 0 0 0 3px var(--accent-soft);
     }
 
-    /* Native iOS Segmented Control */
-    .ios-seg {
-      display: grid;
-      grid-auto-flow: column;
-      grid-auto-columns: 1fr;
-      padding: 3px;
-      border-radius: 12px;
-      background: var(--track-bg);
-      gap: 3px;
-    }
-
-    .ios-seg-btn {
-      border: none;
-      background: transparent;
-      color: var(--text-secondary);
-      padding: 7px 6px;
-      border-radius: 9px;
-      font-size: 12.5px;
-      font-weight: 600;
-      letter-spacing: -0.01em;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .ios-seg-btn.active {
-      background: var(--pill-active-bg);
-      color: var(--text-primary);
-      box-shadow: var(--pill-active-shadow);
-    }
-
-    /* 5-Day Gradient Selector Bar (1 Row on Mobile) */
     .day-bar {
       display: grid;
       grid-template-columns: repeat(5, minmax(0, 1fr));
       gap: 6px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
+      width: 100%;
     }
 
-    .day-btn {
+    .day-pill {
       border: 1px solid var(--inset-border);
       background: var(--inset-bg);
-      color: var(--text-secondary);
       border-radius: 14px;
-      padding: 9px 2px;
+      padding: 8px 4px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 3px;
+      gap: 4px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
       min-width: 0;
     }
 
-    .day-btn-name {
-      font-size: 12.5px;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-    }
-
-    .day-btn-badge {
-      font-size: 10px;
-      font-weight: 700;
-      padding: 1px 6px;
-      border-radius: 9999px;
-      background: var(--track-bg);
-      color: var(--text-muted);
-    }
-
-    .day-btn.active {
+    .day-pill.active {
       background: var(--accent-grad);
       color: #FFFFFF;
-      border-color: rgba(255, 255, 255, 0.28);
-      box-shadow: 0 8px 20px rgba(10, 132, 255, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+      border-color: transparent;
+      box-shadow: 0 6px 16px rgba(10, 132, 255, 0.30);
     }
 
-    .day-btn.active .day-btn-badge {
-      background: rgba(255, 255, 255, 0.24);
-      color: #FFFFFF;
+    .day-count {
+      font-size: 10px;
+      font-weight: 700;
+      opacity: 0.82;
     }
 
-    /* Class List Cards */
     .class-list {
       display: flex;
       flex-direction: column;
@@ -705,192 +715,132 @@
       margin-bottom: 14px;
     }
 
-    .class-item {
+    .class-row {
       display: flex;
       align-items: center;
-      justify-content: space-between;
       gap: 10px;
-      padding: 11px 13px;
-      border-radius: 16px;
+      padding: 10px 12px;
+      border-radius: 15px;
       background: var(--inset-bg);
       border: 1px solid var(--inset-border);
     }
 
-    .class-item-left {
-      display: flex;
-      align-items: center;
-      gap: 11px;
-      min-width: 0;
-      flex: 1;
-    }
-
-    .class-dot {
-      width: 10px;
-      height: 10px;
+    .class-accent {
+      width: 4px;
+      align-self: stretch;
       border-radius: 9999px;
       flex-shrink: 0;
-      box-shadow: 0 0 0 3px rgba(128, 128, 128, 0.14);
     }
 
-    .class-text {
-      min-width: 0;
+    .class-info {
       flex: 1;
+      min-width: 0;
     }
 
-    .class-subject {
-      font-size: 14.5px;
-      font-weight: 600;
-      letter-spacing: -0.015em;
+    .class-name {
+      font-size: 14px;
+      font-weight: 700;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
-    .class-sub {
+    .class-meta {
       font-size: 12px;
-      font-weight: 500;
-      color: var(--text-muted);
+      color: var(--text-secondary);
       margin-top: 2px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
-    .class-item-actions {
+    .class-actions {
       display: flex;
       align-items: center;
       gap: 6px;
       flex-shrink: 0;
     }
 
-    .circle-action-btn {
-      width: 32px;
-      height: 32px;
-      border-radius: 9999px;
+    .class-icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
       border: 1px solid var(--inset-border);
       background: var(--track-bg);
-      color: var(--text-secondary);
+      color: var(--text-primary);
       display: inline-flex;
       align-items: center;
       justify-content: center;
       padding: 0;
+      flex-shrink: 0;
     }
 
-    .circle-action-btn.danger {
+    .class-icon-btn:hover {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .class-icon-btn.danger {
+      color: var(--danger);
+      background: rgba(255, 59, 48, 0.12);
+      border-color: rgba(255, 59, 48, 0.22);
+    }
+
+    .class-icon-btn.danger:hover {
+      background: rgba(255, 59, 48, 0.22);
+      border-color: rgba(255, 59, 48, 0.42);
       color: var(--danger);
     }
 
-    /* Color Tag Swatches */
     .swatch-row {
       display: flex;
       align-items: center;
-      gap: 9px;
+      gap: 8px;
       flex-wrap: wrap;
     }
 
-    .swatch-dot {
-      width: 26px;
-      height: 26px;
+    .swatch-btn {
+      width: 28px;
+      height: 28px;
       border-radius: 9999px;
-      border: 2.5px solid transparent;
+      border: 2px solid transparent;
       padding: 0;
-      box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.35);
     }
 
-    .swatch-dot.active {
-      border-color: var(--text-primary);
+    .swatch-btn.active {
       transform: scale(1.14);
+      box-shadow: 0 0 0 2px var(--bg-base), 0 0 0 4px var(--text-primary);
     }
 
-    /* Native iOS Toggle Switch (#34C759) */
-    .ios-toggle {
-      position: relative;
-      width: 50px;
-      height: 30px;
-      border-radius: 9999px;
-      border: none;
-      background: var(--track-bg);
-      padding: 2px;
-      flex-shrink: 0;
-      transition: background-color 0.26s var(--spring-ios);
-    }
-
-    .ios-toggle.on {
-      background: var(--success);
-    }
-
-    .ios-toggle::after {
-      content: "";
-      display: block;
-      width: 26px;
-      height: 26px;
-      border-radius: 9999px;
-      background: #FFFFFF;
-      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.20), 0 1px 2px rgba(0, 0, 0, 0.12);
-      transition: transform 0.3s var(--spring-bounce);
-    }
-
-    .ios-toggle.on::after {
-      transform: translateX(20px);
-    }
-
-    /* Sleek Apple Range Slider */
-    .apple-slider {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 100%;
-      height: 5px;
-      border-radius: 9999px;
-      background: var(--track-bg);
-      outline: none;
-      cursor: pointer;
-    }
-
-    .apple-slider::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 22px;
-      height: 22px;
-      border-radius: 9999px;
-      background: #FFFFFF;
-      border: 0.5px solid rgba(0, 0, 0, 0.12);
-      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.22);
-      cursor: pointer;
-      transition: transform 0.2s var(--spring-bounce);
-    }
-
-    .apple-slider::-webkit-slider-thumb:active {
-      transform: scale(1.12);
-    }
-
-    /* Buttons */
     .btn-apple-primary {
       width: 100%;
       height: 46px;
-      border-radius: 14px;
+      padding: 0 18px;
+      border-radius: 15px;
       border: 1px solid rgba(255, 255, 255, 0.22);
       background: var(--accent-grad);
       color: #FFFFFF;
-      font-size: 15px;
-      font-weight: 600;
-      letter-spacing: -0.015em;
+      font-size: 14.5px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
-      box-shadow: 0 8px 22px rgba(10, 132, 255, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      box-shadow: 0 8px 22px rgba(10, 132, 255, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.28);
     }
 
     .btn-apple-secondary {
       width: 100%;
       height: 46px;
-      border-radius: 14px;
+      padding: 0 16px;
+      border-radius: 15px;
       border: 1px solid var(--inset-border);
       background: var(--inset-bg);
       color: var(--text-primary);
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 600;
-      letter-spacing: -0.015em;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -898,42 +848,72 @@
     }
 
     .pill-chip {
-      padding: 6px 12px;
+      padding: 5px 11px;
       border-radius: 9999px;
       border: 1px solid var(--inset-border);
-      background: var(--pill-active-bg);
-      color: var(--text-primary);
+      background: var(--track-bg);
       font-size: 12px;
       font-weight: 600;
+      color: var(--text-primary);
     }
 
     .pill-chip.danger {
       color: var(--danger);
+      background: rgba(255, 59, 48, 0.12);
+      border-color: rgba(255, 59, 48, 0.24);
+    }
+
+    .ios-toggle {
+      position: relative;
+      width: 48px;
+      height: 28px;
+      border-radius: 9999px;
+      border: none;
+      background: var(--track-bg);
+      padding: 0;
+      flex-shrink: 0;
+    }
+
+    .ios-toggle::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 24px;
+      height: 24px;
+      border-radius: 9999px;
+      background: #FFFFFF;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.24);
+      transition: transform 0.28s var(--spring-bounce);
+    }
+
+    .ios-toggle.on {
+      background: var(--success);
+    }
+
+    .ios-toggle.on::after {
+      transform: translateX(20px);
     }
 
     .step-cta-row {
       display: flex;
       align-items: center;
       gap: 10px;
-      margin-top: 6px;
+      margin-top: 4px;
     }
 
-    /* =========================================================================
-       8. SEGMENT 2: FORMAT CARDS, PHOTO CARD & APPLE GRADIENTS
-    ========================================================================= */
     .format-card {
+      padding: 12px 8px;
+      border-radius: 16px;
       border: 1.5px solid var(--inset-border);
       background: var(--inset-bg);
-      color: var(--text-secondary);
-      border-radius: 16px;
-      padding: 13px 6px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
-      gap: 7px;
-      font-size: 12.5px;
-      font-weight: 600;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
     }
 
     .format-card svg {
@@ -945,24 +925,21 @@
       border-color: var(--accent);
       background: var(--accent-soft);
       color: var(--accent);
-      box-shadow: 0 6px 16px var(--accent-soft);
     }
 
-    /* Select Your Own Photo Card */
     .photo-picker-card {
       display: flex;
       align-items: center;
-      gap: 13px;
-      padding: 13px;
+      gap: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
       border-radius: 18px;
       border: 1.5px dashed var(--inset-border);
       background: var(--inset-bg);
       cursor: pointer;
-      margin-bottom: 12px;
-      transition: border-color 0.22s, background-color 0.22s, transform 0.22s var(--spring-ios);
     }
 
-    .photo-picker-card.has-photo {
+    .photo-picker-card.active {
       border-style: solid;
       border-color: var(--accent);
       background: var(--accent-soft);
@@ -970,9 +947,9 @@
 
     .photo-thumb-box {
       position: relative;
-      width: 56px;
-      height: 56px;
-      border-radius: 14px;
+      width: 48px;
+      height: 48px;
+      border-radius: 13px;
       background: var(--track-bg);
       color: var(--accent);
       display: flex;
@@ -986,126 +963,134 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
-      display: block;
     }
 
     .photo-badge-check {
       position: absolute;
-      right: 4px;
-      bottom: 4px;
-      width: 19px;
-      height: 19px;
+      right: 3px;
+      bottom: 3px;
+      width: 18px;
+      height: 18px;
       border-radius: 9999px;
-      background: #007AFF;
+      background: var(--accent);
       color: #FFFFFF;
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
     }
 
     .photo-picker-title {
-      font-size: 14.5px;
+      font-size: 14px;
       font-weight: 700;
-      letter-spacing: -0.015em;
     }
 
     .photo-btn-row {
       display: flex;
       gap: 6px;
-      margin-top: 7px;
-      flex-wrap: wrap;
+      margin-top: 6px;
     }
 
-    /* 8 Curated Apple Gradients */
+    .apple-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 9999px;
+      background: var(--track-bg);
+      outline: none;
+    }
+
+    .apple-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 9999px;
+      background: #FFFFFF;
+      border: 2px solid var(--accent);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.24);
+      cursor: pointer;
+    }
+
     .grad-grid {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 9px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
     }
 
-    .grad-tile {
-      position: relative;
-      height: 54px;
-      border-radius: 14px;
-      border: 2px solid transparent;
-      padding: 0;
-      overflow: hidden;
+    .grad-card {
       display: flex;
-      align-items: flex-end;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.30), 0 4px 10px rgba(0, 0, 0, 0.14);
+      align-items: center;
+      gap: 9px;
+      padding: 8px 10px;
+      border-radius: 14px;
+      border: 1.5px solid var(--inset-border);
+      background: var(--inset-bg);
+      text-align: left;
+      min-width: 0;
     }
 
-    .grad-tile span {
-      width: 100%;
-      font-size: 9.5px;
-      font-weight: 700;
-      color: #FFFFFF;
-      background: linear-gradient(to top, rgba(0, 0, 0, 0.62), transparent);
-      padding: 6px 4px 4px;
-      text-align: center;
+    .grad-card.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .grad-swatch {
+      width: 26px;
+      height: 26px;
+      border-radius: 9px;
+      flex-shrink: 0;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .grad-name {
+      font-size: 12px;
+      font-weight: 600;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
-    .grad-tile.active {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px var(--accent-soft), 0 6px 16px rgba(0, 0, 0, 0.24);
-      transform: scale(1.03);
-    }
-
-    /* =========================================================================
-       9. SEGMENT 3: SUMMARY GRID
-    ========================================================================= */
-    .summary-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-      margin-bottom: 16px;
-    }
-
     .summary-box {
-      padding: 12px 14px;
-      border-radius: 16px;
+      padding: 11px 12px;
+      border-radius: 14px;
       background: var(--inset-bg);
       border: 1px solid var(--inset-border);
     }
 
     .summary-k {
-      font-size: 10.5px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
+      font-size: 11px;
+      font-weight: 600;
       color: var(--text-muted);
+      margin-bottom: 3px;
     }
 
     .summary-v {
-      font-size: 14.5px;
+      font-size: 13.5px;
       font-weight: 700;
-      letter-spacing: -0.015em;
-      margin-top: 3px;
     }
 
-    /* =========================================================================
-       10. DEVICE MOCKUPS + LIVE REAL-TIME CLOCK + 3D TILT
-    ========================================================================= */
+    .mobile-float-wrap {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: max(16px, env(safe-area-inset-bottom));
+      z-index: 45;
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
+    }
+
     .stage-container {
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      perspective: 1200px;
-      width: 100%;
+      perspective: 1100px;
     }
 
     .tilt-wrapper {
-      transition: transform 0.24s var(--ease-apple);
+      transition: transform 0.25s var(--ease-apple);
       transform-style: preserve-3d;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      max-width: 100%;
     }
 
     /* iPhone Pro Titanium Mockup */
@@ -1273,15 +1258,38 @@
     }
 
     /* =========================================================================
-       11. FLOATING MOBILE PREVIEW PILL & POP-UP PREVIEW MODAL
+       9. SEGMENT 3: SUMMARY GRID & LIVE REVIEW STAGE
     ========================================================================= */
-    .mobile-float-wrap {
-      position: fixed;
-      left: 50%;
-      bottom: max(18px, env(safe-area-inset-bottom));
-      transform: translateX(-50%);
-      z-index: 45;
-      pointer-events: none;
+    .summary-review-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 12px;
+      margin-bottom: 14px;
+      border-radius: 20px;
+      background: var(--inset-bg);
+      border: 1px solid var(--inset-border);
+      cursor: pointer;
+    }
+
+    .summary-review-hint {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--accent);
+      padding: 5px 12px;
+      border-radius: 9999px;
+      background: var(--accent-soft);
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
     }
 
     .mobile-float-btn {
@@ -1726,7 +1734,24 @@
         =================================================================== -->
         <section id="panel2" class="hidden">
           <div class="glass-card">
-            <div class="card-title">Export Summary</div>
+            <div class="row-between" style="margin-bottom: 12px;">
+              <span class="card-title" style="margin:0;">Export Summary</span>
+              <div class="ios-seg" id="summaryFormatSeg" style="width: 210px;">
+                <button type="button" class="ios-seg-btn active" data-format="iphone">iPhone</button>
+                <button type="button" class="ios-seg-btn" data-format="ipad">iPad</button>
+                <button type="button" class="ios-seg-btn" data-format="a4">A4</button>
+              </div>
+            </div>
+
+            <!-- Live Phone / Device Review Stage inside Export Summary -->
+            <div class="summary-review-box" onclick="window.EduApp.openPreview()">
+              <div class="stage-container" id="summaryStage"></div>
+              <div class="summary-review-hint">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+                <span>Tap to Full Screen Review</span>
+              </div>
+            </div>
+
             <div class="summary-grid">
               <div class="summary-box">
                 <div class="summary-k">Format</div>
@@ -2056,40 +2081,64 @@
             p.classList.add("hidden");
           }
         }
-        if (state.step === 2) renderSummary();
+        if (state.step === 2) {
+          buildMockup("summaryStage");
+          renderSummary();
+        }
       }
 
       /* =======================================================================
-         SEGMENT 1, 2, 3 UI RENDERERS
+         EDITOR RENDERERS (ROLE, SWATCHES, DAYS, CLASSES, DESIGN, SUMMARY)
       ======================================================================= */
       function renderRole() {
         const isTeacher = state.role === "teacher";
-        $("lblName").textContent = isTeacher ? "Subject" : "Course";
-        $("clsName").placeholder = isTeacher ? "e.g. Mathematics" : "e.g. Calculus II";
-        $("lblGroup").textContent = isTeacher ? "Class" : "Type";
-        $("clsGroup").placeholder = isTeacher ? "e.g. 5 Amanah" : "e.g. Lecture";
-        $("lblRoom").textContent = isTeacher ? "Room" : "Venue";
-        $("clsRoom").placeholder = isTeacher ? "e.g. Room 204" : "e.g. Hall A";
-
         document.querySelectorAll("#roleSeg .ios-seg-btn").forEach(b => {
           b.classList.toggle("active", b.dataset.role === state.role);
+        });
+        $("lblName").textContent = isTeacher ? "Subject" : "Course";
+        $("clsName").placeholder = isTeacher ? "e.g. Mathematics" : "e.g. CS101 Data Structures";
+        $("lblGroup").textContent = isTeacher ? "Class" : "Session";
+        $("clsGroup").placeholder = isTeacher ? "e.g. 5 Amanah" : "e.g. Lecture / Lab";
+        $("lblRoom").textContent = isTeacher ? "Room" : "Venue";
+        $("clsRoom").placeholder = isTeacher ? "e.g. Room 204" : "e.g. Hall A";
+      }
+
+      function renderSwatches() {
+        const isTrad = state.styleMode === "traditional";
+        $("colorRowWrap").classList.toggle("hidden", isTrad);
+        const row = $("swatchRow");
+        row.innerHTML = "";
+        COLORS.forEach(c => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "swatch-btn" + (activeColor === c ? " active" : "");
+          b.style.backgroundColor = c;
+          b.setAttribute("aria-label", "Color " + c);
+          b.onclick = () => {
+            activeColor = c;
+            renderSwatches();
+          };
+          row.appendChild(b);
         });
       }
 
       function renderDayBar() {
         const days = getActiveDays();
-        if (!days.includes(state.selectedDay)) state.selectedDay = days[0];
+        if (!days.includes(state.selectedDay)) {
+          state.selectedDay = days[0];
+        }
         const bar = $("dayBar");
         bar.innerHTML = "";
         days.forEach(d => {
           const count = state.classes.filter(c => c.day === d).length;
           const btn = document.createElement("button");
           btn.type = "button";
-          btn.className = "day-btn" + (d === state.selectedDay ? " active" : "");
-          btn.innerHTML = "<span class=\"day-btn-name\">" + d + "</span><span class=\"day-btn-badge tabular\">" + count + "</span>";
+          btn.className = "day-pill" + (state.selectedDay === d ? " active" : "");
+          btn.innerHTML = "<span>" + d + "</span><span class=\"day-count tabular\">" + count + "</span>";
           btn.onclick = () => {
             state.selectedDay = d;
             cancelEdit();
+            saveState();
             renderDayBar();
             renderClassList();
           };
@@ -2098,46 +2147,51 @@
       }
 
       function renderClassList() {
-        const wrap = $("classList");
+        const list = $("classList");
         const isTrad = state.styleMode === "traditional";
-        $("colorRowWrap").classList.toggle("hidden", isTrad);
-
         const items = state.classes
           .filter(c => c.day === state.selectedDay)
           .sort((a, b) => timeToMins(a.start) - timeToMins(b.start));
 
         if (!items.length) {
-          wrap.innerHTML = "<div style=\"text-align:center;padding:18px 8px;font-size:13px;font-weight:500;color:var(--text-muted);\">No classes on " + state.selectedDay + "</div>";
+          list.innerHTML = "<div style=\"text-align:center;padding:16px;font-size:13px;color:var(--text-muted);\">No classes on " + esc(state.selectedDay) + "</div>";
           return;
         }
 
-        wrap.innerHTML = "";
+        list.innerHTML = "";
         items.forEach(item => {
           const row = document.createElement("div");
-          row.className = "class-item anim-card-in";
-          const dotHtml = isTrad ? "" : "<div class=\"class-dot\" style=\"background:" + item.color + ";\"></div>";
-          const meta = [fmt12(item.start) + " – " + fmt12(item.end)];
-          if (item.group) meta.push(item.group);
-          if (item.room) meta.push(item.room);
-
+          row.className = "class-row anim-card-in";
+          const metaParts = [fmt12(item.start) + " – " + fmt12(item.end), item.group, item.room].filter(Boolean);
           row.innerHTML =
-            "<div class=\"class-item-left\">" +
-              dotHtml +
-              "<div class=\"class-text\">" +
-                "<div class=\"class-subject\">" + esc(item.name) + "</div>" +
-                "<div class=\"class-sub tabular\">" + esc(meta.join(" • ")) + "</div>" +
-              "</div>" +
+            (isTrad ? "" : "<div class=\"class-accent\" style=\"background:" + esc(item.color || "#0A84FF") + ";\"></div>") +
+            "<div class=\"class-info\">" +
+              "<div class=\"class-name\">" + esc(item.name) + "</div>" +
+              "<div class=\"class-meta tabular\">" + esc(metaParts.join(" • ")) + "</div>" +
             "</div>" +
-            "<div class=\"class-item-actions\">" +
-              "<button type=\"button\" class=\"circle-action-btn\" data-edit=\"" + item.id + "\" aria-label=\"Edit\">" +
-                "<svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z\"/></svg>" +
+            "<div class=\"class-actions\">" +
+              "<button type=\"button\" class=\"class-icon-btn\" data-edit=\"" + esc(item.id) + "\" aria-label=\"Edit class\" title=\"Edit\">" +
+                "<svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 20h9\"/><path d=\"M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4Z\"/></svg>" +
               "</button>" +
-              "<button type=\"button\" class=\"circle-action-btn danger\" data-del=\"" + item.id + "\" aria-label=\"Delete\">" +
-                "<svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 6h18\"/><path d=\"M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6\"/><path d=\"M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2\"/></svg>" +
+              "<button type=\"button\" class=\"class-icon-btn danger\" data-del=\"" + esc(item.id) + "\" aria-label=\"Delete class\" title=\"Delete\">" +
+                "<svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><polyline points=\"3 6 5 6 21 6\"/><path d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\"/><line x1=\"10\" y1=\"11\" x2=\"10\" y2=\"17\"/><line x1=\"14\" y1=\"11\" x2=\"14\" y2=\"17\"/></svg>" +
               "</button>" +
             "</div>";
 
-          row.querySelector("[data-edit]").onclick = () => startEdit(item);
+          row.querySelector("[data-edit]").onclick = () => {
+            editingId = item.id;
+            $("clsName").value = item.name;
+            $("clsStart").value = item.start;
+            $("clsEnd").value = item.end;
+            $("clsGroup").value = item.group || "";
+            $("clsRoom").value = item.room || "";
+            activeColor = item.color || COLORS[0];
+            $("formHeading").textContent = "Edit Class";
+            $("saveClassLabel").textContent = "Save Changes";
+            $("cancelEditBtn").classList.remove("hidden");
+            renderSwatches();
+          };
+
           row.querySelector("[data-del]").onclick = () => {
             state.classes = state.classes.filter(c => c.id !== item.id);
             if (editingId === item.id) cancelEdit();
@@ -2145,146 +2199,40 @@
             renderDayBar();
             renderClassList();
             renderAllPreviews();
+            showToast("Class Removed");
           };
-          wrap.appendChild(row);
-        });
-      }
 
-      function renderSwatches() {
-        const row = $("swatchRow");
-        row.innerHTML = "";
-        COLORS.forEach(c => {
-          const b = document.createElement("button");
-          b.type = "button";
-          b.className = "swatch-dot" + (c === activeColor ? " active" : "");
-          b.style.background = c;
-          b.onclick = () => { activeColor = c; renderSwatches(); };
-          row.appendChild(b);
+          list.appendChild(row);
         });
-      }
-
-      function startEdit(item) {
-        editingId = item.id;
-        $("formHeading").textContent = "Edit Class";
-        $("saveClassLabel").textContent = "Save Changes";
-        $("cancelEditBtn").classList.remove("hidden");
-        $("clsName").value = item.name;
-        $("clsStart").value = item.start;
-        $("clsEnd").value = item.end;
-        $("clsGroup").value = item.group || "";
-        $("clsRoom").value = item.room || "";
-        activeColor = item.color || COLORS[0];
-        renderSwatches();
-        $("clsName").focus();
       }
 
       function cancelEdit() {
         editingId = null;
-        $("formHeading").textContent = "Add Class";
-        $("saveClassLabel").textContent = "Add Class";
-        $("cancelEditBtn").classList.add("hidden");
         $("clsName").value = "";
         $("clsGroup").value = "";
         $("clsRoom").value = "";
-      }
-
-      function renderDesign() {
-        document.querySelectorAll("#formatCards .format-card").forEach(b => {
-          b.classList.toggle("active", b.dataset.format === state.format);
-        });
-        ["desktopFormatSeg", "modalFormatSeg"].forEach(id => {
-          const el = $(id);
-          if (!el) return;
-          el.querySelectorAll(".ios-seg-btn").forEach(b => {
-            b.classList.toggle("active", b.dataset.format === state.format);
-          });
-        });
-
-        $("a4OrientWrap").classList.toggle("hidden", state.format !== "a4");
-        $("safeZoneRow").classList.toggle("hidden", state.format === "a4");
-        document.querySelectorAll("#a4OrientSeg .ios-seg-btn").forEach(b => {
-          b.classList.toggle("active", b.dataset.orient === state.a4Orient);
-        });
-
-        document.querySelectorAll("#styleModeSeg .ios-seg-btn").forEach(b => {
-          b.classList.toggle("active", b.dataset.stylemode === state.styleMode);
-        });
-
-        const subs = SUB_STYLES[state.styleMode];
-        if (!subs.some(s => s.id === state.subStyle)) state.subStyle = subs[0].id;
-        const subSeg = $("subStyleSeg");
-        subSeg.innerHTML = "";
-        subs.forEach(s => {
-          const b = document.createElement("button");
-          b.type = "button";
-          b.className = "ios-seg-btn" + (s.id === state.subStyle ? " active" : "");
-          b.textContent = s.label;
-          b.onclick = () => {
-            state.subStyle = s.id;
-            saveState();
-            renderDesign();
-            renderAllPreviews();
-          };
-          subSeg.appendChild(b);
-        });
-
-        // Photo Picker State
-        const hasPhoto = Boolean(state.customPhoto);
-        $("photoCard").classList.toggle("has-photo", hasPhoto);
-        $("photoIcon").classList.toggle("hidden", hasPhoto);
-        $("photoThumb").classList.toggle("hidden", !hasPhoto);
-        $("photoCheck").classList.toggle("hidden", !hasPhoto);
-        $("photoActions").classList.toggle("hidden", !hasPhoto);
-        $("photoControls").classList.toggle("hidden", !hasPhoto);
-        if (hasPhoto) $("photoThumb").src = state.customPhoto;
-        $("photoDimRange").value = state.photoDim;
-        $("photoDimVal").textContent = state.photoDim + "%";
-        $("photoBlurToggle").classList.toggle("on", state.photoBlur);
-
-        // 8 Apple Gradients
-        const gGrid = $("gradGrid");
-        gGrid.innerHTML = "";
-        APPLE_GRADIENTS.forEach(g => {
-          const b = document.createElement("button");
-          b.type = "button";
-          b.className = "grad-tile" + (!hasPhoto && state.gradientId === g.id ? " active" : "");
-          b.style.background = "linear-gradient(135deg, " + g.stops.join(", ") + ")";
-          b.innerHTML = "<span>" + g.name + "</span>";
-          b.onclick = () => {
-            state.customPhoto = null;
-            cachedPhotoImg = null;
-            state.gradientId = g.id;
-            saveState();
-            renderDesign();
-            renderAllPreviews();
-          };
-          gGrid.appendChild(b);
-        });
-
-        document.querySelectorAll("#fontSizeSeg .ios-seg-btn").forEach(b => {
-          b.classList.toggle("active", b.dataset.fontsize === state.fontSize);
-        });
-        $("safeZoneRange").value = state.safeZone;
-        $("safeZoneVal").textContent = state.safeZone + "%";
-        $("headerLogoToggle").classList.toggle("on", state.showHeaderLogo);
+        $("formHeading").textContent = "Add Class";
+        $("saveClassLabel").textContent = "Add Class";
+        $("cancelEditBtn").classList.add("hidden");
       }
 
       function renderSummary() {
         const meta = getFormatMeta();
-        const subObj = SUB_STYLES[state.styleMode].find(s => s.id === state.subStyle) || SUB_STYLES[state.styleMode][0];
         const days = getActiveDays();
-        const total = state.classes.filter(c => days.includes(c.day)).length;
+        const count = state.classes.filter(c => days.includes(c.day)).length;
+        const modeLabel = state.styleMode === "traditional" ? "Traditional" : "Minimal";
+        const subObj = (SUB_STYLES[state.styleMode] || []).find(s => s.id === state.subStyle);
         $("sumFormat").textContent = meta.label;
         $("sumRes").textContent = meta.res;
-        $("sumStyle").textContent = (state.styleMode === "minimal" ? "Minimal" : "Traditional") + " • " + subObj.label;
-        $("sumWeek").textContent = (state.weekMode === "mon-fri" ? "Mon – Fri" : "Sun – Thu") + " • " + total + " Classes";
+        $("sumStyle").textContent = modeLabel + (subObj ? " • " + subObj.label : "");
+        $("sumWeek").textContent = (state.weekMode === "sun-thu" ? "Sun – Thu" : "Mon – Fri") + " • " + count + " Classes";
       }
 
       /* =======================================================================
-         UNIFIED HIGH-RESOLUTION CANVAS 2D ENGINE
+         CANVAS 2D TIMETABLE ENGINE
       ======================================================================= */
       function rrPath(ctx, x, y, w, h, r) {
-        const rad = Math.min(r, w / 2, h / 2);
+        const rad = Math.max(0, Math.min(r, w / 2, h / 2));
         ctx.beginPath();
         ctx.moveTo(x + rad, y);
         ctx.arcTo(x + w, y, x + w, y + h, rad);
@@ -2294,123 +2242,111 @@
         ctx.closePath();
       }
 
-      function drawCover(ctx, img, w, h, blurPx) {
-        const ir = img.width / img.height;
-        const cr = w / h;
-        let dw, dh, dx, dy;
-        if (ir > cr) { dh = h; dw = h * ir; dx = (w - dw) / 2; dy = 0; }
-        else { dw = w; dh = w / ir; dx = 0; dy = (h - dh) / 2; }
-        ctx.save();
-        if (blurPx > 0) ctx.filter = "blur(" + blurPx + "px)";
-        ctx.drawImage(img, dx, dy, dw, dh);
-        ctx.restore();
-      }
-
       function fitText(ctx, text, maxW) {
-        if (!text) return "";
-        if (ctx.measureText(text).width <= maxW) return text;
-        let s = text;
-        while (s.length > 1 && ctx.measureText(s + "…").width > maxW) s = s.slice(0, -1);
-        return s + "…";
+        const str = String(text || "");
+        if (ctx.measureText(str).width <= maxW) return str;
+        let out = str;
+        while (out.length > 1 && ctx.measureText(out + "…").width > maxW) {
+          out = out.slice(0, -1);
+        }
+        return out + "…";
       }
 
       function renderCanvas(canvas, scale) {
         const meta = getFormatMeta();
-        const W = Math.round(meta.w * scale);
-        const H = Math.round(meta.h * scale);
-        canvas.width = W;
-        canvas.height = H;
+        const w = Math.round(meta.w * scale);
+        const h = Math.round(meta.h * scale);
+        canvas.width = w;
+        canvas.height = h;
         const ctx = canvas.getContext("2d");
         if (!ctx) return;
 
-        const isTrad = state.styleMode === "traditional";
-        const isA4 = state.format === "a4";
         const isIphone = state.format === "iphone";
+        const isA4 = state.format === "a4";
+        const u = w / (isIphone ? 1290 : (isA4 && state.a4Orient === "portrait" ? 2480 : 2752));
+        const fontMult = state.fontSize === "xlarge" ? 1.18 : (state.fontSize === "standard" ? 0.90 : 1.04);
+
         const grad = APPLE_GRADIENTS.find(g => g.id === state.gradientId) || APPLE_GRADIENTS[0];
+        const isIvoryTrad = state.styleMode === "traditional" && state.subStyle === "ivory-paper" && !state.customPhoto;
+        const isLight = isIvoryTrad || (!state.customPhoto && !grad.dark);
 
-        // 1. Background
-        if (isTrad && (state.subStyle === "ivory-paper" || isA4) && !state.customPhoto) {
-          ctx.fillStyle = state.subStyle === "ivory-paper" ? "#F7F3E8" : "#FFFFFF";
-          ctx.fillRect(0, 0, W, H);
-        } else if (cachedPhotoImg && state.customPhoto) {
-          drawCover(ctx, cachedPhotoImg, W, H, state.photoBlur ? Math.round(18 * scale) : 0);
-          ctx.fillStyle = "rgba(0,0,0," + (state.photoDim / 100) + ")";
-          ctx.fillRect(0, 0, W, H);
+        // Background Layer
+        ctx.save();
+        if (state.customPhoto && cachedPhotoImg) {
+          const iw = cachedPhotoImg.naturalWidth || cachedPhotoImg.width;
+          const ih = cachedPhotoImg.naturalHeight || cachedPhotoImg.height;
+          const sc = Math.max(w / iw, h / ih);
+          const dw = iw * sc;
+          const dh = ih * sc;
+          if (state.photoBlur && "filter" in ctx) {
+            ctx.filter = "blur(" + Math.round(24 * u) + "px)";
+          }
+          ctx.drawImage(cachedPhotoImg, (w - dw) / 2, (h - dh) / 2, dw, dh);
+          ctx.filter = "none";
+          ctx.fillStyle = "rgba(0, 0, 0, " + (state.photoDim / 100) + ")";
+          ctx.fillRect(0, 0, w, h);
+        } else if (isIvoryTrad) {
+          ctx.fillStyle = "#F7F3E8";
+          ctx.fillRect(0, 0, w, h);
         } else {
-          const g = ctx.createLinearGradient(0, 0, W, H);
-          grad.stops.forEach((col, i) => g.addColorStop(i / (grad.stops.length - 1), col));
-          ctx.fillStyle = g;
-          ctx.fillRect(0, 0, W, H);
+          const lg = ctx.createLinearGradient(0, 0, w, h);
+          grad.stops.forEach((st, idx) => lg.addColorStop(idx / (grad.stops.length - 1), st));
+          ctx.fillStyle = lg;
+          ctx.fillRect(0, 0, w, h);
         }
-
-        const isLight =
-          (isTrad && (state.subStyle === "ivory-paper" || isA4) && !state.customPhoto) ||
-          (!state.customPhoto && !grad.dark);
+        ctx.restore();
 
         const inkP = isLight ? "#1D1D1F" : "#FFFFFF";
-        const inkS = isLight ? "#515154" : "rgba(255,255,255,0.78)";
-        const lineCol = isLight ? "rgba(29,29,31,0.18)" : "rgba(255,255,255,0.22)";
+        const inkS = isLight ? "rgba(29,29,31,0.68)" : "rgba(255,255,255,0.74)";
+        const lineCol = isLight ? "rgba(29,29,31,0.16)" : "rgba(255,255,255,0.20)";
 
-        const fontMult = state.fontSize === "xlarge" ? 1.24 : state.fontSize === "large" ? 1.1 : 0.96;
-        const u = Math.min(W, H) / 1000;
+        const padX = Math.round((isIphone ? 46 : 72) * u);
+        const topY = isA4
+          ? Math.round(76 * u)
+          : Math.round(h * ((isIphone ? state.safeZone : Math.max(14, state.safeZone - 7)) / 100));
+        const bottomPad = Math.round((isIphone ? 130 : 68) * u);
 
-        const padX = Math.round(W * (isIphone ? 0.055 : 0.045));
-        const topY = isA4 ? Math.round(H * 0.055) : Math.round(H * (state.safeZone / 100));
-        const padBottom = Math.round(H * (isIphone ? 0.07 : 0.055));
+        // Header Block
+        let curY = topY;
+        const showLogo = state.showHeaderLogo && cachedLogoImg;
+        const logoSize = Math.round(62 * u);
 
-        // 2. Header
-        let cy = topY;
-        const logoSz = Math.round(54 * u * fontMult);
-        let tx = padX;
-
-        if (state.showHeaderLogo) {
-          ctx.save();
-          rrPath(ctx, padX, cy, logoSz, logoSz, logoSz * 0.24);
-          ctx.clip();
-          if (cachedLogoImg) {
-            ctx.drawImage(cachedLogoImg, padX, cy, logoSz, logoSz);
-          } else {
-            ctx.fillStyle = isTrad ? inkP : "#0A84FF";
-            ctx.fillRect(padX, cy, logoSz, logoSz);
-            ctx.fillStyle = "#FFFFFF";
-            ctx.font = "800 " + Math.round(logoSz * 0.45) + "px -apple-system, sans-serif";
-            ctx.textAlign = "center";
-            ctx.textBaseline = "middle";
-            ctx.fillText("E", padX + logoSz / 2, cy + logoSz / 2);
-          }
-          ctx.restore();
-          tx = padX + logoSz + Math.round(18 * u);
-        }
-
-        const titleSize = Math.round((isIphone ? 42 : 36) * u * fontMult);
-        const subSize = Math.round((isIphone ? 23 : 20) * u * fontMult);
+        ctx.save();
         ctx.textAlign = "left";
         ctx.textBaseline = "top";
+        let textX = padX;
+        if (showLogo) {
+          rrPath(ctx, padX, curY, logoSize, logoSize, Math.round(15 * u));
+          ctx.save();
+          ctx.clip();
+          ctx.drawImage(cachedLogoImg, padX, curY, logoSize, logoSize);
+          ctx.restore();
+          textX += logoSize + Math.round(18 * u);
+        }
+
         ctx.fillStyle = inkP;
-        ctx.font = "800 " + titleSize + "px " + (isTrad ? "\"New York\", Georgia, serif" : "-apple-system, \"SF Pro Display\", sans-serif");
-        ctx.fillText(state.title || "Weekly Timetable", tx, cy);
+        ctx.font = "800 " + Math.round(38 * u * fontMult) + "px -apple-system, sans-serif";
+        ctx.fillText(fitText(ctx, state.title || "Weekly Timetable", w - textX - padX), textX, curY);
 
-        ctx.fillStyle = inkS;
-        ctx.font = "600 " + subSize + "px -apple-system, sans-serif";
-        ctx.fillText(state.subtitle || "", tx, cy + titleSize + Math.round(6 * u));
+        if (state.subtitle) {
+          ctx.fillStyle = inkS;
+          ctx.font = "600 " + Math.round(21 * u * fontMult) + "px -apple-system, sans-serif";
+          ctx.fillText(fitText(ctx, state.subtitle, w - textX - padX), textX, curY + Math.round(44 * u * fontMult));
+        }
+        ctx.restore();
 
-        cy += Math.max(logoSz, titleSize + subSize + Math.round(12 * u)) + Math.round(24 * u);
-
-        // 3. Timetable Body
-        const areaX = padX;
-        const areaY = cy;
-        const areaW = W - padX * 2;
-        const areaH = H - areaY - padBottom;
+        curY += Math.round(86 * u * fontMult);
+        const gridW = w - padX * 2;
+        const gridH = Math.max(200 * u, h - curY - bottomPad);
         const days = getActiveDays();
-
         const breaks = [];
         if (state.recess.enabled) breaks.push({ ...state.recess, isBreak: true });
         if (state.break2.enabled) breaks.push({ ...state.break2, isBreak: true });
 
-        if (isTrad) {
-          drawTraditional(ctx, areaX, areaY, areaW, areaH, days, breaks, u, fontMult, isLight, inkP, inkS, lineCol);
+        if (state.styleMode === "traditional") {
+          drawTraditional(ctx, padX, curY, gridW, gridH, days, breaks, u, fontMult, isLight, inkP, inkS, lineCol);
         } else {
-          drawMinimal(ctx, areaX, areaY, areaW, areaH, days, breaks, u, fontMult, isLight, inkP, inkS, lineCol, isIphone);
+          drawMinimal(ctx, padX, curY, gridW, gridH, days, breaks, u, fontMult, isLight, inkP, inkS, lineCol, isIphone);
         }
       }
 
@@ -2509,12 +2445,18 @@
             ctx.font = "800 " + Math.round(21 * u * fontMult) + "px -apple-system, sans-serif";
             ctx.fillText(fitText(ctx, item.name, cw - 12 * u), mid, sy + pt);
 
-            ctx.fillStyle = inkS;
-            ctx.font = "600 " + Math.round(16 * u * fontMult) + "px -apple-system, sans-serif";
-            ctx.fillText(fitText(ctx, item.start + "–" + item.end, cw - 10 * u), mid, sy + pt + Math.round(25 * u * fontMult));
-
-            if (ch > 82 * u * fontMult && (item.group || item.room)) {
-              ctx.fillText(fitText(ctx, [item.group, item.room].filter(Boolean).join(" • "), cw - 10 * u), mid, sy + pt + Math.round(45 * u * fontMult));
+            let lineY = sy + pt + Math.round(25 * u * fontMult);
+            const subLine = [item.group, item.room].filter(Boolean).join(" • ");
+            if (subLine && lineY + 18 * u < sy + ch - 4 * u) {
+              ctx.fillStyle = inkS;
+              ctx.font = "600 " + Math.round(15 * u * fontMult) + "px -apple-system, sans-serif";
+              ctx.fillText(fitText(ctx, subLine, cw - 12 * u), mid, lineY);
+              lineY += Math.round(19 * u * fontMult);
+            }
+            if (lineY + 16 * u < sy + ch - 2 * u) {
+              ctx.fillStyle = inkS;
+              ctx.font = "700 " + Math.round(14 * u * fontMult) + "px -apple-system, sans-serif";
+              ctx.fillText(fitText(ctx, item.start + "–" + item.end, cw - 12 * u), mid, lineY);
             }
             ctx.restore();
           });
@@ -2561,6 +2503,86 @@
           ctx.fillText("◆   " + spaced + "   •   " + br.start + " – " + br.end + "   ◆", x + w / 2, sy + bh / 2);
           ctx.restore();
         });
+      }
+
+      function renderDesign() {
+        document.querySelectorAll("#formatCards .format-card").forEach(b => {
+          b.classList.toggle("active", b.dataset.format === state.format);
+        });
+        ["desktopFormatSeg", "modalFormatSeg", "summaryFormatSeg"].forEach(id => {
+          const el = $(id);
+          if (!el) return;
+          el.querySelectorAll(".ios-seg-btn").forEach(b => {
+            b.classList.toggle("active", b.dataset.format === state.format);
+          });
+        });
+
+        $("a4OrientWrap").classList.toggle("hidden", state.format !== "a4");
+        document.querySelectorAll("#a4OrientSeg .ios-seg-btn").forEach(b => {
+          b.classList.toggle("active", b.dataset.orient === state.a4Orient);
+        });
+
+        document.querySelectorAll("#styleModeSeg .ios-seg-btn").forEach(b => {
+          b.classList.toggle("active", b.dataset.stylemode === state.styleMode);
+        });
+        renderSwatches();
+
+        const subSeg = $("subStyleSeg");
+        subSeg.innerHTML = "";
+        (SUB_STYLES[state.styleMode] || []).forEach(s => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "ios-seg-btn" + (state.subStyle === s.id ? " active" : "");
+          b.textContent = s.label;
+          b.onclick = () => {
+            state.subStyle = s.id;
+            saveState();
+            renderDesign();
+            renderAllPreviews();
+          };
+          subSeg.appendChild(b);
+        });
+
+        const hasPhoto = Boolean(state.customPhoto);
+        $("photoCard").classList.toggle("active", hasPhoto);
+        $("photoIcon").classList.toggle("hidden", hasPhoto);
+        $("photoThumb").classList.toggle("hidden", !hasPhoto);
+        $("photoCheck").classList.toggle("hidden", !hasPhoto);
+        $("photoActions").classList.toggle("hidden", !hasPhoto);
+        $("photoControls").classList.toggle("hidden", !hasPhoto);
+        if (hasPhoto) $("photoThumb").src = state.customPhoto;
+        $("photoDimRange").value = state.photoDim;
+        $("photoDimVal").textContent = state.photoDim + "%";
+        $("photoBlurToggle").classList.toggle("on", state.photoBlur);
+
+        const gGrid = $("gradGrid");
+        gGrid.innerHTML = "";
+        APPLE_GRADIENTS.forEach(g => {
+          const card = document.createElement("button");
+          card.type = "button";
+          card.className = "grad-card" + (!hasPhoto && state.gradientId === g.id ? " active" : "");
+          card.innerHTML =
+            "<span class=\"grad-swatch\" style=\"background:linear-gradient(135deg," + g.stops.join(",") + ");\"></span>" +
+            "<span class=\"grad-name\">" + esc(g.name) + "</span>";
+          card.onclick = () => {
+            state.customPhoto = null;
+            cachedPhotoImg = null;
+            state.gradientId = g.id;
+            saveState();
+            renderDesign();
+            renderAllPreviews();
+          };
+          gGrid.appendChild(card);
+        });
+
+        document.querySelectorAll("#fontSizeSeg .ios-seg-btn").forEach(b => {
+          b.classList.toggle("active", b.dataset.fontsize === state.fontSize);
+        });
+
+        $("safeZoneRow").classList.toggle("hidden", state.format === "a4");
+        $("safeZoneRange").value = state.safeZone;
+        $("safeZoneVal").textContent = state.safeZone + "%";
+        $("headerLogoToggle").classList.toggle("on", state.showHeaderLogo);
       }
 
       function drawMinimal(ctx, x, y, w, h, days, breaks, u, fontMult, isLight, inkP, inkS, lineCol, isIphone) {
@@ -2722,6 +2744,7 @@
 
       function renderAllPreviews() {
         buildMockup("desktopStage");
+        buildMockup("summaryStage");
         if ($("previewOverlay").classList.contains("open")) {
           buildMockup("modalStage");
         }
@@ -2909,7 +2932,7 @@
         document.querySelectorAll("#formatCards .format-card").forEach(b => {
           b.onclick = () => { state.format = b.dataset.format; saveState(); renderDesign(); renderAllPreviews(); };
         });
-        ["desktopFormatSeg", "modalFormatSeg"].forEach(id => {
+        ["desktopFormatSeg", "modalFormatSeg", "summaryFormatSeg"].forEach(id => {
           const el = $(id);
           if (!el) return;
           el.querySelectorAll(".ios-seg-btn").forEach(b => {
